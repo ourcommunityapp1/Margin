@@ -1,6 +1,6 @@
 # ADR-007: meaning notes, learning what a verse means while you memorize it (PLAN, nothing built)
 
-Status: **plan, 2026-11-28, for the owner's decisions** (section 10). This is TODO item 18. Nothing in this plan changes the Today engine, the memory model (ADR-006) or any Scripture, catechism or creed text.
+Status: **plan, 2026-11-28; the owner has answered section 10 (see "Decisions" at the end).** This is TODO item 18. Nothing in this plan changes the Today engine, the memory model (ADR-006) or any Scripture, catechism or creed text.
 
 ## 1. What this is, and why
 
@@ -153,7 +153,7 @@ For Westminster Shorter Catechism Q12 ("What special act of providence did God e
 - **The risks and how the plan answers them:** a wrong or doctrinally off note (source list, second reader, owner approval, retire-within-a-day); copyright (public-domain sources only, no stored Bible text); hallucination (AI only as an offline drafter, verbatim checks, no runtime generation); clutter (one per session, none after a wrong answer, a setting to turn off, zero minutes); children (own notes or none).
 - **Recommendation:** go, in the order 0 → 1 → 2, and look at the real cost per note before committing to phases 3 and 4.
 
-## 10. Decisions for the owner
+## 10. Decisions for the owner (answered: see section 11)
 
 1. The **tradition boundary**: the Westminster Standards as the limit for any note that takes a doctrinal position? (Recommended: yes.)
 2. The **approved source list** in 3.2: add or remove authors. Any living authors you have permission to quote?
@@ -162,3 +162,48 @@ For Westminster Shorter Catechism Q12 ("What special act of providence did God e
 5. **Which kinds first.** (Recommended for the pilot: In short, Plain words, Context, Connected verse. Hold Quote, Commentary and Story until the process has proven itself, since they carry the most risk.)
 6. **Children.** None at first, or write child notes from the start for a few items?
 7. **Where first-learn notes appear:** as proposed in section 5, or only on the item page at first.
+
+
+## 11. Decisions (owner, 2026-11-28)
+
+1. **Tradition boundary:** yes. The Westminster Standards are the limit for any note that takes a doctrinal position.
+2. **Approved sources:** a first list is drafted in Appendix A for the owner to edit. No living authors until the owner has permission.
+3. **Reviewer:** the owner alone checks and approves every note. (Consequence: the owner needs a quick way to review, so Phase 2 includes a "notes to review" screen, labs only, showing each note beside its source passage with Approve / Change / Reject. No note is published without that tap.)
+4. **AI drafting:** the owner asked what this means. It means that Claude (an AI) writes the first draft of a note, offline, from a source passage supplied with it, and the owner then approves, edits or rejects it; the app itself never asks an AI for anything while someone is using it. Because the owner is the only reviewer and the notes have to be written by someone, this is how the plan works unless the owner says otherwise. The safeguards stay: every draft is written from a named source passage, quotes and references are checked by tests, and nothing is shown until the owner approves it.
+5. **First kinds:** In short, Plain words, Context and Connected verse. Quote, Commentary and Story wait until the process has proven itself.
+6. **Children:** everyone gets the same notes. (So every note is written in words a child can follow, which also suits adults; the length limits and reading level stand. The `track` field is dropped from the data model, and section 3.6 no longer applies.)
+7. **Placement:** notes may appear wherever it makes sense. The rules in section 5 still hold, as a guide for what makes sense: after the answer, not before; not after a wrong answer; not in lock-in checkpoints or the night recall; one at a time; never counted as minutes or as memory evidence. Where each kind fits best: Context and In short at first learning and on the item page; Plain words beside the phrase it explains (in the first-letters and blanks steps' feedback) and on the item page; Connected verse after a correct review and on the item page.
+
+## Appendix A. Approved sources, first list (draft for the owner to edit)
+
+**How a source is used.** A note may state what a source says (a summary, "Matthew Henry taught…") or, once Quote and Commentary are switched on, quote it exactly. Either way it cites the work and the place (chapter, section or the passage commented on), and we keep the text we checked against in `research/sources/` so the quote test can find it. Texts come from public-domain editions only (Christian Classics Ethereal Library, Project Gutenberg, the publisher's own PD scans). Modern translations of old works are not allowed unless the translation is itself public domain (for example, Calvin Translation Society commentaries, Beveridge's *Institutes*).
+
+**Tier 1: the standards of the app (always allowed)**
+- The Bible: referenced and fetched in the NASB through the verse service; never stored in a note.
+- The Westminster Confession of Faith, Larger Catechism and Shorter Catechism (with their proof texts).
+- The Apostles' Creed, Nicene Creed (as the app has them), and the Athanasian Creed.
+- The Heidelberg Catechism (1563), the Belgic Confession (1561) and the Canons of Dort (1619): Reformed confessions in the public domain, used when they agree with Westminster.
+
+**Tier 2: public-domain teachers in the Reformed tradition (allowed for Commentary and Quote once switched on)**
+- **John Calvin** (1509–1564): *Institutes of the Christian Religion* (Beveridge translation) and his *Commentaries* (Calvin Translation Society).
+- **Matthew Henry** (1662–1714): *Commentary on the Whole Bible*.
+- **Thomas Watson** (c. 1620–1686): *A Body of Divinity*, *The Ten Commandments*, *The Lord's Prayer*.
+- **Thomas Vincent** (1634–1678): *The Shorter Catechism Explained from Scripture*.
+- **John Flavel** (c. 1627–1691): *The Method of Grace* and other works.
+- **John Owen** (1616–1683), **Jonathan Edwards** (1703–1758): short passages only, from named works.
+- **Charles Spurgeon** (1834–1892): *Treasury of David*, *Morning and Evening*, sermons.
+- **J. C. Ryle** (1816–1900): *Expository Thoughts on the Gospels*.
+- **Charles Hodge** (1797–1878): *Systematic Theology*, *Commentary on Romans*.
+- **B. B. Warfield** (1851–1921) and **Herman Bavinck** (only where a public-domain translation exists): sparingly.
+
+**Tier 3: our own plain words.** Our paraphrase or definition of the text itself, marked "In plain words", checked by the owner against the verse and, for a theological term, against the Westminster Standards.
+
+**Not allowed**
+- Any work still in copyright, including modern study Bibles, modern commentaries, and living authors, unless written permission is on file.
+- Quote websites, devotional sites, social posts, and anything "attributed to" someone.
+- Sources outside the tradition the app teaches, and teachers whose position on the point is disputed within it, unless the note states only what the text says.
+- Anything the owner has not approved, including all AI drafts that have not been checked.
+
+**Notes for the owner**
+- Matthew Henry, Spurgeon and the Puritans use older English. When one of them is the source, the note summarizes in plain words and cites ("Matthew Henry, on Genesis 2:16"); it does not quote old wording until Quote notes are switched on.
+- This list is an allowance, not an obligation: a note uses a source only where it truly says the thing. Cross out any author you do not want.
