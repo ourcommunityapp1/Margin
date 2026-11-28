@@ -1381,6 +1381,7 @@ html[data-kb='open'] .hr-lesson-screen { padding-bottom: calc(var(--kb, 0px) + 2
 .hr-vc-ref { font-size: 15px; font-weight: 600; line-height: 1.2; }
 .hr-vc-txt { font-size: 13px; color: var(--muted); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .hr-vc-go { margin-top: auto; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.hr-vc-go .hr-strength { font-size: 13px; }
 .hr-vc-go[data-done='true'] { color: var(--good); }
 .hr-discover-input { min-height: 50px; border-radius: 25px; padding: 0 18px; border: 1px solid var(--edge, rgba(128,128,128,.4)); background: var(--card); color: var(--ink); font-size: 16px; }
 

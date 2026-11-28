@@ -10,13 +10,15 @@ import { useHeir } from '../ui/provider';
 import { Tabs } from '../ui/tabs';
 import { courseSummary } from '../ui/course-list';
 import { MiniWindow } from '../ui/glass/mini';
-import { courseFor, courses, getItem, itemLabel, SHELVES, type Course } from '@/heir/content';
+import { courseFor, courseItems, courses, getCollection, getItem, itemLabel, SHELVES, type Course } from '@/heir/content';
 import { VERSE_SHELVES } from '@/heir/content/verse-shelves';
 import { unitsFor } from '@/heir/lesson';
 import type { Item } from '@/heir/types';
 import { startedCourses } from '@/heir/dayplan';
 import { activeMember, dailyCourse } from '@/heir/household';
 import { memberProgress } from '@/heir/progress';
+import { partMemories } from '@/heir/memory';
+import { itemStrength, strengthBand } from '@/heir/item-stats';
 import { seasonLabel } from '@/heir/season';
 
 const chevron = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', color: 'var(--muted)' }}><path d="M9 5l7 7-7 7" /></svg>;
@@ -41,12 +43,16 @@ function CourseCard({ course, status, window: w, i, count, offset }: { course: C
 }
 
 // A verse on a shelf: its reference, its first words, and whether it's learned.
-function VerseCard({ item, learned }: { item: Item; learned: boolean }) {
+function VerseCard({ item, learned, strength }: { item: Item; learned: boolean; strength?: number }) {
+  // A question shows its question (the cue you recall from); a verse shows its words.
+  const question = getCollection(item.collection)?.unit === 'Question';
   return (
     <Link href={`/heir/item/${item.id}`} className="hr-vc">
       <span className="serif hr-vc-ref">{itemLabel(item)}</span>
-      <span className="hr-vc-txt">{item.text}</span>
-      <span className="hr-vc-go" data-done={learned || undefined}>{learned ? 'Learned' : 'Learn · 2 min'}</span>
+      <span className="hr-vc-txt">{question ? item.prompt : item.text}</span>
+      {strength !== undefined
+        ? <span className="hr-vc-go"><span className="hr-strength" data-band={strengthBand(strength)}>{Math.round(strength * 100)}%</span> · Review</span>
+        : <span className="hr-vc-go" data-done={learned || undefined}>{learned ? 'Learned' : 'Learn · 2 min'}</span>}
     </Link>
   );
 }
@@ -91,6 +97,17 @@ export default function Courses() {
   const learnedUnits = new Set(mine.units);
   const isLearned = (i: Item) => unitsFor(i, track).every((u) => learnedUnits.has(u.key));
   const myVerses = (household.plan?.verses ?? []).flatMap((id) => { const it = getItem(id); return it ? [it] : []; });
+
+  // Two shelves from your plan: the next things to learn, and what is weakest to strengthen.
+  const planned = new Set<string>();
+  const next: Item[] = [];
+  const take = (items: Item[], n: number) => { for (const i of items.filter((x) => !isLearned(x) && !planned.has(x.id)).slice(0, n)) { planned.add(i.id); next.push(i); } };
+  mineCourses.forEach((c) => take(courseItems(c), c.id === current?.id ? 5 : 2));
+  take(myVerses, 10);
+  const learnNext = next.slice(0, 10);
+  const mems = partMemories(mine.log, mine.partSnap);
+  const inPlanItems = [...new Map([...mineCourses.flatMap((c) => courseItems(c)), ...myVerses].map((i) => [i.id, i])).values()];
+  const weakest = inPlanItems.filter(isLearned).flatMap((i) => { const v = itemStrength(mine, i.id, now, mems); return v !== null && v < 0.85 ? [{ item: i, v }] : []; }).sort((a, b) => a.v - b.v).slice(0, 10);
   const verseShelves = VERSE_SHELVES.map((sh) => ({ id: sh.id, title: sh.title, items: sh.ids.flatMap((id) => { const it = getItem(id); return it ? [it] : []; }) }));
 
   // Course shelves and verse shelves taken in turn, so the page alternates between a list of courses and a row of verses.
@@ -112,6 +129,18 @@ export default function Courses() {
         <h1 className="serif" style={{ margin: '20px 4px 0', fontSize: 34, fontWeight: 500 }}>Learn</h1>
         <Link href="/heir/discover" className="hr-search" aria-label="Search verses, topics and courses">{search}<span>Search verses, topics, courses</span></Link>
 
+        {learnNext.length > 0 && (
+          <section className="hr-shelf" aria-labelledby="shelf-next">
+            <h2 id="shelf-next" className="hr-label" style={{ margin: '8px 6px 0' }}>Learn next from your plan</h2>
+            <div className="hr-hscroll">{learnNext.map((i) => <VerseCard key={i.id} item={i} learned={false} />)}</div>
+          </section>
+        )}
+        {weakest.length > 0 && (
+          <section className="hr-shelf" aria-labelledby="shelf-weak">
+            <h2 id="shelf-weak" className="hr-label" style={{ margin: '8px 6px 0' }}>Strengthen</h2>
+            <div className="hr-hscroll">{weakest.map((w) => <VerseCard key={w.item.id} item={w.item} learned strength={w.v} />)}</div>
+          </section>
+        )}
         {mineCourses.length > 0 && (
           <section className="hr-shelf" aria-labelledby="shelf-mine">
             <h2 id="shelf-mine" className="hr-label" style={{ margin: '8px 6px 0' }}>In your plan</h2>
