@@ -222,3 +222,36 @@ Rules that follow:
 - The verse is never stored in the note (licensing); the first screen fetches it as the thinking verse does. If the fetch fails, the first screen is skipped (not counted) and tried another time.
 - On the verse or answer page, a connected-verse note shows reference and explanation, and the verse opens on tap.
 - Other kinds are unchanged: one short screen each.
+
+## 13. Direct quotes only (owner, 2026-11-28; supersedes sections 3.1, 3.5, 4 (note fields), 8 and 12 where they differ)
+
+**The rule:** the app shows no text written by us or by an AI. Everything a learner reads in a note is **exactly what someone else wrote**, with its source: (1) a direct quote from the Bible, (2) a direct quote from a named person or confession, or (3) a direct definition from a reputable source. An AI may be used to **choose** what is relevant (which verse, which quote, which definition, for which item), never to write it, summarize it, shorten it, or paraphrase it. Nothing is reworded, merged or "cleaned up". (This is the same rule the app already keeps for Scripture and the catechisms: nothing changes a word.)
+
+**What this does to the earlier plan**
+- **The three kinds of note** are now only:
+  1. **Scripture:** a Bible passage connected to the item (a proof text, a nearby verse that gives the setting, a verse that says the same thing). The NASB text is fetched live and shown in quotes with its reference. Never stored.
+  2. **Quote:** exact words from a named work, with author, work and place (chapter, section or the passage commented on). The quote is stored in the note and must be found word for word in the source text we hold.
+  3. **Definition:** the exact entry for a word from a reputable source, with the headword and the source named.
+- **Gone:** In short, Plain words and Context as we wrote them; the one-line explanation under a connected verse; Story; any "our own plain words". The 30 pilot notes written on 2026-11-28 are all of that kind, so **none of them can be used** and they are retired (they stay in the repo only as a record of the rejected approach).
+- **The fixed labels** the screen adds ("Connected verse", "Definition", "From Matthew Henry") are interface text written once by us, like a button label; they are not content and say nothing about meaning.
+- **Context** is still possible as a Scripture note: the verses just before or after (for example, John 3:1–2 for John 3:16), labelled "The setting", shown as a direct quote.
+
+**Sources for definitions and quotes (public domain only, so we may store the exact words)**
+- Definitions: *Easton's Bible Dictionary* (1897), *Smith's Bible Dictionary*, Noah Webster's *American Dictionary of the English Language* (1828, which also gives the sense the Reformed authors meant), and the definitions the Westminster Standards themselves give (for example Shorter Catechism Q33 defines justification).
+  Modern dictionaries (Merriam-Webster, Oxford and the like) are copyrighted and are not used unless we hold written permission.
+- Quotes: the Westminster Standards, the Heidelberg Catechism, and the public-domain authors in Appendix A. A quote is one or two sentences, exact, with `…` only for a cut that does not change the sense, and the owner approves each one.
+
+**Checks (all mechanical, because nothing is written by us)**
+1. A quote or definition must be found word for word in a source file stored under `research/sources/`, with the page, section or entry named. A test fails the build otherwise.
+2. A Scripture reference must resolve (`toUsfm`) and the passage must be fetchable.
+3. A quote must carry author, work and place; a definition must carry the headword and the work.
+4. Length: a quote or definition is at most 60 words (a longer source is not cut, it is not used).
+5. The owner approves each one against its source. An AI choice is a draft until then.
+
+**Connected verses in two moments (section 12, adjusted)**
+1. **First time: the verse alone** (exact NASB, with its reference).
+2. **Next time: the reference alone, and tap to show the verse again**, or, where we hold one, **a direct quote from a reputable commentator about that verse** (for example Matthew Henry on that verse), with its source. There is no line written by us any more. The 3-day spacing and the other rules stay.
+
+**What AI may and may not do (replaces section 3.5)**
+- May: suggest which verse, quote or definition suits an item; find candidate passages in source texts; point out a quote that does not match its source.
+- May not: write, summarize, shorten, reword or "improve" anything a learner sees; make up a quote, a definition or an attribution; fill a gap when no good source exists. If there is nothing good for an item, the item simply has no notes.
