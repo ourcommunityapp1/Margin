@@ -19,8 +19,8 @@ export interface Note {
   text?: string;
   /** definition: the word defined, as the source prints it. */
   headword?: string;
-  /** Where it comes from. `item` names an item in this app that holds the exact words (the Westminster Standards, for example). */
-  source: { author?: string; work: string; place: string; item?: string; file?: string };
+  /** Where it comes from. `item` names an item in this app that holds the exact words (the Westminster Standards, for example); `excerpt` names the stored passage in research/sources/excerpts.json (with the source's address and checksum). */
+  source: { author?: string; work: string; place: string; item?: string; excerpt?: string };
   /** Eligible to be shown when the item is first learned (at most two per item). */
   first?: boolean;
   status: NoteStatus;
@@ -47,8 +47,8 @@ export function isVerbatim(quote: string, source: string): boolean {
   return pieces.length > 0;
 }
 
-/** Everything that can be checked about a note without a person. `sourceText` finds the exact words of an in-app source item. */
-export function problems(n: Note, sourceText: (itemId: string) => string | undefined = () => undefined): string[] {
+/** Everything that can be checked about a note without a person. `sourceText` finds the exact words of a note's source (an in-app item, or a stored excerpt). */
+export function problems(n: Note, sourceText: (source: Note['source']) => string | undefined = () => undefined): string[] {
   const out: string[] = [];
   if (!n.source?.work || !n.source?.place) out.push('the source needs a work and a place in it');
   if (n.kind === 'scripture') {
@@ -58,12 +58,12 @@ export function problems(n: Note, sourceText: (itemId: string) => string | undef
   } else {
     if (!n.text?.trim()) out.push('no text');
     else if (words(n.text) > MAX_WORDS) out.push(`${words(n.text)} words, limit ${MAX_WORDS}`);
-    if (!n.source.author && !n.source.item) out.push('a quote or definition needs its author');
+    if (!n.source.author) out.push('a quote or definition needs its author');
     if (n.kind === 'definition' && !n.headword) out.push('a definition needs its headword');
-    const exact = n.source.item ? sourceText(n.source.item) : undefined;
-    if (n.source.item && exact === undefined) out.push(`source item ${n.source.item} not found`);
+    if (!n.source.item && !n.source.excerpt) out.push('no stored source text to check against');
+    const exact = sourceText(n.source);
+    if ((n.source.item || n.source.excerpt) && exact === undefined) out.push('its stored source text was not found');
     else if (exact !== undefined && n.text && !isVerbatim(n.text, exact)) out.push('not found word for word in its source');
-    else if (exact === undefined && !n.source.file) out.push('no stored source text to check against');
   }
   if ((n.status === 'approved' || n.status === 'published') && !n.by.approvedOn) out.push('approved without a date');
   if (n.status === 'published' && !n.by.checkedOn) out.push('published without a check');

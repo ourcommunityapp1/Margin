@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { PILOT_NOTES } from '../content/notes/pilot.ts';
 import { isVerbatim, problems, shown, words } from '../notes.ts';
 import { getItem } from '../content/index.ts';
 import { passagesOf } from '../related.ts';
 import { toUsfm } from '../usfm.ts';
 
-const sourceText = (id: string) => getItem(id)?.text;
+const excerpts = JSON.parse(readFileSync(new URL('../../../research/sources/excerpts.json', import.meta.url), 'utf8')).excerpts as Record<string, { text: string }>;
+const sourceText = (s: { item?: string; excerpt?: string }) => (s.item ? getItem(s.item)?.text : s.excerpt ? excerpts[s.excerpt]?.text : undefined);
 
 test('every pilot note passes the mechanical checks, and ids are unique', () => {
   const ids = new Set<string>();

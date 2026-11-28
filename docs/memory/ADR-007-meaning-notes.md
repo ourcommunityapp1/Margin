@@ -255,3 +255,9 @@ Rules that follow:
 **What AI may and may not do (replaces section 3.5)**
 - May: suggest which verse, quote or definition suits an item; find candidate passages in source texts; point out a quote that does not match its source.
 - May not: write, summarize, shorten, reword or "improve" anything a learner sees; make up a quote, a definition or an attribution; fill a gap when no good source exists. If there is nothing good for an item, the item simply has no notes.
+
+## 14. Sources fetched and the pilot, version 2 (2026-11-28)
+
+`www.ccel.org` was allowed in the environment and these public-domain texts were downloaded in full: **Matthew Henry's Concise Commentary on the Bible** and **Easton's Bible Dictionary (1897)**, both from the Christian Classics Ethereal Library. (Note: the *Concise* commentary is the shortened edition of Henry's work as CCEL publishes it; notes cite it by that name.) Each quote or definition in the pilot was located in the downloaded text by a program (not retyped) and stored, with its whole paragraph, in `research/sources/excerpts.json` together with the source address, date and SHA-256 of the download. The 5 MB raw files are not kept in the repo; the checksum lets anyone re-download and confirm. `src/heir/test/notes.test.ts` checks every stored quote and definition word for word against its excerpt.
+
+The pilot now has 41 draft notes for the same 10 items: 25 Bible notes (references only), 9 Matthew Henry quotes, 6 Easton definitions, and 1 Westminster Larger Catechism quote. Not found in the texts we hold: a Matthew Henry passage for Psalm 23 (the commentary's Psalm 23 section did not parse), so Psalm 23:1 has a definition but no commentary yet.
