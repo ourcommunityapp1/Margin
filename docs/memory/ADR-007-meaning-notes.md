@@ -272,7 +272,7 @@ Gaps: no Spurgeon *Treasury of David* text (the CCEL files are image-only), no H
 
 Six agents searched the public-domain texts on CCEL for every item in the app (189 items). Every quote and definition was copied by script from a downloaded text, and each was checked again: the words occur in the source, and the source paragraph is stored in `research/sources/excerpts.json`. Quotes are 10 to 60 words. Definitions over 60 words were dropped, since longer sources are not used.
 
-Result: **633 drafts** in `src/heir/content/notes/library.ts`, reviewable in `docs/memory/notes-library-review.md`. 591 quotes and 84 definitions... (see `library.ts` for the exact split). Coverage:
+Result: **633 drafts** (549 quotes and 84 definitions) in `src/heir/content/notes/library.ts`, reviewable in `docs/memory/notes-library-review.md`. Coverage:
 - 187 of 189 items have at least one quote; 2 have none (Larger Catechism 5, Nicene Creed 1).
 - 39 items have fewer than three quotes, mostly the commandments and some Westminster answers where the sources (Watson's *Body of Divinity* stops at Q38 on CCEL; no Vincent, no Webster 1828 on CCEL) have little on the point.
 - 73 items have a definition. The rest have no suitable entry in Easton.
