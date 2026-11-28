@@ -30,7 +30,7 @@ Notes are a new, separate layer. They do not replace meaning questions; a note c
 | **In short** | A plain paraphrase of the verse or answer in everyday words. | 1–2 sentences, 35 words | Marked "In plain words", never in quote marks, never a replacement for the text |
 | **Plain words** | A layman's definition of one hard word or phrase **in the text** (covenant, justification, propitiation). | 1–2 sentences, 30 words | Anchor phrase (the words in the text it explains) |
 | **Context** | Who is speaking, to whom, when, what has just happened. | 1–2 sentences, 35 words | The passage it comes from (checked) |
-| **Connected verse** | A verse that directly says the same thing, or the catechism's own proof text, and one line on *how*. | Reference plus 1 sentence, 25 words | Reference that resolves (`toUsfm`) and is in the item's `connected` list or a vetted cross-reference list; the verse text is fetched live in the NASB, never stored |
+| **Connected verse** | A verse that directly says the same thing, or the catechism's own proof text, and one line on *how*. Shown in **two separate moments**, never together (section 12). | Reference plus 1 sentence, 25 words | Reference that resolves (`toUsfm`) and is in the item's `connected` list or a vetted cross-reference list; the verse text is fetched live in the NASB, never stored |
 | **Quote** | A short quotation from a named, reputable author that is highly relevant. | 1–2 sentences, 40 words | Author, work, section or page; the exact words checked against the source text we hold (see 3.3) |
 | **Commentary** | A short summary of what a named commentator or confession says about this text. | 2 sentences, 45 words | Author, work, section; says "X taught that…", never invented |
 | **Story** | A very short narrative that illustrates the verse: **a Bible narrative** (a summary of what the passage itself records) or a **sourced** historical account. | 3 sentences, 60 words | Passage or source; no invented characters, dialogue or attributions, ever |
@@ -207,3 +207,18 @@ For Westminster Shorter Catechism Q12 ("What special act of providence did God e
 **Notes for the owner**
 - Matthew Henry, Spurgeon and the Puritans use older English. When one of them is the source, the note summarizes in plain words and cites ("Matthew Henry, on Genesis 2:16"); it does not quote old wording until Quote notes are switched on.
 - This list is an allowance, not an obligation: a note uses a source only where it truly says the thing. Cross out any author you do not want.
+
+
+## 12. Connected verses are shown in two moments (owner, 2026-11-28)
+
+Verse, reference and explanation together is too much for one in-between screen. So a Connected verse note is two small screens, a few days apart:
+
+1. **First time it is shown: the verse alone.** The exact NASB text in quotes, fetched live, with its reference. No explanation. The person just reads it.
+2. **Next time it is shown: the reference and the explanation, without the verse.** "Romans 3:24 · Paul says we are justified as a gift, by God's grace. That is the "free grace" in this answer." The person has to bring the verse to mind from its reference, and our line says why it is connected. (A small side benefit: the reference and the line work as a gentle cue for recalling the verse.)
+
+Rules that follow:
+- **The note's own line must stand alone with its reference** (it is read without the verse next to it). Every connected-verse line names the book or speaker and says the point; none says "this verse" or "it".
+- The `seen` counter in the progress ledger decides which screen: `seen = 0` shows the verse, `seen ≥ 1` shows the reference and line. Both screens count as one showing for the "one note per session" and "14 days" rules, and the second screen waits at least **3 days** after the first so the verse has been in mind.
+- The verse is never stored in the note (licensing); the first screen fetches it as the thinking verse does. If the fetch fails, the first screen is skipped (not counted) and tried another time.
+- On the verse or answer page, a connected-verse note shows reference and explanation, and the verse opens on tap.
+- Other kinds are unchanged: one short screen each.
