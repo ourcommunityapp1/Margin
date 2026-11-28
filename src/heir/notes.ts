@@ -1,53 +1,74 @@
-// Meaning notes (ADR-007): very short, checked pieces of meaning attached to one verse or answer. A note's words are ours and
-// its references are Scripture addresses; no Bible text is stored here. Only a `published` note is ever shown to a learner.
+// Meaning notes (ADR-007, section 13): the app shows no text written by us or by an AI. A note is one of three things, each
+// exactly as someone else wrote it: a Bible passage (shown from the NASB, fetched live, never stored), a direct quote from a named
+// work, or a direct definition from a named reputable source. An AI may choose which; it never writes, shortens or rewords.
+// Only a `published` note is ever shown to a learner.
 
-export type NoteKind = 'short' | 'plain' | 'context' | 'verse' | 'quote' | 'commentary' | 'story';
+export type NoteKind = 'scripture' | 'quote' | 'definition';
 export type NoteStatus = 'draft' | 'checked' | 'approved' | 'published' | 'retired';
 
 export interface Note {
-  /** Stable, never reused: 'wsc-12.ctx.1'. */
+  /** Stable, never reused: 'wsc-12.scr.1'. */
   id: string;
   itemId: string;
   kind: NoteKind;
-  text: string;
-  /** The words in the item's text this explains (plain words). */
-  anchor?: string;
-  /** A Scripture reference (kind 'verse', and 'context' when it names a passage). */
+  /** scripture: the passage ("Romans 3:24"). The words come from the verse service, not from here. */
   ref?: string;
-  source: { type: 'text' | 'reference' | 'work' | 'ours'; cite: string; file?: string };
+  /** scripture: why it is shown. "connected" is a proof text or a verse that says the same; "setting" is the verses around the item's own. */
+  role?: 'connected' | 'setting';
+  /** quote and definition: the exact words of the source, nothing added or cut (a cut is marked with an ellipsis). */
+  text?: string;
+  /** definition: the word defined, as the source prints it. */
+  headword?: string;
+  /** Where it comes from. `item` names an item in this app that holds the exact words (the Westminster Standards, for example). */
+  source: { author?: string; work: string; place: string; item?: string; file?: string };
   /** Eligible to be shown when the item is first learned (at most two per item). */
   first?: boolean;
   status: NoteStatus;
-  by: { drafted: string; checkedOn?: string; approvedOn?: string };
+  by: { chosenBy: string; checkedOn?: string; approvedOn?: string };
   version: number;
 }
 
-/** Longest a note of each kind may be, in words. */
-export const LIMITS: Record<NoteKind, number> = { short: 35, plain: 30, context: 35, verse: 25, quote: 40, commentary: 45, story: 60 };
-
-/** Kinds switched on so far (ADR-007 section 11). The others wait until the process has proven itself. */
-export const KINDS_ON: NoteKind[] = ['short', 'plain', 'context', 'verse'];
-
-const BANNED = /\b(studies show|scholars|many believe|experts|most important|probably|perhaps|some say)\b/i;
+/** The longest a quote or definition may be, in words. A longer source is not cut, it is not used. */
+export const MAX_WORDS = 60;
 
 export const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+const flat = (s: string) => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
 
-/** Everything that can be checked about a note without a person: an empty list means it passes. */
-export function problems(n: Note): string[] {
+/** Whether `quote` is in `source` word for word. An ellipsis (… or ...) stands for a cut; each piece on either side must be there, in order. */
+export function isVerbatim(quote: string, source: string): boolean {
+  const pieces = quote.split(/…|\.\.\./).map(flat).filter(Boolean);
+  const src = flat(source);
+  let at = 0;
+  for (const p of pieces) {
+    const i = src.indexOf(p, at);
+    if (i < 0) return false;
+    at = i + p.length;
+  }
+  return pieces.length > 0;
+}
+
+/** Everything that can be checked about a note without a person. `sourceText` finds the exact words of an in-app source item. */
+export function problems(n: Note, sourceText: (itemId: string) => string | undefined = () => undefined): string[] {
   const out: string[] = [];
-  if (!KINDS_ON.includes(n.kind)) out.push(`kind ${n.kind} is not switched on`);
-  if (!n.text.trim()) out.push('no text');
-  if (words(n.text) > LIMITS[n.kind]) out.push(`${words(n.text)} words, limit ${LIMITS[n.kind]}`);
-  if (BANNED.test(n.text)) out.push('uses a hedge or an unsourced appeal');
-  if (/[?]/.test(n.text)) out.push('contains a question');
-  if (/\byou (should|must|ought)\b/i.test(n.text)) out.push('contains a command');
-  if (!n.source?.cite) out.push('no source');
-  if (n.kind === 'plain' && !n.anchor) out.push('plain words need an anchor');
-  if (n.kind === 'verse' && !n.ref) out.push('a connected verse needs a reference');
+  if (!n.source?.work || !n.source?.place) out.push('the source needs a work and a place in it');
+  if (n.kind === 'scripture') {
+    if (!n.ref) out.push('a Scripture note needs a reference');
+    if (n.text) out.push('a Scripture note holds no text: the words come from the verse service');
+    if (!n.role) out.push('a Scripture note needs a role');
+  } else {
+    if (!n.text?.trim()) out.push('no text');
+    else if (words(n.text) > MAX_WORDS) out.push(`${words(n.text)} words, limit ${MAX_WORDS}`);
+    if (!n.source.author && !n.source.item) out.push('a quote or definition needs its author');
+    if (n.kind === 'definition' && !n.headword) out.push('a definition needs its headword');
+    const exact = n.source.item ? sourceText(n.source.item) : undefined;
+    if (n.source.item && exact === undefined) out.push(`source item ${n.source.item} not found`);
+    else if (exact !== undefined && n.text && !isVerbatim(n.text, exact)) out.push('not found word for word in its source');
+    else if (exact === undefined && !n.source.file) out.push('no stored source text to check against');
+  }
   if ((n.status === 'approved' || n.status === 'published') && !n.by.approvedOn) out.push('approved without a date');
   if (n.status === 'published' && !n.by.checkedOn) out.push('published without a check');
   return out;
 }
 
-/** The notes a learner may see: published, switched-on kinds only. */
-export const shown = (all: Note[], itemId: string): Note[] => all.filter((n) => n.itemId === itemId && n.status === 'published' && KINDS_ON.includes(n.kind));
+/** The notes a learner may see: published only. */
+export const shown = (all: Note[], itemId: string): Note[] => all.filter((n) => n.itemId === itemId && n.status === 'published');

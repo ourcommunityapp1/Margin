@@ -1,10 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PILOT_NOTES } from '../content/notes/pilot.ts';
-import { problems, shown, LIMITS } from '../notes.ts';
+import { isVerbatim, problems, shown, words } from '../notes.ts';
 import { getItem } from '../content/index.ts';
 import { passagesOf } from '../related.ts';
 import { toUsfm } from '../usfm.ts';
+
+const sourceText = (id: string) => getItem(id)?.text;
 
 test('every pilot note passes the mechanical checks, and ids are unique', () => {
   const ids = new Set<string>();
@@ -12,29 +14,40 @@ test('every pilot note passes the mechanical checks, and ids are unique', () => 
     assert.ok(!ids.has(n.id), `${n.id} is unique`);
     ids.add(n.id);
     assert.ok(getItem(n.itemId), `${n.id}: ${n.itemId} exists`);
-    assert.deepEqual(problems(n), [], n.id);
+    assert.deepEqual(problems(n, sourceText), [], n.id);
   }
 });
 
-test('connected verses resolve, and are among the item’s own references or proof texts', () => {
-  for (const n of PILOT_NOTES.filter((x) => x.kind === 'verse')) {
+test('Scripture notes resolve, and connected ones are among the item’s own references', () => {
+  for (const n of PILOT_NOTES.filter((x) => x.kind === 'scripture')) {
     assert.ok(passagesOf(n.ref!).every((p) => toUsfm(p)), `${n.id}: ${n.ref} resolves`);
-    const item = getItem(n.itemId)!;
-    const own = item.connected.flatMap((c) => passagesOf(c));
-    assert.ok(passagesOf(n.ref!).every((p) => own.includes(p)), `${n.id}: ${n.ref} is one of ${item.connected.join('; ')}`);
-  }
-});
-
-test('at most two notes per item are for the first learning, a plain note’s anchor is in the item, and nothing is shown until published', () => {
-  const byItem = new Map<string, number>();
-  for (const n of PILOT_NOTES) {
-    if (n.first) byItem.set(n.itemId, (byItem.get(n.itemId) ?? 0) + 1);
-    if (n.kind === 'plain') {
-      const item = getItem(n.itemId)!;
-      assert.ok(item.text.toLowerCase().includes(n.anchor!.toLowerCase()), `${n.id}: "${n.anchor}" is in the text`);
+    if (n.role === 'connected') {
+      const own = getItem(n.itemId)!.connected.flatMap((c) => passagesOf(c));
+      assert.ok(passagesOf(n.ref!).every((p) => own.includes(p)), `${n.id}: ${n.ref} is one of the item's references`);
     }
   }
-  for (const [id, c] of byItem) assert.ok(c <= 2, `${id} has ${c} first-learning notes`);
-  assert.equal(shown(PILOT_NOTES, 'wsc-1').length, 0);
-  assert.ok(LIMITS.short > 0);
+});
+
+test('at most two first-learning notes per item, and nothing is shown until published', () => {
+  const byItem = new Map<string, number>();
+  for (const n of PILOT_NOTES) if (n.first) byItem.set(n.itemId, (byItem.get(n.itemId) ?? 0) + 1);
+  for (const [id, c] of byItem) assert.ok(c <= 2, `${id} has ${c}`);
+  assert.equal(shown(PILOT_NOTES, 'wsc-4').length, 0);
+});
+
+test('the word-for-word check: exact passes, any change fails, a cut must be marked', () => {
+  const src = 'God is a Spirit, in and of himself infinite in being, glory, blessedness, and perfection; all-sufficient, eternal.';
+  assert.ok(isVerbatim('God is a Spirit, in and of himself infinite in being', src));
+  assert.ok(isVerbatim('God is a Spirit … all-sufficient, eternal.', src));
+  assert.ok(!isVerbatim('God is a Spirit, in and of himself infinite in his being', src));
+  assert.ok(!isVerbatim('eternal … God is a Spirit', src));
+  assert.ok(!isVerbatim('', src));
+  assert.equal(words('a b  c'), 3);
+});
+
+test('a note with wording of our own, or a quote that does not match, is rejected', () => {
+  const bad = { id: 'x', itemId: 'wsc-4', kind: 'quote' as const, text: 'God is a Spirit and never changes.', source: { author: 'Westminster Assembly', work: 'WLC', place: 'Q7', item: 'wlc-7' }, status: 'draft' as const, by: { chosenBy: 't' }, version: 1 };
+  assert.ok(problems(bad, sourceText).some((p) => p.includes('word for word')));
+  const scripture = { id: 'y', itemId: 'wsc-4', kind: 'scripture' as const, ref: 'James 1:17', role: 'connected' as const, text: 'our summary', source: { work: 'Bible', place: 'James 1:17' }, status: 'draft' as const, by: { chosenBy: 't' }, version: 1 };
+  assert.ok(problems(scripture).some((p) => p.includes('holds no text')));
 });
