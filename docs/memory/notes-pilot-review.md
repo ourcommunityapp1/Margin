@@ -144,4 +144,88 @@ Nothing here is written by us; every quote and definition is copied from a publi
   _Easton's Bible Dictionary (1897), entry “Hallow”_
 - **Quote** — “The petitions are six; the first three relate more expressly to God and his honour, the last three to our own concerns, both temporal and spiritual.”  
   _Matthew Henry, Matthew Henry's Concise Commentary on the Bible, on Matthew 6:9–15_
+- **Quote** — “This title, Father, teaches us that we must address ourselves in prayer to God alone. There is no such thing in the Lord's prayer, as, O ye saints or angels that are in heaven, hear us'; but, Our Father which art in heaven.'”  
+  _Thomas Watson, The Lord's Prayer, Preface, I. 'Our Father'_
+- **Quote** — “Faith. Ye are all the children of God by faith in Christ Jesus.' Gal 3: 26. An unbeliever may call God his Creator, and his Judge, but not his Father.”  
+  _Thomas Watson, The Lord's Prayer, Preface, 'Our Father', faith as the ground of sonship_
+- **Quote** — “Before we come to our business, there must be a solemn address to him with whom our business lies; Our Father. Intimating, that we must pray, not only alone and for ourselves, but with and for others; for we are members one of another, and are called into fellowship with each other.”  
+  _Matthew Henry, Commentary on the Whole Bible, Vol. V (Matthew to John), Matthew 6:9, the preface 'Our Father'_
+- **Quote** — “We are taught how to address ourselves to God, and what title to give him, that which speaks him rather beneficent than magnificent, for we are to come boldly to the throne of grace.”  
+  _Matthew Henry, Commentary on the Whole Bible, Vol. V (Matthew to John), Matthew 6:9, the preface 'Our Father'_
+- **Quote** — “He is a Father, and therefore we may come to him with boldness, but a Father in heaven, and therefore we must come with reverence, Eccl. v. 2.”  
+  _Matthew Henry, Commentary on the Whole Bible, Vol. V (Matthew to John), Matthew 6:9, the preface 'Our Father'_
+
+## Psalm 23:1 · Psalm 23:1
+> The LORD is my shepherd, I will not be in need.
+
+- **Quote** — “Under the similitude of a shepherd, he commends the care which God, in his providence, had exercised towards him.”  
+  _John Calvin, Commentary on Psalms, Vol. 1, Psalm 23:1_
+- **Quote** — “God, in the Scripture, frequently takes to himself the name, and puts on the character of a shepherd, and this is no mean token of his tender love towards us.”  
+  _John Calvin, Commentary on Psalms, Vol. 1, Psalm 23:1_
+- **Quote** — “But it should be observed, that God is a shepherd only to those who, touched with a sense of their own weakness and poverty, feel their need of his protection, and who willingly abide in his sheepfold, and surrender themselves to be governed by him.”  
+  _John Calvin, Commentary on Psalms, Vol. 1, Psalm 23:1_
+- **Quote** — “He that is the shepherd of Israel, of the whole church in general (Ps. lxxx. 1), is the shepherd of every particular believer; the meanest is not below his cognizance, Isa. xl. 11.”  
+  _Matthew Henry, Commentary on the Whole Bible, Vol. III (Job to Song of Solomon), Psalm 23:1_
+
+## Genesis 1:1 · Genesis 1:1
+> In the beginning God created the heavens and the earth.
+
+- **Quote** — “When God in the beginning created the heaven and the earth, the earth was empty and waste.”  
+  _John Calvin, Commentary on Genesis, Volume 1, Genesis 1:1 (commentary on 1:1)_
+- **Quote** — “Therefore his meaning is, that the world was made out of nothing.”  
+  _John Calvin, Commentary on Genesis, Volume 1, Genesis 1:1 (commentary on 1:1)_
+- **Quote** — “Wherefore, in order that we may apprehend with true faith what it is necessary to know concerning God, it is of importance to attend to the history of the creation, as briefly recorded by Moses and afterwards more copiously illustrated by pious writers, more especially by Basil and Ambrose.”  
+  _John Calvin, Institutes of the Christian Religion (Beveridge translation), Book 1, chapter 14 (creation of the world)_
+
+## John 3:16 · John 3:16
+> “For God so loved the world, that He gave His only Son, so that everyone who believes in Him will not perish, but have eternal life.
+
+- **Quote** — “As the whole matter of our salvation must not be sought any where else than in Christ, so we must see whence Christ came to us, and why he was offered to be our Savior.”  
+  _John Calvin, Commentary on John, Volume 1, John 3:16 (commentary on 3:16)_
+- **Quote** — “To-night, we have to talk about the love of God: "God so loved the world." That love of God is a very wonderful thing, especially when we see it set upon a lost, ruined, guilty world.”  
+  _Charles Haddon Spurgeon, Spurgeon's Sermons, Volume 31 (Sermon No. 1850, on John 3:16), Sermon No. 1850, on John 3:16_
+
+## Romans 6:23 · Romans 6:23
+> For the wages of sin is death, but the gracious gift of God is eternal life in Christ Jesus our Lord.
+
+- **Quote** — “While he is driving at this argument, our Apostle incidentally lets fall the text which may be regarded as a Christian proverb, a golden sentence, a Divine statement of Truth worthy to be written across the sky!”  
+  _Charles Haddon Spurgeon, Spurgeon's Sermons, Volume 31 (Sermon No. 1868, on Romans 6:23), Sermon No. 1868, on Romans 6:23_
+
+## Q1 · What is the chief end of man?
+> Man’s chief end is to glorify God, and to enjoy him forever.
+
+- **Quote** — “Glorifying God has respect to all the persons in the Trinity; it respects God the Father who gave us life; God the Son, who lost his life for us; and God the Holy Ghost, who produces a new life in us; we must bring glory to the whole Trinity.”  
+  _Thomas Watson, A Body of Divinity, Q-I_
+- **Quote** — “The great truth is asserted, that the end of every man's living should be to glorify God.”  
+  _Thomas Watson, A Body of Divinity, Q-I_
+- **Quote** — “Man's chief end is to glorify God, and to enjoy him for ever.”  
+  _Thomas Watson, A Body of Divinity, Q-I_
+
+## Q12 · What special act of providence did God exercise toward man in the estate wherein he was created?
+> When God had created man, he entered into a covenant of life with him, upon condition of perfect obedience; forbidding him to eat of the tree of the knowledge of good and evil, upon pain of death.
+
+- **Quote** — “This covenant was made with Adam and all mankind; for Adam was a public person, and the representative of the world.”  
+  _Thomas Watson, A Body of Divinity, Q-12_
+- **Quote** — “Adam had power to keep this law: he had the copy of God's law written in his heart.”  
+  _Thomas Watson, A Body of Divinity, Q-12_
+- **Quote** — “This covenant of works had a promise annexed to it, and a threatening.”  
+  _Thomas Watson, A Body of Divinity, Q-12_
+
+## Q21 · Who is the Redeemer of God’s elect?
+> The only Redeemer of God’s elect is the Lord Jesus Christ, who, being the eternal Son of God, became man and so was, and continueth to be, God and man in two distinct natures, and one person, forever.
+
+- **Quote** — “The Hebrew word for Redeemer signifies such a one as is near akin, and has right to redeem a mortgage; so Christ is near of kin to us, being our elder brother, therefore has the best right to redeem us.”  
+  _Thomas Watson, A Body of Divinity, Q-20/21 (Christ the Mediator of the covenant)_
+- **Quote** — “Christ had a twofold substance, divine and human, yet not a twofold subsistence; both natures make but one Christ.”  
+  _Thomas Watson, A Body of Divinity, Q-20/21 (Christ the Mediator of the covenant)_
+
+## Q33 · What is justification?
+> Justification is an act of God’s free grace, wherein he pardoneth all our sins, and accepteth us as righteous in his sight, only for the righteousness of Christ imputed to us, and received by faith alone.
+
+- **Quote** — “It is verbum forense, a word borrowed from law-courts, wherein a person arraigned is pronounced righteous, and is openly absolved. God, in justifying a person, pronounces him to be righteous, and looks upon him as if he had not sinned.”  
+  _Thomas Watson, A Body of Divinity, Q-xxxiii_
+- **Quote** — “Justification is a mercy spun out of the bowels of free grace. God does not justify us because we are worthy, but by justifying us makes us worthy.”  
+  _Thomas Watson, A Body of Divinity, Q-xxxiii_
+- **Quote** — “The ground of our justification is Christ's satisfaction made to his Father.”  
+  _Thomas Watson, A Body of Divinity, Q-xxxiii_
 

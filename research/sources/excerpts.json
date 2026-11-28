@@ -15,6 +15,69 @@
    "rights": "Public Domain (CCEL)",
    "sha256": "291260d29a0ddef706aa9dc8457e601b66dab755597ca090b72e63a394062310",
    "retrieved": "2026-11-28"
+  },
+  "prayer.txt": {
+   "author": "",
+   "work": "",
+   "url": "https://www.ccel.org/ccel/w/watson/prayer/cache/prayer.txt",
+   "sha256": "70f499a63548db750f51db8f87b7610359c7ce94c1f5f5ec45ad63eb6cc2f80f",
+   "retrieved": "2026-11-28"
+  },
+  "mhc5.txt": {
+   "author": "",
+   "work": "",
+   "url": "https://www.ccel.org/ccel/h/henry/mhc5/cache/mhc5.txt",
+   "sha256": "8b4c34ba8dc9abdafc5d15d711ace78b4e3ac86ceca4056c38cf4f4469ef3080",
+   "retrieved": "2026-11-28"
+  },
+  "calcom08.txt": {
+   "author": "",
+   "work": "",
+   "url": "https://www.ccel.org/ccel/c/calvin/calcom08/cache/calcom08.txt",
+   "sha256": "577ec3e63c150163a5f836187dce8f619142d448b4216290f353f0fd43a8fd5a",
+   "retrieved": "2026-11-28"
+  },
+  "mhc3.txt": {
+   "author": "",
+   "work": "",
+   "url": "https://www.ccel.org/ccel/h/henry/mhc3/cache/mhc3.txt",
+   "sha256": "676a2f0b7bc8317639a54d0dced5fcaf087458357a1d8b6e934bcb9170da5eef",
+   "retrieved": "2026-11-28"
+  },
+  "calvin_gen_v1.txt": {
+   "author": "",
+   "work": "",
+   "url": "https://www.ccel.org/ccel/c/calvin/calcom01/cache/calcom01.txt",
+   "sha256": "ea20528dba1257181732ff94f5427a566d3702a57ac1def591b59f3a18ab77b1",
+   "retrieved": "2026-11-28"
+  },
+  "calvin_institutes.txt": {
+   "author": "",
+   "work": "",
+   "url": "https://www.ccel.org/ccel/c/calvin/institutes/cache/institutes.txt",
+   "sha256": "b527a27e234bc4a8cdbbbfb82d9243677d645d35f82d4762faf5e3f8cfc4085e",
+   "retrieved": "2026-11-28"
+  },
+  "calvin_john_v1.txt": {
+   "author": "",
+   "work": "",
+   "url": "https://www.ccel.org/ccel/c/calvin/calcom34/cache/calcom34.txt",
+   "sha256": "16fad26b285d9b25069137f7fd78a576c58ba579756a964699f147e0b217186c",
+   "retrieved": "2026-11-28"
+  },
+  "sermons31.txt": {
+   "author": "",
+   "work": "",
+   "url": "https://www.ccel.org/ccel/s/spurgeon/sermons31/cache/sermons31.txt",
+   "sha256": "eddc96ac1a19aab900b248aba9030f0669387655937be8a253ac686822496fad",
+   "retrieved": "2026-11-28"
+  },
+  "watson_divinity.txt": {
+   "author": "",
+   "work": "",
+   "url": "https://www.ccel.org/ccel/w/watson/divinity/cache/divinity.txt",
+   "sha256": "03aaca7acf67ca26d4eab2e711c549cf34ce39c9e5db1af27516418f56908ac7",
+   "retrieved": "2026-11-28"
   }
  },
  "excerpts": {
@@ -92,6 +155,162 @@
    "source": "mhcc",
    "place": "on Matthew 6:9–15",
    "text": "Christ saw it needful to show his disciples what must commonly be the matter and method of their prayer. Not that we are tied up to the use of this only, or of this always; yet, without doubt, it is very good to use it. It has much in a little; and it is used acceptably no further than it is used with understanding, and without being needlessly repeated. The petitions are six; the first three relate more expressly to God and his honour, the last three to our own concerns, both temporal and spiritual. This prayer teaches us to seek first the kingdom of God and his righteousness, and that all other things shall be added. After the things of God's glory, kingdom, and will, we pray for the needful supports and comforts of this present life. Every word here has a lesson in it. We ask for bread; that teaches us sobriety and temperance: and we ask only for bread; not for what we do not need. We ask for our bread; that teaches us honesty and industry: we do not ask for the bread of others, nor the bread of deceit, Pr 20:17; nor the bread of idleness, Pr 31:27, but the bread honestly gotten. We ask for our daily bread; which teaches us constantly to depend upon Divine Providence. We beg of God to give it us; not sell it us, nor lend it us, but give it. The greatest of men must be beholden to the mercy of God for their daily bread. We pray, Give it to us. This teaches us a compassion for the poor. Also that we ought to pray with our families. We pray that God would give it us this day; which teaches us to renew the desires of our souls toward God, as the wants of our bodies are renewed. As the day comes we must pray to our heavenly Father, and reckon we could as well go a day without food, as without prayer. We are taught to hate and dread sin while we hope for mercy, to distrust ourselves, to rely on the providence and grace of God to keep us from it, to be prepared to resist the tempter, and not to become tempters of others. Here is a promise, If you forgive, your heavenly Father will also forgive. We must forgive, as we hope to be forgiven. Those who desire to find mercy with God, must show mercy to their brethren. Christ came into the world as the great Peace-maker, not only to reconcile us to God, but one to another."
+  },
+  "lp-1.src.1": {
+   "source": "Thomas Watson",
+   "place": "Preface, I. 'Our Father'",
+   "text": "I. The first part of the preface is Our Father.' Father is sometimes taken personally, My Father is greater than I' (John 14: 28); but Father in the text is taken essentially for the whole Deity. This title, Father, teaches us that we must address ourselves in prayer to God alone. There is no such thing in the Lord's prayer, as, O ye saints or angels that are in heaven, hear us'; but, Our Father which art in heaven.'",
+   "file": "prayer.txt"
+  },
+  "lp-1.src.2": {
+   "source": "Thomas Watson",
+   "place": "Preface, 'Our Father', faith as the ground of sonship",
+   "text": "Faith. Ye are all the children of God by faith in Christ Jesus.' Gal 3: 26. An unbeliever may call God his Creator, and his Judge, but not his Father. Faith legitimises us, and makes us of the blood-royal of heaven. Ye are the children of God by faith.' Baptism makes us church members, but faith makes us children. Without faith the devil can show as good a coat of arms as we can.",
+   "file": "prayer.txt"
+  },
+  "lp-1.src.3": {
+   "source": "Matthew Henry",
+   "place": "Matthew 6:9, the preface 'Our Father'",
+   "text": "I. The preface, Our Father who art in heaven. Before we come to our business, there must be a solemn address to him with whom our business lies; Our Father. Intimating, that we must pray, not only alone and for ourselves, but with and for others; for we are members one of another, and are called into fellowship with each other. We are here taught to whom to pray, to God only, and not to saints and angels, for they are ignorant of us, are not to have the high honours we give in prayer, nor can give favours we expect. We are taught how to address ourselves to God, and what title to give him, that which speaks him rather beneficent than magnificent, for we are to come boldly to the throne of grace.",
+   "file": "mhc5.txt"
+  },
+  "lp-1.src.4": {
+   "source": "Matthew Henry",
+   "place": "Matthew 6:9, the preface 'Our Father'",
+   "text": "I. The preface, Our Father who art in heaven. Before we come to our business, there must be a solemn address to him with whom our business lies; Our Father. Intimating, that we must pray, not only alone and for ourselves, but with and for others; for we are members one of another, and are called into fellowship with each other. We are here taught to whom to pray, to God only, and not to saints and angels, for they are ignorant of us, are not to have the high honours we give in prayer, nor can give favours we expect. We are taught how to address ourselves to God, and what title to give him, that which speaks him rather beneficent than magnificent, for we are to come boldly to the throne of grace.",
+   "file": "mhc5.txt"
+  },
+  "lp-1.src.5": {
+   "source": "Matthew Henry",
+   "place": "Matthew 6:9, the preface 'Our Father'",
+   "text": "2. As our Father in heaven: so in heaven as to be every where else, for the heaven cannot contain him; yet so in heaven as there to manifest his glory, for it is his throne (Ps. ciii. 19), and it is to believers a throne of grace: thitherward we must direct our prayers, for Christ the Mediator is now in heaven, Heb. viii. 1. Heaven is out of sight, and a world of spirits, therefore our converse with God in prayer must be spiritual; it is on high, therefore in prayer we must be raised above the world, and lift up our hearts, Ps. v. 1. Heaven is a place of perfect purity, and we must therefore lift up pure hands, must study to sanctify his name, who is the Holy One, and dwells in that holy place, Lev. x. 3. From heaven God beholds the children of men, Ps. xxxiii. 13, 14. And we must in prayer see his eye upon us: thence he has a full and clear view of all our wants and burdens and desires, and all our infirmities. It is the firmament of his power likewise, as well as of his prospect, Ps. cl. 1. He is not only, as a Father, able to help us, able to do great things for us, more than we can ask or think; he has wherewith to supply our needs, for every good gift is from above. He is a Father, and therefore we may come to him with boldness, but a Father in heaven, and therefore we must come with reverence, Eccl. v. 2. Thus all our prayers should correspond with that which is our great aim as Christians, and that is, to be with God in heaven. God and heaven, the end of our whole conversation, must be particularly eyed in every prayer; there is the centre to which we are all tending. By prayer, we send before us thither, where we profess to be going.",
+   "file": "mhc5.txt"
+  },
+  "ps23-1.src.1": {
+   "source": "John Calvin",
+   "place": "Psalm 23:1",
+   "text": "Under the similitude of a shepherd, he commends the care which God, in his providence, had exercised towards him. His language implies that God had no less care of him than a shepherd has of the sheep who are committed to his charge. God, in the Scripture, frequently takes to himself the name, and puts on the character of a shepherd, and this is no mean token of his tender love towards us. As this is a lowly and homely manner of speaking, He who does not disdain to stoop so low for our sake, must bear a singularly strong affection towards us. It is therefore wonderful, that when he invites us to himself with such gentleness and familiarity, we are not drawn or allured to him, that we may rest in safety and peace under his guardianship. But it should be observed, that God is a shepherd only to those who, touched with a sense of their own weakness and poverty, feel their need of his protection, and who willingly abide in his sheepfold, and surrender themselves to be governed by him. David, who excelled both in power and riches, nevertheless frankly confessed himself to be a poor sheep, that he might have God for his shepherd. Who is there, then, amongst us, who would exempt himself from this necessity, seeing our own weakness sufficiently shows that we are more than miserable if we do not live under the protection of this shepherd? We ought to bear in mind, that our happiness consists in this, that his hand is stretched forth to govern us, that we live under his shadow, and that his providence keeps watch and ward over our welfare. Although, therefore, we have abundance of all temporal good things, yet let us be assured that we cannot be truly happy unless God vouchsafe to reckon us among the number of his flock. Besides, we then only attribute to God the office of a Shepherd with due and rightful honor, when we are persuaded that his providence alone is sufficient to supply all our necessities. [533] As those who enjoy the greatest abundance of outward good things are empty and famished if God is not their shepherd; so it is beyond all doubt that those whom he has taken under his charge shall not want a full abundance of all good things. David, therefore, declares that he is not afraid of wanting any thing, because God is his Shepherd.",
+   "file": "calcom08.txt"
+  },
+  "ps23-1.src.2": {
+   "source": "John Calvin",
+   "place": "Psalm 23:1",
+   "text": "Under the similitude of a shepherd, he commends the care which God, in his providence, had exercised towards him. His language implies that God had no less care of him than a shepherd has of the sheep who are committed to his charge. God, in the Scripture, frequently takes to himself the name, and puts on the character of a shepherd, and this is no mean token of his tender love towards us. As this is a lowly and homely manner of speaking, He who does not disdain to stoop so low for our sake, must bear a singularly strong affection towards us. It is therefore wonderful, that when he invites us to himself with such gentleness and familiarity, we are not drawn or allured to him, that we may rest in safety and peace under his guardianship. But it should be observed, that God is a shepherd only to those who, touched with a sense of their own weakness and poverty, feel their need of his protection, and who willingly abide in his sheepfold, and surrender themselves to be governed by him. David, who excelled both in power and riches, nevertheless frankly confessed himself to be a poor sheep, that he might have God for his shepherd. Who is there, then, amongst us, who would exempt himself from this necessity, seeing our own weakness sufficiently shows that we are more than miserable if we do not live under the protection of this shepherd? We ought to bear in mind, that our happiness consists in this, that his hand is stretched forth to govern us, that we live under his shadow, and that his providence keeps watch and ward over our welfare. Although, therefore, we have abundance of all temporal good things, yet let us be assured that we cannot be truly happy unless God vouchsafe to reckon us among the number of his flock. Besides, we then only attribute to God the office of a Shepherd with due and rightful honor, when we are persuaded that his providence alone is sufficient to supply all our necessities. [533] As those who enjoy the greatest abundance of outward good things are empty and famished if God is not their shepherd; so it is beyond all doubt that those whom he has taken under his charge shall not want a full abundance of all good things. David, therefore, declares that he is not afraid of wanting any thing, because God is his Shepherd.",
+   "file": "calcom08.txt"
+  },
+  "ps23-1.src.3": {
+   "source": "John Calvin",
+   "place": "Psalm 23:1",
+   "text": "Under the similitude of a shepherd, he commends the care which God, in his providence, had exercised towards him. His language implies that God had no less care of him than a shepherd has of the sheep who are committed to his charge. God, in the Scripture, frequently takes to himself the name, and puts on the character of a shepherd, and this is no mean token of his tender love towards us. As this is a lowly and homely manner of speaking, He who does not disdain to stoop so low for our sake, must bear a singularly strong affection towards us. It is therefore wonderful, that when he invites us to himself with such gentleness and familiarity, we are not drawn or allured to him, that we may rest in safety and peace under his guardianship. But it should be observed, that God is a shepherd only to those who, touched with a sense of their own weakness and poverty, feel their need of his protection, and who willingly abide in his sheepfold, and surrender themselves to be governed by him. David, who excelled both in power and riches, nevertheless frankly confessed himself to be a poor sheep, that he might have God for his shepherd. Who is there, then, amongst us, who would exempt himself from this necessity, seeing our own weakness sufficiently shows that we are more than miserable if we do not live under the protection of this shepherd? We ought to bear in mind, that our happiness consists in this, that his hand is stretched forth to govern us, that we live under his shadow, and that his providence keeps watch and ward over our welfare. Although, therefore, we have abundance of all temporal good things, yet let us be assured that we cannot be truly happy unless God vouchsafe to reckon us among the number of his flock. Besides, we then only attribute to God the office of a Shepherd with due and rightful honor, when we are persuaded that his providence alone is sufficient to supply all our necessities. [533] As those who enjoy the greatest abundance of outward good things are empty and famished if God is not their shepherd; so it is beyond all doubt that those whom he has taken under his charge shall not want a full abundance of all good things. David, therefore, declares that he is not afraid of wanting any thing, because God is his Shepherd.",
+   "file": "calcom08.txt"
+  },
+  "ps23-1.src.4": {
+   "source": "Matthew Henry",
+   "place": "Psalm 23:1",
+   "text": "I. From God's being his shepherd he infers that he shall not want anything that is good for him, v. 1. See here, 1. The great care that God takes of believers. He is their shepherd, and they may call him so. Time was when David was himself a shepherd; he was taken from following the ewes great with young (Ps. lxxviii. 70, 71), and so he knew by experience the cares and tender affections of a good shepherd towards his flock. He remembered what need they had of a shepherd, and what a kindness it was to them to have one that was skilful and faithful; he once ventured his life to rescue a lamb. By this therefore he illustrates God's care of his people; and to this our Saviour seems to refer when he says, I am the shepherd of the sheep; the good shepherd, John x. 11. He that is the shepherd of Israel, of the whole church in general (Ps. lxxx. 1), is the shepherd of every particular believer; the meanest is not below his cognizance, Isa. xl. 11. He takes them into his fold, and then takes care of them, protects them, and provides for them, with more care and constancy than a shepherd can, that makes it his business to keep the flock. If God be as a shepherd to us, we must be as sheep, inoffensive, meek, and quiet, silent before the shearers, nay, and before the butcher too, useful and sociable; we must know the shepherd's voice, and follow him. 2. The great confidence which believers have in God: \"If the Lord is my shepherd, my feeder, I may conclude I shall not want any thing that is really necessary and good for me.\" If David penned this psalm before his coming to the crown, though destined to it, he had as much reason to fear wanting as any man. Once he sent his men a begging for him to Nabal, and another time went himself a begging to Ahimelech; and yet, when he considers that God is his shepherd, he can boldly say, I shall not want. Let not those fear starving that are at God's finding and have him for their feeder. More is implied than is expressed, not only, I shall not want, but, \"I shall be supplied with whatever I need; and, if I have not every thing I desire, I may conclude it is either not fit for me or not good for me or I shall have it in due time.\"",
+   "file": "mhc3.txt"
+  },
+  "fv-1.src.1": {
+   "source": "John Calvin",
+   "place": "Genesis 1:1 (commentary on 1:1)",
+   "text": "1. In the beginning. To expound the term \"beginning,\" of Christ, is altogether frivolous. For Moses simply intends to assert that the world was not perfected at its very commencement, in the manner in which it is now seen, but that it was created an empty chaos of heaven and earth. His language therefore may be thus explained. When God in the beginning created the heaven and the earth, the earth was empty and waste. [35] He moreover teaches by the word \"created,\" that what before did not exist was now made; for he has not used the term ytsr, (yatsar,) which signifies to frame or forms but vr', (bara,) which signifies to create. [36] Therefore his meaning is, that the world was made out of nothing. Hence the folly of those is refuted who imagine that unformed matter existed from eternity; and who gather nothing else from the narration of Moses than that the world was furnished with new ornaments, and received a form of which it was before destitute. This indeed was formerly a common fable among heathens, [37] who had received only an obscure report of the creation, and who, according to custom, adulterated the truth of God with strange figments; but for Christian men to labor (as Steuchus does [38] ) in maintaining this gross error is absurd and intolerable. Let this, then be maintained in the first place, [39] that the world is not eternal but was created by God. There is no doubt that Moses gives the name of heaven and earth to that confused mass which he, shortly afterwards, (Genesis 1:2.) denominates waters. The reason of which is, that this matter was to be the seed of the whole world. Besides, this is the generally recognized division of the world. [40]",
+   "file": "calvin_gen_v1.txt"
+  },
+  "fv-1.src.2": {
+   "source": "John Calvin",
+   "place": "Genesis 1:1 (commentary on 1:1)",
+   "text": "1. In the beginning. To expound the term \"beginning,\" of Christ, is altogether frivolous. For Moses simply intends to assert that the world was not perfected at its very commencement, in the manner in which it is now seen, but that it was created an empty chaos of heaven and earth. His language therefore may be thus explained. When God in the beginning created the heaven and the earth, the earth was empty and waste. [35] He moreover teaches by the word \"created,\" that what before did not exist was now made; for he has not used the term ytsr, (yatsar,) which signifies to frame or forms but vr', (bara,) which signifies to create. [36] Therefore his meaning is, that the world was made out of nothing. Hence the folly of those is refuted who imagine that unformed matter existed from eternity; and who gather nothing else from the narration of Moses than that the world was furnished with new ornaments, and received a form of which it was before destitute. This indeed was formerly a common fable among heathens, [37] who had received only an obscure report of the creation, and who, according to custom, adulterated the truth of God with strange figments; but for Christian men to labor (as Steuchus does [38] ) in maintaining this gross error is absurd and intolerable. Let this, then be maintained in the first place, [39] that the world is not eternal but was created by God. There is no doubt that Moses gives the name of heaven and earth to that confused mass which he, shortly afterwards, (Genesis 1:2.) denominates waters. The reason of which is, that this matter was to be the seed of the whole world. Besides, this is the generally recognized division of the world. [40]",
+   "file": "calvin_gen_v1.txt"
+  },
+  "fv-1.src.3": {
+   "source": "John Calvin",
+   "place": "Book 1, chapter 14 (creation of the world)",
+   "text": "20. Meanwhile, being placed in this most beautiful theatre, let us not decline to take a pious delight in the clear and manifest works of God. For, as we have elsewhere observed, though not the chief, it is, in point of order, the first evidence of faith, to remember to which side soever we turn, that all which meets the eye is the work of God, and at the same time to meditate with pious care on the end which God had in view in creating it. Wherefore, in order that we may apprehend with true faith what it is necessary to know concerning God, it is of importance to attend to the history of the creation, as briefly recorded by Moses and afterwards more copiously illustrated by pious writers, more especially by Basil and Ambrose. From this history we learn that God, by the power of his Word and his Spirit, created the heavens and the earth out of nothing; that thereafter he produced things inanimate and animate of every kind, arranging an innumerable variety of objects in admirable order, giving each kind its proper nature, office, place, and station; at the same time, as all things were liable to corruption, providing for the perpetuation of each single species, cherishing some by secret methods, and, as it were, from time to time instilling new vigour into them, and bestowing on others a power of continuing their race, so preventing it from perishing at their own death. Heaven and earth being thus most richly adorned, and copiously supplied with all things, like a large and splendid mansion gorgeously constructed and exquisitely furnished, at length man was made--man, by the beauty of his person and his many noble endowments, the most glorious specimen of the works of God. But, as I have no intention to give the history of creation in detail, it is sufficient to have again thus briefly touched on it in passing. I have already reminded my reader, that the best course for him is to derive his knowledge of the subject from Moses and others who have carefully and faithfully transmitted an account of the creation.",
+   "file": "calvin_institutes.txt"
+  },
+  "fv-3.src.1": {
+   "source": "John Calvin",
+   "place": "John 3:16 (commentary on 3:16)",
+   "text": "16. For God so loved the world. Christ opens up the first cause, and, as it were, the source of our salvation, and he does so, that no doubt may remain; for our minds cannot find calm repose, until we arrive at the unmerited love of God. As the whole matter of our salvation must not be sought any where else than in Christ, so we must see whence Christ came to us, and why he was offered to be our Savior. Both points are distinctly stated to us: namely, that faith in Christ brings life to all, and that Christ brought life, because the Heavenly Father loves the human race, and wishes that they should not perish. And this order ought to be carefully observed; for such is the wicked ambition which belongs to our nature, that when the question relates to the origin of our salvation, we quickly form diabolical imaginations about our own merits. Accordingly, we imagine that God is reconciled to us, because he has reckoned us worthy that he should look upon us. But Scripture everywhere extols his pure and unmingled mercy, which sets aside all merits.",
+   "file": "calvin_john_v1.txt"
+  },
+  "fv-3.src.2": {
+   "source": "Charles Haddon Spurgeon",
+   "place": "Sermon No. 1850, on John 3:16",
+   "text": "To-night, we have to talk about the love of God: \"God so loved the world.\" That love of God is a very wonderful thing, especially when we see it set upon a lost, ruined, guilty world. What was there in the world that God should love it? There was nothing lovable in it. No fragrant flower grew in that arid desert. Enmity to him, hatred to his truth, disregard of his law, rebellion against his commandments; those were the thorns and briars which covered the waste land; but no desirable thing blossomed there. Yet, \"God loved the world,\" says the text; \"so\" loved it, that even the writer of the book of John could not tell us how much; but so greatly, so divinely, did he love it that he gave his Son, his only Son, to redeem the world from perishing, and to gather out of it a people to his praise.",
+   "file": "sermons31.txt"
+  },
+  "fv-4.src.1": {
+   "source": "Charles Haddon Spurgeon",
+   "place": "Sermon No. 1868, on Romans 6:23",
+   "text": "While he is driving at this argument, our Apostle incidentally lets fall the text which may be regarded as a Christian proverb, a golden sentence, a Divine statement of Truth worthy to be written across the sky! As Jesus said of the woman who anointed Him to His burial, \"Wherever this Gospel shall be preached, in the whole world, there shall also, this, what this woman has done, be told for a memorial of her.\" And so I may say, \"Wherever the Gospel is preached, there shall this golden sentence which the Apostle has let fall, be repeated as a proof of his clearness in the faith.\" Here you have both the essence of the Gospel and a statement of that misery from which the Gospel delivers all who believe! \"The wages of sin is death; but the gift of God is eternal life through Jesus Christ our Lord.\"",
+   "file": "sermons31.txt"
+  },
+  "wsc-1.src.1": {
+   "source": "Thomas Watson",
+   "place": "Q-I",
+   "text": "I. The glorifying of God, I Pet 4:1: That God in all things may be glorified.' The glory of God is a silver thread which must run through all our actions. I Cor 10:31. Whether therefore ye eat or drink, or whatsoever ye do, do all to the glory of God.' Everything works to some end in things natural and artificial; now, man being a rational creature, must propose some end to himself, and that should be, that he may lift up God in the world. He had better lose his life than the end of his living. The great truth is asserted, that the end of every man's living should be to glorify God. Glorifying God has respect to all the persons in the Trinity; it respects God the Father who gave us life; God the Son, who lost his life for us; and God the Holy Ghost, who produces a new life in us; we must bring glory to the whole Trinity.",
+   "file": "watson_divinity.txt"
+  },
+  "wsc-1.src.2": {
+   "source": "Thomas Watson",
+   "place": "Q-I",
+   "text": "I. The glorifying of God, I Pet 4:1: That God in all things may be glorified.' The glory of God is a silver thread which must run through all our actions. I Cor 10:31. Whether therefore ye eat or drink, or whatsoever ye do, do all to the glory of God.' Everything works to some end in things natural and artificial; now, man being a rational creature, must propose some end to himself, and that should be, that he may lift up God in the world. He had better lose his life than the end of his living. The great truth is asserted, that the end of every man's living should be to glorify God. Glorifying God has respect to all the persons in the Trinity; it respects God the Father who gave us life; God the Son, who lost his life for us; and God the Holy Ghost, who produces a new life in us; we must bring glory to the whole Trinity.",
+   "file": "watson_divinity.txt"
+  },
+  "wsc-1.src.3": {
+   "source": "Thomas Watson",
+   "place": "Q-I",
+   "text": "A: Man's chief end is to glorify God, and to enjoy him for ever.",
+   "file": "watson_divinity.txt"
+  },
+  "wsc-12.src.1": {
+   "source": "Thomas Watson",
+   "place": "Q-12",
+   "text": "I. This covenant was made with Adam and all mankind; for Adam was a public person, and the representative of the world.",
+   "file": "watson_divinity.txt"
+  },
+  "wsc-12.src.2": {
+   "source": "Thomas Watson",
+   "place": "Q-12",
+   "text": "God commanded Adam not to eat of the tree of knowledge; but gave him leave to eat of all the other trees of the garden. God did not envy him any happiness; but said, Meddle not with this tree of knowledge,' because he would try Adam's obedience. As King Pharaoh made Joseph chief ruler of his kingdom, and gave him a ring off his finger, and a chain of gold, but said he must not touch his throne.' Gen 41:40. In like manner God dealt with Adam. He gave him a sparkling jewel, knowledge; and put upon him the garment of original righteousness; only, said he, touch not the tree of knowledge, for that is aspiring after omniscience. Adam had power to keep this law: he had the copy of God's law written in his heart. This covenant of works had a promise annexed to it, and a threatening. 1. The promise was, Do this and live.' In case man had stood, it is probable he would not have died, but would have been translated to a better paradise. 2. The threatening, Thou shalt die the death;' Heb. In dying thou shalt die;' that is, thou shalt die both a natural death and an eternal, unless some expedient be found out for thy restoration.",
+   "file": "watson_divinity.txt"
+  },
+  "wsc-12.src.3": {
+   "source": "Thomas Watson",
+   "place": "Q-12",
+   "text": "God commanded Adam not to eat of the tree of knowledge; but gave him leave to eat of all the other trees of the garden. God did not envy him any happiness; but said, Meddle not with this tree of knowledge,' because he would try Adam's obedience. As King Pharaoh made Joseph chief ruler of his kingdom, and gave him a ring off his finger, and a chain of gold, but said he must not touch his throne.' Gen 41:40. In like manner God dealt with Adam. He gave him a sparkling jewel, knowledge; and put upon him the garment of original righteousness; only, said he, touch not the tree of knowledge, for that is aspiring after omniscience. Adam had power to keep this law: he had the copy of God's law written in his heart. This covenant of works had a promise annexed to it, and a threatening. 1. The promise was, Do this and live.' In case man had stood, it is probable he would not have died, but would have been translated to a better paradise. 2. The threatening, Thou shalt die the death;' Heb. In dying thou shalt die;' that is, thou shalt die both a natural death and an eternal, unless some expedient be found out for thy restoration.",
+   "file": "watson_divinity.txt"
+  },
+  "wsc-21.src.1": {
+   "source": "Thomas Watson",
+   "place": "Q-20/21 (Christ the Mediator of the covenant)",
+   "text": "[2] Sometimes Christ is called a Redeemer. The Redeemer shall come to Sion.' Isa 59:20. Some understand it of Cyrus, others of an angel; but the most ancient Jewish doctors understood it of Christ, the Redeemer of the elect. My Redeemer liveth.' Job 19:23. The Hebrew word for Redeemer signifies such a one as is near akin, and has right to redeem a mortgage; so Christ is near of kin to us, being our elder brother, therefore has the best right to redeem us.",
+   "file": "watson_divinity.txt"
+  },
+  "wsc-21.src.2": {
+   "source": "Thomas Watson",
+   "place": "Q-20/21 (Christ the Mediator of the covenant)",
+   "text": "[2] Consider Christ's two natures in one person, God-man. God manifest in the flesh.' I Tim 3:16. Christ had a twofold substance, divine and human, yet not a twofold subsistence; both natures make but one Christ. A scion may be grafted into another tree - a pear-tree into an apple; which, though it bear different fruits, is but one tree; so Christ's manhood is united to the Godhead in an ineffable manner; yet though there are two natures, yet but one person. This union of the two natures in Christ was not by transmutation, the divine nature changed into the human, or the human into the divine; nor by mixture, the two natures mingled together, as wine and water are mixed; but both the natures of Christ remain distinct, and yet make not two distinct persons, but one person; the human nature not God, yet one with God.",
+   "file": "watson_divinity.txt"
+  },
+  "wsc-33.src.1": {
+   "source": "Thomas Watson",
+   "place": "Q-xxxiii",
+   "text": "It is verbum forense, a word borrowed from law-courts, wherein a person arraigned is pronounced righteous, and is openly absolved. God, in justifying a person, pronounces him to be righteous, and looks upon him as if he had not sinned.",
+   "file": "watson_divinity.txt"
+  },
+  "wsc-33.src.2": {
+   "source": "Thomas Watson",
+   "place": "Q-xxxiii",
+   "text": "The causa, the inward impellant motive or ground of justification, is the free grace of God: being justified freely by his grace.' Ambrose expounds this, as not of the grace wrought within us, but the free grace of God.' The first wheel that sets all the rest running is the love and favour of God; as a king freely pardons a delinquent. Justification is a mercy spun out of the bowels of free grace. God does not justify us because we are worthy, but by justifying us makes us worthy.",
+   "file": "watson_divinity.txt"
+  },
+  "wsc-33.src.3": {
+   "source": "Thomas Watson",
+   "place": "Q-xxxiii",
+   "text": "The ground of our justification is Christ's satisfaction made to his Father. If it be asked, how can it stand with God's justice and holiness to pronounce us innocent when we are guilty? the answer is, that Christ having made satisfaction for our fault, God may, in equity and justice, pronounce us righteous. It is a just thing for a creditor to discharge a debtor of the debt, when a satisfaction is made by the surety.",
+   "file": "watson_divinity.txt"
   }
  }
 }
