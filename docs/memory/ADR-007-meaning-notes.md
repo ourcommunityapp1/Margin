@@ -282,3 +282,7 @@ Not yet done: modern quotes (waiting on the owner's choice); Scripture connected
 ## 17. Unfinished quotes fixed (2026-11-28)
 
 A check of all library quotes found quotes that stopped mid-thought: ones ending on a question, a colon, a semicolon or a dash, or starting partway through a sentence. Each was either extended to complete sentences taken from the same source, or removed if it could not be completed within 60 words. Psalm 56:3 (Spurgeon, "Is not this a contradiction?") now ends with his answer, "Paradox it may be, but contradiction it is not!" Four quotes that could not be completed cleanly were removed: Westminster Shorter Q48, Q63, item gd-4 and Psalm 23:4. Five definitions over 60 words were removed. Library now: 539 quotes and 78 definitions.
+
+## 18. Owner approval (2026-11-28)
+
+The owner approved every draft note: the 617 library notes and the 43 pilot notes (status `approved`, with the owner's check and approval dated 2026-11-28). Approved is not published: the app shows only `published` notes, and no notes screen exists yet, so nothing changes for learners. Publishing is a separate step, which the owner takes per item or per collection once the notes screen is built.
