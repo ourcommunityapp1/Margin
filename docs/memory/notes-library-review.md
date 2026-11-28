@@ -1,6 +1,6 @@
 # Library notes for your review (quotes and definitions)
 
-633 drafts for 187 items. Everything below is copied from a public-domain text (Calvin, Watson, Matthew Henry, Spurgeon, Ryle, Easton, the Westminster Standards). Nothing here is ours. For each one reply **approve**, **drop**, or **change** (for a different passage). Items are grouped; the item's own text is shown first.
+617 drafts for 187 items. Everything below is copied from a public-domain text (Calvin, Watson, Matthew Henry, Spurgeon, Ryle, Easton, the Westminster Standards). Nothing here is ours. For each one reply **approve**, **drop**, or **change** (for a different passage). Items are grouped; the item's own text is shown first.
 
 ## Apostles’ Creed, part 1 · What do we believe about God the Father?
 > I believe in God the Father Almighty, Maker of heaven and earth.
@@ -11,7 +11,7 @@
 ## Apostles’ Creed, part 2 · What do we believe about Jesus Christ?
 > And in Jesus Christ his only Son our Lord; who was conceived by the Holy Ghost, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, dead, and buried;
 
-- **Quote** — “one principal point in the narrative is his condemnation before Pontius Pilate, the governor of Judea, to teach us, that the punishment to which we were liable was inflicted on that Just One.”  
+- **Quote** — “Moreover, as the curse consequent upon guilt remained for the final judgment of God, one principal point in the narrative is his condemnation before Pontius Pilate, the governor of Judea, to teach us, that the punishment to which we were liable was inflicted on that Just One.”  
   _John Calvin, Institutes of the Christian Religion (Beveridge translation), Book 2, chapter 16_
 - **Quote** — “We could not escape the fearful judgment of God; and Christ, that he might rescue us from it, submitted to be condemned by a mortal, nay, by a wicked and profane man.”  
   _John Calvin, Institutes of the Christian Religion (Beveridge translation), Book 2, chapter 16_
@@ -27,7 +27,7 @@
   _John Calvin, Institutes of the Christian Religion (Beveridge translation), Book 2, chapter 16_
 - **Quote** — “Such is the true nature of the kingdom, such the power which the Father has conferred upon him, until he arrive to complete the last act by judging the quick and the dead.”  
   _John Calvin, Institutes of the Christian Religion (Beveridge translation), Book 2, chapter 16_
-- **Quote** — “both those whom that day shall find alive, and those whom death shall previously have removed from the society of the living.”  
+- **Quote** — “From the extremities of the universe shall be heard the clang of the trumpet summoning all to his tribunal; both those whom that day shall find alive, and those whom death shall previously have removed from the society of the living.”  
   _John Calvin, Institutes of the Christian Religion (Beveridge translation), Book 2, chapter 16_
 
 ## Apostles’ Creed, part 4 · What do we believe about the Holy Spirit and the church?
@@ -78,8 +78,6 @@
 > And the angel said to the women, “Do not be afraid; for I know that you are looking for Jesus who has been crucified. He is not here, for He has risen, just as He said. Come, see the place where He was lying.
 
 - **Quote** — “To his word now fulfilled, which they might remember; He is risen, as he said.”  
-  _Matthew Henry, Commentary on the Whole Bible, Vol. V, Matthew 28:5-6_
-- **Quote** — “This he vouches as the proper object of faith; "He said that he would rise, and you know that he is the Truth itself, and therefore have reason to expect that he should rise; why should you be backward to believe that which he told you would be?”  
   _Matthew Henry, Commentary on the Whole Bible, Vol. V, Matthew 28:5-6_
 - **Quote** — “To be told He is not here, would have been no welcome news to those who sought him, if it had not been added, He is risen.”  
   _Matthew Henry, Commentary on the Whole Bible, Vol. V, Matthew 28:5-6_
@@ -181,7 +179,7 @@
   _Matthew Henry, Commentary on the Whole Bible, Vol. III, Psalm 56:3_
 - **Quote** — “You notice in the text, first, a complex condition--here is a man afraid and yet he is trusting.”  
   _C. H. Spurgeon, Spurgeon's Sermons Volume 57, sermon 3253: Faith Hand in Hand With Fear, Psalm 56:3_
-- **Quote** — “He says, "I am afraid," yet with the same breath he says, "I will trust in You." Is not this a contradiction?”  
+- **Quote** — “He says, "I am afraid," yet with the same breath he says, "I will trust in You." Is not this a contradiction? It looks like a paradox. Paradox it may be, but contradiction it is not!”  
   _C. H. Spurgeon, Spurgeon's Sermons Volume 57, sermon 3253: Faith Hand in Hand With Fear, Psalm 56:3_
 - **Quote** — “Admire his honesty in making this confession. Some men would never have admitted that they were afraid.”  
   _C. H. Spurgeon, Spurgeon's Sermons Volume 57, sermon 3253: Faith Hand in Hand With Fear, Psalm 56:3_
@@ -225,8 +223,6 @@
   _Matthew Henry, Commentary on the Whole Bible, Vol. IV, Isaiah 41:10_
 - **Quote** — “That they may depend upon his presence with them as their God, and a God all-sufficient for them in the worst of times.”  
   _Matthew Henry, Commentary on the Whole Bible, Vol. IV, Isaiah 41:10_
-- **Quote** — “he will take us by the hand as our guide, to lead us in our way, will help us up when we are fallen or prevent our falls; when we are weak he will hold us up-wavering, he will fix us-trembling, he will encourage us, and so hold us by the right hand, Ps. lxxiii. 23.”  
-  _Matthew Henry, Commentary on the Whole Bible, Vol. IV, Isaiah 41:10_
 - **Quote** — “"Fear not" is a frequent utterance of the Divine mouth. "I am with you" is the fervent, soul-cheering argument to support it.”  
   _C. H. Spurgeon, Spurgeon's Sermons Volume 13, sermon 760: The Sweet Harp of Consolation, Isaiah 41:10_
 - **Quote** — “Unless the Lord had judged our fears to be a great evil He would not so often have forbidden them, or have provided such a heavenly quietus for them.”  
@@ -245,8 +241,6 @@
 ## Psalm 90:2 · Psalm 90:2
 > Before the mountains were born Or You gave birth to the earth and the world, Even from everlasting to everlasting, You are God.
 
-- **Quote** — “even from everlasting to everlasting thou art God, an eternal God, whose existence has neither its commencement nor its period with time, nor is measured by the successions and revolutions of it, but who art the same yesterday, to-day, and for ever, without beginning of days, or end of life, or change of time.”  
-  _Matthew Henry, Commentary on the Whole Bible, Vol. III, Psalm 90:2_
 - **Quote** — “We are dying creatures, and all our comforts in the world are dying comforts, but God is an everliving God, and those shall find him so who have him for theirs.”  
   _Matthew Henry, Commentary on the Whole Bible, Vol. III, Psalm 90:2_
 - **Quote** — “Note, Against all the grievances that arise from our own mortality, and the mortality of our friends, we may take comfort from God's immortality.”  
@@ -277,10 +271,6 @@
 ## 1 John 4:8 · 1 John 4:8
 > The one who does not love does not know God, because God is love.
 
-- **Quote** — “it is a convictive evidence that the sound and due knowledge of God dwells not in such a soul; his love must needs shine among his primary brightest perfections; for God is love (v. 8), his nature and essence are love, his will and works are primarily love.”  
-  _Matthew Henry, Commentary on the Whole Bible, Vol. VI, 1 John 4:8_
-- **Quote** — “but love is natural and essential to the divine Majesty: God is love.”  
-  _Matthew Henry, Commentary on the Whole Bible, Vol. VI, 1 John 4:8_
 - **Quote** — “What attribute of the divine Majesty so clearly shines in all the world as his communicative goodness, which is love.”  
   _Matthew Henry, Commentary on the Whole Bible, Vol. VI, 1 John 4:8_
 
@@ -449,7 +439,7 @@
 
 - **Quote** — “Such is the true nature of the kingdom, such the power which the Father has conferred upon him, until he arrive to complete the last act by judging the quick and the dead.”  
   _John Calvin, Institutes of the Christian Religion (Beveridge translation), Book 2, chapter 16_
-- **Quote** — “both those whom that day shall find alive, and those whom death shall previously have removed from the society of the living.”  
+- **Quote** — “From the extremities of the universe shall be heard the clang of the trumpet summoning all to his tribunal; both those whom that day shall find alive, and those whom death shall previously have removed from the society of the living.”  
   _John Calvin, Institutes of the Christian Religion (Beveridge translation), Book 2, chapter 16_
 
 ## Nicene Creed, part 5 · What do we believe about the Holy Spirit?
@@ -511,8 +501,6 @@
   _C. H. Spurgeon, Spurgeon's Sermons Volume 50 (Exposition of Psalm 23), Psalm 23:4 (Exposition by C. H. Spurgeon)_
 - **Quote** — “Pursuing his metaphor, he compares the care which God takes in governing true believers to a shepherd's staff and crook, declaring that he is satisfied with this as all-sufficient for the protection of his life.”  
   _John Calvin, Commentary on Psalms, Volume 1, Psalm 23:4_
-- **Quote** — “Your rule and Your correction--Your rod, with which I sometimes am made to smart--Your staff, with which I am supported. These are my comforts, why should I fear?”  
-  _C. H. Spurgeon, Spurgeon's Sermons Volume 42 (exposition of Psalm 23), Psalm 23:4 (Exposition by C. H. Spurgeon)_
 
 ## Psalm 23:5 · Psalm 23:5
 > You prepare a table before me in the presence of my enemies; You have anointed my head with oil; My cup overflows.
@@ -653,8 +641,6 @@
 ## The sixth commandment (Exodus 20:13) · The sixth commandment (Exodus 20:13)
 > “You shall not murder.
 
-- **Quote** — “it forbids all malice and hatred to the person of any (for he that hateth his brother is a murderer), and all personal revenge arising therefrom; also all rash anger upon sudden provocations, and hurt said or done, or aimed to be done, in passion: of this our Saviour expounds this commandment, Matt. v. 22.”  
-  _Matthew Henry, Commentary on the Whole Bible, Vol. I, Exodus 20:13_
 - **Quote** — “Unadvised anger. Anger boils in the veins, and often produces murder.”  
   _Thomas Watson, The Ten Commandments, Exodus 20:13_
 - **Quote** — “Malice is mental murder. Whosoever hates his brother is a murderer.' 1 John 3: 15. To malign another, and wish evil against him in the heart, is murdering him.”  
@@ -759,7 +745,7 @@
 ## Q8 · Are there more Gods than one?
 > There is but one only, the living and true God.
 
-- **Quote** — “that we may not wander hither and thither, and feign some new deity for ourselves, abandoning the living God, and setting up an idol.”  
+- **Quote** — “In applying a remedy to this disease, God distinguishes his divinity by certain titles, and thus confines us, as it were, within distinct boundaries, that we may not wander hither and thither, and feign some new deity for ourselves, abandoning the living God, and setting up an idol.”  
   _John Calvin, Institutes of the Christian Religion (Beveridge translation), Book 2, chapter 8_
 - **Quote** — “But here precedence must be given to true religion, which will direct our minds to the living God.”  
   _John Calvin, Institutes of the Christian Religion (Beveridge translation), Book 2, chapter 8_
@@ -781,8 +767,6 @@
 
 - **Quote** — “We, therefore, again conclude, that the Word was eternally begotten by God, and dwelt with him from everlasting.”  
   _John Calvin, Institutes of the Christian Religion (Beveridge translation), Book 1, chapter 13_
-- **Quote** — “so in the blessed Trinity, the Son is begotten of the Father, the Holy Ghost proceeds from both; yet though they are three distinct persons, they are but one God.”  
-  _Thomas Watson, A Body of Divinity, Q-6 (commentary)_
 
 ## Q1 · What is the chief end of man?
 > Man’s chief end is to glorify God, and to enjoy him forever.
@@ -1343,8 +1327,6 @@
 ## Q47 · What is forbidden in the first commandment?
 > The first commandment forbiddeth the denying, or not worshipping and glorifying the true God as God, and our God; and the giving of that worship and glory to any other, which is due to him alone.
 
-- **Quote** — “The sin against this commandment which we are most in danger of is giving the glory and honour to any creature which are due to God only. Pride makes a god of self, covetousness makes a god of money, sensuality makes a god of the belly;”  
-  _Matthew Henry, Matthew Henry's Commentary on the Whole Bible, Exodus 20:3_
 - **Quote** — “For seeing we cannot have God without embracing everything which belongs to him, the prohibition against having strange gods means, that nothing which belongs to him is to be transferred to any other.”  
   _John Calvin, Institutes of the Christian Religion (trans. Henry Beveridge), Book II, chap. 8, sec. 16_
 
@@ -1353,8 +1335,6 @@
 
 - **Quote** — “The words, "before me," go to increase the indignity, God being provoked to jealousy whenever we substitute our fictions in his stead; just as an unfaithful wife stings her husband's heart more deeply when her adultery is committed openly before his eyes.”  
   _John Calvin, Institutes of the Christian Religion (trans. Henry Beveridge), Book II, chap. 8, sec. 16_
-- **Quote** — “There is none besides him but what is before him. Idolaters covet secresy; but shall not God search this out?”  
-  _Matthew Henry, Matthew Henry's Commentary on the Whole Bible, Exodus 20:3_
 
 ## Q49 · Which is the second commandment?
 > The second commandment is, Thou shalt not make unto thee any graven image, or any likeness of anything that is in heaven above, or that is in the earth beneath, or that is in the water under the earth: thou shalt not bow down thy self to them, nor serve them: for I the Lord thy God am a jealous God, visiting the iniquity of the fathers upon the children unto the third and fourth generation of them that hate me; and showing mercy unto thousands of them that love me, and keep my commandments.
@@ -1387,8 +1367,6 @@
 
 - **Quote** — “God's jealousy in the matters of his worship: "I am the Lord Jehovah, and thy God, am a jealous God, especially in things of this nature.”  
   _Matthew Henry, Matthew Henry's Commentary on the Whole Bible, Exodus 20:5-6_
-- **Quote** — “Secondly, he calls himself jealous, because he cannot bear a partner. Thirdly, he declares that he will vindicate his majesty and glory, if any transfer it either to the creatures or to graven images;”  
-  _John Calvin, Institutes of the Christian Religion (trans. Henry Beveridge), Book II, chap. 8, sec. 18_
 - **Quote** — “Because God is the Lord--Jehovah, self-existent, independent, eternal, and the fountain of all being and power; therefore he has an incontestable right to command us.”  
   _Matthew Henry, Matthew Henry's Commentary on the Whole Bible, Exodus 20:2 (sovereignty)_
 - **Quote** — “Nay, by redeeming them, he acquired a further right to rule them; they owed their service to him to whom they owed their freedom, and whose they were by purchase.”  
@@ -1412,8 +1390,6 @@
 > The third commandment forbiddeth all profaning or abusing of anything whereby God maketh himself known.
 
 - **Quote** — “We take God's name in vain, [1.] By hypocrisy, making a profession of God's name, but not living up to that profession.”  
-  _Matthew Henry, Matthew Henry's Commentary on the Whole Bible, Exodus 20:7_
-- **Quote** — “The profanation of the forms of devotion is forbidden, as well as the profanation of the forms of swearing; as also the profanation of any of those things whereby God makes himself known, his word, or any of his institutions;”  
   _Matthew Henry, Matthew Henry's Commentary on the Whole Bible, Exodus 20:7_
 - **Quote** — “In sum, therefore, it means, that we must not profane it by using it irreverently or contemptuously.”  
   _John Calvin, Institutes of the Christian Religion (trans. Henry Beveridge), Book II, chap. 8, sec. 22_
@@ -1453,8 +1429,6 @@
 
 - **Quote** — “It was not, however, without a reason that the early Christians substituted what we call the Lord's day for the Sabbath. The resurrection of our Lord being the end and accomplishment of that true rest which the ancient sabbath typified, this day, by which types were abolished serves to warn Christians against adhering to a shadowy ceremony.”  
   _John Calvin, Institutes of the Christian Religion (trans. Henry Beveridge), Book II, chap. 8, sec. 34_
-- **Quote** — “The first day of the week is to be religiously observed by all the disciples of Christ;”  
-  _Matthew Henry, Matthew Henry's Commentary on the Whole Bible, Acts 20:7_
 - **Quote** — “They came together upon the first day of the week, which they called the Lord's day (Rev. i. 10), the Christian sabbath, celebrated to the honour of Christ and the Holy Spirit, in remembrance of the resurrection of Christ, and the pouring out of the Spirit, both on the first day of the week.”  
   _Matthew Henry, Matthew Henry's Commentary on the Whole Bible, Acts 20:7_
 - **Definition of “Sabbath”** — “The Sabbath, originally instituted for man at his creation, is of permanent and universal obligation.”  
@@ -1475,8 +1449,6 @@
 
 - **Quote** — “Nothing must be done that puts contempt upon the sabbath day, or looks like having mean thoughts of it, when God has so highly dignified it.”  
   _Matthew Henry, Matthew Henry's Commentary on the Whole Bible, Isaiah 58:13_
-- **Quote** — “On sabbath days we must not walk in our own ways (that is, not follow our callings), not find our own pleasure (that is, not follow our sports and recreations);”  
-  _Matthew Henry, Matthew Henry's Commentary on the Whole Bible, Isaiah 58:13_
 
 ## Q62 · What are the reasons annexed to the fourth commandment?
 > The reasons annexed to the fourth commandment are, God’s allowing us six days of the week for our own employments, his challenging a special propriety in the seventh, his own example, and his blessing the sabbath day.
@@ -1491,8 +1463,6 @@
 ## Q63 · Which is the fifth commandment?
 > The fifth commandment is, Honour thy father and thy mother; that thy days may be long upon the land which the Lord thy God giveth thee.
 
-- **Quote** — “The fifth commandment concerns the duties we owe to our relations; those of children to their parents are alone specified: Honour thy father and thy mother,”  
-  _Matthew Henry, Matthew Henry's Commentary on the Whole Bible, Exodus 20:12_
 - **Quote** — “The end of this commandment is, that since the Lord takes pleasure in the preservation of his own ordinance, the degrees of dignity appointed by him must be held inviolable.”  
   _John Calvin, Institutes of the Christian Religion (trans. Henry Beveridge), Book II, chap. 8, sec. 35_
 
@@ -1539,8 +1509,6 @@
   _John Calvin, Institutes of the Christian Religion (trans. Henry Beveridge), Book II, chap. 8, sec. 39_
 - **Quote** — “This commandment, therefore, prohibits the murder of the heart, and requires a sincere desire to preserve our brother's life.”  
   _John Calvin, Institutes of the Christian Religion (trans. Henry Beveridge), Book II, chap. 8, sec. 39_
-- **Quote** — “It does not forbid killing in lawful war, or in our own necessary defence, nor the magistrate's putting offenders to death, for those things tend to the preserving of life;”  
-  _Matthew Henry, Matthew Henry's Commentary on the Whole Bible, Exodus 20:13_
 
 ## Q70 · Which is the seventh commandment?
 > The seventh commandment is, Thou shalt not commit adultery.
@@ -1801,7 +1769,7 @@
 ## Q95 · To whom is Baptism to be administered?
 > Baptism is not to be administered to any that are out of the visible church, till they profess their faith in Christ, and obedience to him; but the infants of such as are members of the visible church are to be baptized.
 
-- **Quote** — “Since, then, the word of baptism is destined for infants, why should we deny them the sign, which is an appendage of the word?”  
+- **Quote** — “Since, then, the word of baptism is destined for infants, why should we deny them the sign, which is an appendage of the word? This one reason, could no other be furnished, would be amply sufficient to refute all gainsayers.”  
   _John Calvin, Institutes of the Christian Religion (trans. Henry Beveridge), Book IV, chapter 16_
 - **Quote** — “The infant seed of believers may as well lay a claim to the covenant of grace as their parents; and having a right to the covenant, they cannot justly be denied baptism, which is its seal.”  
   _Thomas Watson, The Ten Commandments, 4.4 Baptism_
