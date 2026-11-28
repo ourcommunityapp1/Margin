@@ -1,0 +1,164 @@
+# ADR-007: meaning notes, learning what a verse means while you memorize it (PLAN, nothing built)
+
+Status: **plan, 2026-11-28, for the owner's decisions** (section 10). This is TODO item 18. Nothing in this plan changes the Today engine, the memory model (ADR-006) or any Scripture, catechism or creed text.
+
+## 1. What this is, and why
+
+A **note** is one very short, checked piece of meaning attached to one verse or catechism answer. It does two jobs:
+
+1. **Memory.** Linking the words to a meaning, a story, a connected verse, a plain definition (elaboration, "dual coding") makes the words easier to hold. It is the same reason the lesson already asks "what does this phrase mean?"
+2. **Learning.** The person comes to understand what they are memorizing, a little at a time.
+
+The risk is also the point of this plan: a wrong note teaches a wrong thing, in a church app, to families. So **notes are content with an editorial process, not a feature that generates text.** The rules in section 3 are the product; the code is small.
+
+## 2. What exists today (so we build on it)
+
+- `Item.meaning`: some items have multiple-choice meaning questions (`MeaningQuestion`: phrase, question, answer, distractors, one-sentence `explain`). Only the first set of Shorter Catechism questions and a few Bible verses have them; 97 items in `westminster-shorter-rest.ts` have none.
+- `Item.connected`: Scripture references (the catechism's proof texts). `RelatedVerses` fetches their NASB text live; nothing is stored.
+- `intros.ts`: a few welcome cards per course.
+- `Item.reviewed`: a flag for "the owner has read and approved this item"; labs shows "Not yet reviewed".
+- The "Thinking verse" after reviews (`VERSES`, KJV fallback, NASB live).
+
+Notes are a new, separate layer. They do not replace meaning questions; a note can later feed one.
+
+## 3. The rules (the guidelines; the owner edits these first)
+
+### 3.1 Kinds of note, and the limit of each
+
+| Kind | What it is | Limit | Must carry |
+|---|---|---|---|
+| **In short** | A plain paraphrase of the verse or answer in everyday words. | 1–2 sentences, 35 words | Marked "In plain words", never in quote marks, never a replacement for the text |
+| **Plain words** | A layman's definition of one hard word or phrase **in the text** (covenant, justification, propitiation). | 1–2 sentences, 30 words | Anchor phrase (the words in the text it explains) |
+| **Context** | Who is speaking, to whom, when, what has just happened. | 1–2 sentences, 35 words | The passage it comes from (checked) |
+| **Connected verse** | A verse that directly says the same thing, or the catechism's own proof text, and one line on *how*. | Reference plus 1 sentence, 25 words | Reference that resolves (`toUsfm`) and is in the item's `connected` list or a vetted cross-reference list; the verse text is fetched live in the NASB, never stored |
+| **Quote** | A short quotation from a named, reputable author that is highly relevant. | 1–2 sentences, 40 words | Author, work, section or page; the exact words checked against the source text we hold (see 3.3) |
+| **Commentary** | A short summary of what a named commentator or confession says about this text. | 2 sentences, 45 words | Author, work, section; says "X taught that…", never invented |
+| **Story** | A very short narrative that illustrates the verse: **a Bible narrative** (a summary of what the passage itself records) or a **sourced** historical account. | 3 sentences, 60 words | Passage or source; no invented characters, dialogue or attributions, ever |
+
+One idea per note. If it would fit any verse, cut it. If it teaches something the verse does not say, reject it. A note never contains a question, a command to the reader, or an application ("you should…"); applications are a later, separately reviewed kind.
+
+### 3.2 What may be a source (approved list; the owner edits)
+
+- **Scripture itself** (summarized, cross-referenced, or quoted in the NASB through the verse service; a note does not store Bible text).
+- **The Westminster Standards** (Confession, Larger and Shorter Catechisms) and the **ecumenical creeds**: public domain.
+- **Public-domain commentators and teachers** in the tradition the app teaches, for example Matthew Henry, John Calvin, Charles Spurgeon, J. C. Ryle, Charles Hodge, B. B. Warfield, Thomas Watson, Thomas Vincent, John Flavel. Only works we can read at the page or section we cite.
+- **Our own plain-language wording** of the text itself, marked as ours ("In plain words"), checked by a reviewer against the verse.
+- **Not allowed:** anything copyrighted without written permission (modern commentaries, study-Bible notes, the NASB text stored in a note); quote collections and quote websites (they misattribute constantly; we quote only from the work itself); anonymous or "attributed to" sayings; AI output that nobody checked against a source; contested speculation presented as fact.
+
+### 3.3 Verification rules (mechanical where possible)
+
+1. **Every note has a source record**: kind of source (`text`, `reference`, `work`, `ours`), the citation, and for a `work`, the file of the source text we hold in the repo (`research/sources/…`).
+2. **A quote must match its source verbatim.** A test finds the quoted words in the stored source text (like `nasb-passages.json` does for Scripture). A quote that is not found fails the build. Ellipses are allowed only with `…` and both ends matching.
+3. **A reference must resolve.** Every Scripture reference passes `toUsfm`, and the verse text must come back from the verse service in a one-time check (we keep the result's hash, not the text).
+4. **A paraphrase or definition is checked by a person against the verse** and records who and when (3.4). No automated pass is accepted as the reviewer.
+5. **Length, reading level (about grade 6–8), and banned patterns** are checked by a test (no "studies show", no "scholars say" without naming them, no superlatives like "the most important verse", no dates or numbers that are not in the source).
+6. **No statement of fact that is not in the cited source.** A date, place, name, number or "the Greek word means…" must be in the cited source, or it is cut.
+7. **Disputed points.** If faithful Reformed readers differ on it (for example the days of creation, the extent of the atonement, the mode of baptism), the note either says only what the text and the Standards say, or it is not written. A note never takes a side outside the Westminster Standards.
+
+### 3.4 Review, and who may publish
+
+States: `draft` → `checked` (a second person compared it with the source) → `approved` (the owner or the person they name) → `published`. Retired notes keep their id and are never reused.
+
+- Every note stores `drafted_by`, `checked_by`, `checked_on`, `approved_on`, `version`.
+- **The app only ever shows `published` notes.** `reviewed:false` content is never shown to ordinary users (labs only).
+- Any wrong note found later is retired within a day: a `status: 'retired'` change ships like a content fix; a retired note disappears from every screen and from the periodic rotation.
+- A change to wording resets it to `draft`.
+
+### 3.5 Who may draft, and the use of AI
+
+- **Humans may draft.** AI may be used **offline** as a drafting helper, given the source text and the rules, and **its output is a draft like any other**: it still needs the verbatim quote check, the reference check and a person's comparison with the source. The app never calls a model to produce a note, and never shows model output to a learner. (Same reasoning as ADR-006 section on the "understanding" track: keep generated text out of the learner's path.)
+- AI drafts must come with the source passage they were written from; a note without a source passage is rejected before review.
+
+### 3.6 Children (the child track)
+
+Notes are written once for adults. A child version (shorter, simpler words) is a **separate note** with its own review, marked `track: 'child'`; if there is none, a child sees none. Stories and Quotes are not shown on the child track in phase 1.
+
+### 3.7 Tone
+
+Plain, warm, short. No jargon without a Plain-words note. No hedging filler. No guilt, fear or prosperity framing. Scripture is never described as "just" anything.
+
+## 4. Data model
+
+New content files, one per course, `src/heir/content/notes/<course>.ts`:
+
+```ts
+interface Note {
+  id: string;                 // stable, never reused: 'wsc-12.ctx.1'
+  itemId: string;             // the verse or answer it belongs to
+  kind: 'short' | 'plain' | 'context' | 'verse' | 'quote' | 'commentary' | 'story';
+  text: string;               // the note, within its kind's limit
+  anchor?: string;            // the words in the item's text it explains (plain, short)
+  ref?: string;               // for kind 'verse' (and 'context'): a Scripture reference
+  source: { type: 'text' | 'reference' | 'work' | 'ours'; cite: string; file?: string };
+  track?: 'adult' | 'child';  // default: adult
+  first?: boolean;            // eligible to be shown when the item is first learned (at most two per item)
+  status: 'draft' | 'checked' | 'approved' | 'published' | 'retired';
+  by: { drafted: string; checked?: string; checkedOn?: string; approvedOn?: string };
+  version: number;
+}
+```
+
+- The phone app gets notes in `content.json` (as courses do), so it works offline. **Notes contain our words and references, never Bible text**, so NASB licensing is untouched.
+- Progress adds one small synced field, `notes: Record<noteId, { seen: number; last: string }>` in `MemberProgress`: how many times and when a note was shown. Old versions ignore it; the merge takes the larger `seen` and the later `last` (the same safe merge as the rest).
+- No note affects FSRS cards, levels, `tested` positions or the strength shown. **Seeing a note is not evidence of memory** (ADR-006). A later phase may let a note become a meaning question (the existing `meaning` step), and that step's grade is recorded as it is today.
+
+## 5. How it appears (the learner's side)
+
+**Cost in time: zero.** Notes are read in a few seconds and never counted in the day's minutes; the planner's estimates do not change.
+
+1. **When a verse or answer is first learned (1–2 notes).** In the lesson, after the person has *seen and built* the words and before the first recall, one **Context** or **In short** note appears on the "show the passage" card as a small block under the text, with "Got it". After the lesson's final recall, one **Plain words** or **Connected verse** note on the done screen. Only notes with `first: true`, at most two per item; the best two are chosen when the content is authored, not at random.
+2. **Later, alongside the steps (one at a time, rarely).** In a *review* (not a lock-in checkpoint, not a "When you lie down" recall), after the answer is revealed and graded, the feedback strip can show one more note for that item: "Something to think on". Rules:
+   - at most **one note per session** and never twice in a row for the same item;
+   - never before the person has answered; never after a wrong answer (they need the answer, not more words); never during lock-in checkpoints;
+   - choose the item's least-shown published note; prefer a different kind from the last one;
+   - a note comes back after at least 14 days;
+   - turned off by a setting ("Notes in reviews").
+3. **On the verse or answer page,** a "What it means" section lists every published note for it, in a fixed order (In short, Context, Plain words, Connected verse, Quote, Commentary, Story), each with its source line ("Matthew Henry, *Commentary*, on Genesis 2:16"). This is also where a person can read what they were shown in a review.
+4. **Discover** can search note text later; not in the first version.
+5. **Feedback.** Each note has a small "Report a problem" that sends the note id to the owner (an existing form or email), so errors are caught from the field.
+
+## 6. Where the code goes (small)
+
+- `src/heir/notes.ts`: types, `notesFor(itemId, track)`, `firstNotes`, `nextPeriodic(item, seen, now, last)` (pure, tested), `validateNote` (shared by tests and any future editor).
+- `src/heir/test/notes.test.ts`: structural checks on every note: limits, kinds, source present, status published only if `checked`/`approved` fields are set, ids unique, references resolve, quote text found in its source file, banned patterns, at most two `first` per item.
+- UI: a `NoteBlock` component (lesson card, feedback strip, item page); `item.tsx` section; `lesson.tsx` insertion points; a setting.
+- Dart port by the Mac session, with the same test fixtures (`fixtures/engine/notes.json`).
+
+## 7. Phases
+
+| Phase | What | Output |
+|---|---|---|
+| **0. Decide** | The owner reads sections 3 and 10, edits the rules and the approved-source list. | Rules frozen as v1 |
+| **1. Pilot content** | Write and review about 30 notes for 10 items (5 catechism answers, 5 verses, across the kinds) following the rules, with the source files in `research/sources/`. | The first real notes, and a measure of how long a note takes |
+| **2. Plumbing** | `notes.ts`, validator tests, item-page "What it means" section. No lesson changes yet. | Notes visible on the item page; CI blocks bad notes |
+| **3. In the lesson** | First-learn notes (1–2) and the periodic note in reviews, the seen ledger, the setting. | The learner experience |
+| **4. Scale** | A course at a time, in the order people learn them (First Verses, Westminster Shorter Q1–Q38, Lord's Prayer, creeds…). | Coverage |
+| **5. Port and polish** | Mac session ports; report-a-problem; maybe note-based meaning questions. | Parity in the phone app |
+
+Phase 1 is the real test: if a careful note takes 20 minutes with a source check, 500 notes is 170 hours of reviewed work. That decides how broad to go.
+
+## 8. Worked examples (illustrations only; they must go through review like any note)
+
+For Westminster Shorter Catechism Q12 ("What special act of providence did God exercise toward man in the estate wherein he was created?"):
+
+- **Context** (source: Genesis 2:16–17): "This is the first command God gave. Adam could eat from every tree in the garden except one." ✔ short, in the text, no extra claim.
+- **Plain words** (anchor "covenant"; source: ours, checked against the Westminster Confession 7.1–2): "A covenant is a promise-agreement. God promised life, and set one condition." ✔ defines a word in the text.
+- **Connected verse** (the catechism's own proofs, Galatians 3:12): "Paul describes this same 'do this and live' arrangement." Reference checked; verse text fetched live.
+- **Rejected:** "Many scholars believe the tree was an apple tree." (not in the text, unsourced, false); "Adam probably felt tempted for days before eating." (invented); "God is love, which is why he gave this command." (could fit any verse).
+
+## 9. Honest assessment
+
+- **Worth it.** It is the feature that turns Katekize from a recall tool into a learning tool, and elaboration really does help retention. It also answers the confusion you hit with the Genesis verse: meaning given *deliberately and checked*, instead of a verse picked by a script.
+- **The cost is editorial, not technical.** The code is small (a few days). The notes are the work, and the review is the part that cannot be skipped. A small, excellent set beats a large, uneven one.
+- **The risks and how the plan answers them:** a wrong or doctrinally off note (source list, second reader, owner approval, retire-within-a-day); copyright (public-domain sources only, no stored Bible text); hallucination (AI only as an offline drafter, verbatim checks, no runtime generation); clutter (one per session, none after a wrong answer, a setting to turn off, zero minutes); children (own notes or none).
+- **Recommendation:** go, in the order 0 → 1 → 2, and look at the real cost per note before committing to phases 3 and 4.
+
+## 10. Decisions for the owner
+
+1. The **tradition boundary**: the Westminster Standards as the limit for any note that takes a doctrinal position? (Recommended: yes.)
+2. The **approved source list** in 3.2: add or remove authors. Any living authors you have permission to quote?
+3. **Who reviews.** You alone, or a named second reader (a pastor or elder) for the check step? (Recommended: a second reader for every note, you for approval.)
+4. **AI as an offline drafter** under 3.5: allowed? (Recommended: yes, with the source passage supplied and the same checks.)
+5. **Which kinds first.** (Recommended for the pilot: In short, Plain words, Context, Connected verse. Hold Quote, Commentary and Story until the process has proven itself, since they carry the most risk.)
+6. **Children.** None at first, or write child notes from the start for a few items?
+7. **Where first-learn notes appear:** as proposed in section 5, or only on the item page at first.
