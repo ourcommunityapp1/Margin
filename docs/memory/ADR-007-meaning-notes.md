@@ -267,3 +267,14 @@ The pilot now has 41 draft notes for the same 10 items: 25 Bible notes (referenc
 Three agents searched the public-domain texts on CCEL for each pilot item. Every quote was copied by script and checked again by us, word for word, against the downloaded file; each is stored with its full source paragraph in `research/sources/excerpts.json`. Added 26 quotes: Watson (*A Body of Divinity*, *The Lord's Prayer*), Matthew Henry, Calvin (commentaries and *Institutes*), and Spurgeon (sermons 1850 and 1868). Dropped as weak: two Watson lines on God's existence for Q4, and two Calvin lines on the Greek of Romans 6:23.
 
 Gaps: no Spurgeon *Treasury of David* text (the CCEL files are image-only), no Hodge or Ryle on these verses (not on CCEL in usable form), and no modern author. Modern quotes (Sproul, Keller, Packer, Begg) wait for the owner's choice: permission, a title-only pointer, or nothing.
+
+## 16. Library pass, all items (2026-11-28)
+
+Six agents searched the public-domain texts on CCEL for every item in the app (189 items). Every quote and definition was copied by script from a downloaded text, and each was checked again: the words occur in the source, and the source paragraph is stored in `research/sources/excerpts.json`. Quotes are 10 to 60 words. Definitions over 60 words were dropped, since longer sources are not used.
+
+Result: **633 drafts** in `src/heir/content/notes/library.ts`, reviewable in `docs/memory/notes-library-review.md`. 591 quotes and 84 definitions... (see `library.ts` for the exact split). Coverage:
+- 187 of 189 items have at least one quote; 2 have none (Larger Catechism 5, Nicene Creed 1).
+- 39 items have fewer than three quotes, mostly the commandments and some Westminster answers where the sources (Watson's *Body of Divinity* stops at Q38 on CCEL; no Vincent, no Webster 1828 on CCEL) have little on the point.
+- 73 items have a definition. The rest have no suitable entry in Easton.
+
+Not yet done: modern quotes (waiting on the owner's choice); Scripture connected notes for every item (from each item's own proof-text list, references only); a second pass for the thin items with other sources.
