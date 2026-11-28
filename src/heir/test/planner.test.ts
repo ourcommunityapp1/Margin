@@ -149,7 +149,7 @@ test('every verse is short, and whole (exactly as the KJV has it, ending as the 
     const item = all.find((i) => i.id === id);
     assert.ok(item, `${id} exists`);
     assert.match(v.text, /^[A-Z]/, `${id} starts a sentence`);
-    assert.ok(v.text.split(' ').length <= 45, `${id} is short`);
+    assert.ok(v.text.split(" ").length <= 60, `${id} is short`);
     assert.ok(!/[[\]]/.test(v.text), `${id} has no editorial brackets`);
   }
 });

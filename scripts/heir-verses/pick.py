@@ -19,22 +19,24 @@ SUBORDINATE = re.compile(r'^(And |But |For |Now |So )?(if|when|as|that|because|w
 # Hand picks where the first choice reads badly on its own: item id -> reference (single verse or a-b).
 # None leaves the item without a verse (none of its references reads well on its own).
 OVERRIDES = {
-    'wsc-2': '2 Timothy 3:16', 'wsc-29': 'Titus 3:5', 'wsc-34': '1 John 3:1', 'wsc-37': 'Philippians 1:23',
-    'nic-3': 'Philippians 2:7', 'nic-4': '1 Corinthians 15:3',
-    'wsc-7': 'Ephesians 1:4', 'wsc-12': 'Genesis 2:16', 'wsc-15': None, 'wsc-16': '1 Corinthians 15:22',
+    'wsc-5': 'Deuteronomy 6:4–5', 'wlc-8': 'Deuteronomy 6:4–5',
+    # A verse that stops mid-thought (ending in : or ;) confused learners, so these run on to complete it.
+    'wsc-2': '2 Timothy 3:16–17', 'wsc-29': 'Titus 3:5–6', 'wsc-34': '1 John 3:1', 'wsc-37': 'Philippians 1:23–24',
+    'nic-3': 'Philippians 2:7–8', 'nic-4': '1 Corinthians 15:3–4',
+    'wsc-7': 'Ephesians 1:4', 'wsc-12': 'Genesis 2:16–17', 'wsc-15': None, 'wsc-16': '1 Corinthians 15:22',
     'wsc-19': 'Romans 6:23', 'wsc-23': 'Isaiah 9:6', 'wsc-24': 'John 20:31', 'wsc-25': 'Hebrews 7:25',
-    'wsc-26': 'Colossians 1:13', 'wsc-28': 'Psalm 110:1', 'wsc-30': 'John 15:5', 'wsc-31': 'Matthew 11:28',
-    'wsc-32': '1 Corinthians 1:30', 'wsc-38': 'Psalm 16:11', 'wsc-40': 'Romans 10:5', 'wsc-42': 'Matthew 22:37',
+    'wsc-26': 'Colossians 1:13–14', 'wsc-28': 'Psalm 110:1', 'wsc-30': 'John 15:5', 'wsc-31': 'Matthew 11:28',
+    'wsc-32': '1 Corinthians 1:30–31', 'wsc-38': 'Psalm 16:11', 'wsc-40': 'Romans 10:5', 'wsc-42': 'Matthew 22:37',
     'wsc-46': 'Matthew 4:10', 'wsc-47': 'Psalm 81:10', 'wsc-49': 'Exodus 20:6', 'wsc-51': 'Deuteronomy 4:15',
     'wsc-52': 'Psalm 96:9', 'wsc-56': None, 'wsc-58': 'Exodus 31:13', 'wsc-60': 'Isaiah 58:14',
     'wsc-61': None, 'wsc-62': 'Genesis 2:3', 'wsc-69': None, 'wsc-71': '1 Thessalonians 4:3', 'wsc-74': 'Philippians 2:4',
     'wsc-75': 'Ephesians 4:28', 'wsc-77': 'Zechariah 8:16', 'wsc-78': 'Psalm 15:3', 'wsc-81': 'Galatians 5:26',
-    'wsc-82': 'Romans 3:23', 'wsc-83': 'John 19:11', 'wsc-85': 'Mark 1:15', 'wsc-86': 'Ephesians 2:8',
+    'wsc-82': 'Romans 3:23–24', 'wsc-83': 'John 19:11', 'wsc-85': 'Mark 1:15', 'wsc-86': 'Ephesians 2:8–9',
     'wsc-91': '1 Corinthians 3:7', 'wsc-92': '1 Corinthians 10:16', 'wsc-97': '1 Corinthians 11:28',
     'wsc-101': 'Psalm 100:4', 'wsc-102': 'Revelation 22:20', 'wsc-103': 'Psalm 19:14', 'wsc-104': 'Philippians 4:19',
     'wsc-105': 'Ephesians 4:32', 'wsc-106': 'Matthew 26:41', 'wsc-107': '1 Timothy 1:17',
-    'wlc-3': '2 Timothy 3:16', 'wlc-6': 'Hebrews 11:6', 'wlc-10': 'Galatians 4:6',
-    'apc-2': 'John 3:16', 'apc-3': '1 Corinthians 15:4', 'apc-4': 'John 10:28', 'nic-2': 'John 1:1', 'nic-5': 'John 3:8',
+    'wlc-3': '2 Timothy 3:16–17', 'wlc-6': 'Hebrews 11:6', 'wlc-10': 'Galatians 4:6',
+    'apc-2': 'John 3:16', 'apc-3': '1 Corinthians 15:3–4', 'apc-4': 'John 10:28', 'nic-2': 'John 1:1', 'nic-5': 'John 3:8',
 }
 
 def lookup(book, ch, v):
