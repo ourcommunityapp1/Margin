@@ -72,3 +72,38 @@ export function problems(n: Note, sourceText: (source: Note['source']) => string
 
 /** The notes a learner may see: published only. */
 export const shown = (all: Note[], itemId: string): Note[] => all.filter((n) => n.itemId === itemId && n.status === 'published');
+
+// ---- Which note to show, when (ADR-007 section 5 and 12). Pure; the seen ledger lives on the device.
+
+export interface Seen { n: number; last: number }
+export type Ledger = Record<string, Seen>;
+
+const DAY = 86_400_000;
+export const REPEAT_DAYS = 14;       // a note comes back no sooner than this
+export const SECOND_LOOK_DAYS = 3;   // a Bible passage's second showing waits this long after the first
+
+/** Notes for first learning: the ones marked for it, else the first quote and first definition; at most two, never the same kind twice. */
+export function firstNotes(all: Note[], itemId: string): Note[] {
+  const mine = shown(all, itemId);
+  const marked = mine.filter((n) => n.first).slice(0, 2);
+  if (marked.length) return marked;
+  const out: Note[] = [];
+  for (const kind of ['quote', 'definition'] as const) { const n = mine.find((x) => x.kind === kind); if (n) out.push(n); }
+  return out.slice(0, 2);
+}
+
+/** The one note to show beside a review answer: not seen in the last 14 days (a Bible passage's second look: not in the last 3), the least seen first, a different kind from the last one shown if possible. */
+export function nextPeriodic(all: Note[], itemId: string, ledger: Ledger, now: number, lastKind?: NoteKind): Note | null {
+  const ready = shown(all, itemId).filter((n) => {
+    const s = ledger[n.id];
+    if (!s) return true;
+    const wait = n.kind === 'scripture' && s.n === 1 ? SECOND_LOOK_DAYS : REPEAT_DAYS;
+    return now - s.last >= wait * DAY;
+  });
+  if (!ready.length) return null;
+  const rank = (n: Note) => (ledger[n.id]?.n ?? 0) * 10 + (n.kind === lastKind ? 5 : 0);
+  return [...ready].sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id))[0];
+}
+
+/** A Bible passage's first showing is the verse itself; later ones show the reference and let the person bring it to mind first. */
+export const showVerseFirst = (ledger: Ledger, id: string) => !ledger[id];

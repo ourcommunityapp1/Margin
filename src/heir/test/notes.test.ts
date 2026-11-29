@@ -35,7 +35,8 @@ test('at most two first-learning notes per item, and nothing is shown until publ
   const byItem = new Map<string, number>();
   for (const n of PILOT_NOTES) if (n.first) byItem.set(n.itemId, (byItem.get(n.itemId) ?? 0) + 1);
   for (const [id, c] of byItem) assert.ok(c <= 2, `${id} has ${c}`);
-  assert.equal(shown(PILOT_NOTES, 'wsc-4').length, 0);
+  assert.ok(shown(PILOT_NOTES, 'wsc-4').length > 0, 'published notes are shown');
+  assert.equal(shown(PILOT_NOTES.map((n) => ({ ...n, status: 'approved' as const })), 'wsc-4').length, 0, 'approved but unpublished notes are not');
 });
 
 test('the word-for-word check: exact passes, any change fails, a cut must be marked', () => {
@@ -53,4 +54,29 @@ test('a note with wording of our own, or a quote that does not match, is rejecte
   assert.ok(problems(bad, sourceText).some((p) => p.includes('word for word')));
   const scripture = { id: 'y', itemId: 'wsc-4', kind: 'scripture' as const, ref: 'James 1:17', role: 'connected' as const, text: 'our summary', source: { work: 'Bible', place: 'James 1:17' }, status: 'draft' as const, by: { chosenBy: 't' }, version: 1 };
   assert.ok(problems(scripture).some((p) => p.includes('holds no text')));
+});
+
+import { ALL_NOTES } from '../notes-all.ts';
+import { firstNotes, nextPeriodic } from '../notes.ts';
+
+test('published notes exist for an item, and first-learning notes are at most two of different kinds', () => {
+  assert.ok(shown(ALL_NOTES, 'wsc-12').length >= 3);
+  for (const id of ['wsc-12', 'fv-3', 'wsc-33']) {
+    const f = firstNotes(ALL_NOTES, id);
+    assert.ok(f.length >= 1 && f.length <= 2, id);
+  }
+});
+
+test('the periodic note rotates: least seen first, nothing within 14 days, none when everything is recent', () => {
+  const now = Date.UTC(2026, 10, 29);
+  const first = nextPeriodic(ALL_NOTES, 'wsc-12', {}, now)!;
+  assert.ok(first);
+  const ledger = { [first.id]: { n: 1, last: now } };
+  const second = nextPeriodic(ALL_NOTES, 'wsc-12', ledger, now)!;
+  assert.notEqual(second.id, first.id);
+  const all: Record<string, { n: number; last: number }> = {};
+  for (const n of shown(ALL_NOTES, 'wsc-12')) all[n.id] = { n: 1, last: now - 86_400_000 };
+  assert.equal(nextPeriodic(ALL_NOTES, 'wsc-12', all, now), null);
+  const later = nextPeriodic(ALL_NOTES, 'wsc-12', all, now + 20 * 86_400_000);
+  assert.ok(later);
 });

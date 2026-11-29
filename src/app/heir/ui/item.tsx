@@ -13,6 +13,9 @@ import { tierOf } from '@/heir/tiers';
 import { Explain } from './explain';
 import { ItemPlanButton } from './plan-button';
 import { Stone } from './stone';
+import { NoteCard } from './note';
+import { ALL_NOTES } from '@/heir/notes-all';
+import { shown } from '@/heir/notes';
 import { unitsFor } from '@/heir/lesson';
 import { RelatedVerses } from './related';
 import { relatedFor } from '@/heir/related';
@@ -35,6 +38,7 @@ export function ItemScreen({ item, collectionTitle, unit, back = '/heir/courses'
   const perfect = learned ? recitedPerfectly(item, me?.track ?? 'adult', mine.log) : 0;
   const practised = timesPracticed(item, mine.log);
   const series = learned ? strengthSeries(item, mine.log, now) : [];
+  const notes = shown(ALL_NOTES, item.id);
   const noun = unit === 'Question' ? 'answer' : unit === 'Verse' ? 'verse' : 'words';
   const date = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
 
@@ -123,6 +127,13 @@ export function ItemScreen({ item, collectionTitle, unit, back = '/heir/courses'
                 <span style={{ fontSize: 16, lineHeight: 1.5 }}><b>{m.answer}.</b> {m.explain}</span>
               </div>
             ))}
+          </section>
+        )}
+
+        {notes.length > 0 && (
+          <section className="hr-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }} aria-label="Worth knowing">
+            <span className="hr-label">Worth knowing</span>
+            {notes.map((n) => <NoteCard key={n.id} note={n} />)}
           </section>
         )}
 

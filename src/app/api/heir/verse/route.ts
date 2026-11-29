@@ -1,6 +1,10 @@
 import { VERSES } from '@/heir/content/verses';
 import { tidyVerse, toUsfm, verseFromHtml } from '@/heir/usfm';
 import { isRelatedPassage } from '@/heir/related';
+import { ALL_NOTES } from '@/heir/notes-all';
+
+// Passages that a published meaning note points to are served too (ADR-007).
+const NOTE_REFS = new Set(ALL_NOTES.filter((n) => n.kind === 'scripture' && n.status === 'published').map((n) => n.ref));
 
 export const runtime = 'nodejs';
 
@@ -20,7 +24,7 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const id = params.get('id') ?? '';
   const ref = params.get('ref') ?? '';
-  const verse = ref ? (isRelatedPassage(ref) ? { ref, text: '' } : undefined) : Object.hasOwn(VERSES, id) ? VERSES[id] : undefined;
+  const verse = ref ? (isRelatedPassage(ref) || NOTE_REFS.has(ref) ? { ref, text: '' } : undefined) : Object.hasOwn(VERSES, id) ? VERSES[id] : undefined;
   const usfm = verse && toUsfm(verse.ref);
   if (!verse || !usfm) return Response.json({ error: 'No verse for that item.' }, { status: 404 });
   // Not cached by the shared CDN: it ignored the ?id= / ?ref= part of the address and served one verse for every id.

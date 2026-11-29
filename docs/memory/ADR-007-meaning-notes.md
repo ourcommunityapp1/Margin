@@ -286,3 +286,11 @@ A check of all library quotes found quotes that stopped mid-thought: ones ending
 ## 18. Owner approval (2026-11-28)
 
 The owner approved every draft note: the 617 library notes and the 43 pilot notes (status `approved`, with the owner's check and approval dated 2026-11-28). Approved is not published: the app shows only `published` notes, and no notes screen exists yet, so nothing changes for learners. Publishing is a separate step, which the owner takes per item or per collection once the notes screen is built.
+
+## 19. Published and shown (2026-11-29)
+
+All 660 approved notes are now `published`, and the web app shows them:
+- **At the end of a lesson that teaches something new:** one or two notes about what was just learned ("Something to think on"), once per note (`firstNotes` in `notes.ts`).
+- **Beside a right answer in a review or practice,** not in lock-in checkpoints or the morning and night recalls: one note per session, picked by `nextPeriodic` (not seen in the last 14 days, a Bible passage's second showing after 3 days, the least seen first, a different kind from the last one).
+- **On the verse or answer page:** "Worth knowing" lists every note for it.
+A Bible passage is fetched in the NASB; its first showing is the verse, later showings are the reference with a "Show verse" tap. Nothing in the notes is written by us. The seen ledger is kept on the device (`localStorage`, `katekize.notes.v1`), not synced yet; the phone app has none of this until the Mac session ports `notes.ts`, `notes-all.ts` and the content files.

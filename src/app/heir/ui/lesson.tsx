@@ -7,6 +7,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { BAND_WORDS, bandFor } from '@/heir/feedback';
+import { ALL_NOTES } from '@/heir/notes-all';
+import { firstNotes, nextPeriodic, showVerseFirst, type Note, type NoteKind } from '@/heir/notes';
+import { NoteCard, markSeen, readLedger } from './note';
 import { useHeir } from './provider';
 import type { Item, Track } from '@/heir/types';
 import { groupLabel, useCourse } from './course';
@@ -80,6 +83,10 @@ export function LessonRunner({ mode, itemId, itemIds = [], courseId, cardId, fro
   const fbRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (feedback) fbRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [feedback]);
   const [finished, setFinished] = useState<Finished | null>(null);
+  // One note beside a right answer in a review, once a session (ADR-007): not in lock-in checkpoints, the night or morning recalls.
+  const [noteNow, setNoteNow] = useState<{ note: Note; verse: boolean } | null>(null);
+  const noteUsed = useRef(false);
+  const lastNoteKind = useRef<NoteKind | undefined>(undefined);
   // The NASB text of the session's verse, fetched as the session starts so it's ready by the time it comes up.
   // Until then, or if it can't be fetched, the verse shows in the KJV that ships with the app.
   const [verses, setVerses] = useState<Record<string, { text: string; version: string }>>({});
@@ -250,7 +257,7 @@ export function LessonRunner({ mode, itemId, itemIds = [], courseId, cardId, fro
     );
   }
 
-  if (finished) return <Done session={session} finished={finished} from={from} again={() => { setSession(null); setPos(0); setResults({}); setRetried(new Set()); setFinished(null); }} />;
+  if (finished) return <Done session={session} finished={finished} from={from} again={() => { setSession(null); setPos(0); setResults({}); setRetried(new Set()); setFinished(null); noteUsed.current = false; }} />;
 
   const step = queue[pos];
   const item = getItem(step.itemId)!;
@@ -270,9 +277,15 @@ export function LessonRunner({ mode, itemId, itemIds = [], courseId, cardId, fro
       setQueue((q) => [...q, step]);
     }
     setFeedback(o);
+    if (o.ok && !noteUsed.current && session.kind !== 'checkpoint' && !session.night && !session.rise && !retried.has(key)) {
+      const ledger = readLedger();
+      const n = nextPeriodic(ALL_NOTES, step.itemId, ledger, Date.now(), lastNoteKind.current);
+      if (n) setNoteNow({ note: n, verse: showVerseFirst(ledger, n.id) });
+    }
   };
 
   const advance = () => {
+    if (noteNow) { markSeen([noteNow.note.id]); noteUsed.current = true; lastNoteKind.current = noteNow.note.kind; setNoteNow(null); }
     setFeedback(null);
     const n = pos + 1;
     activeMs.current += Math.min(Date.now() - startedAt.current, 120_000);
@@ -372,6 +385,7 @@ export function LessonRunner({ mode, itemId, itemIds = [], courseId, cardId, fro
           <div className="hr-fb-details">
             {feedback.note && <p style={{ margin: 0, fontSize: 16, lineHeight: 1.45, fontWeight: 500 }}>{feedback.note}</p>}
             {feedback.reveal}
+            {noteNow && <NoteCard note={noteNow.note} verse={noteNow.verse} />}
             {!feedback.ok && !retry && step.kind !== 'quiz' && <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>It’ll come back once more at the end.</p>}
           </div>
           <span className="hr-fb-pill" data-band={band ?? undefined} data-big={celebrate || undefined}>
@@ -416,6 +430,7 @@ function Done({ session, finished, again, from }: { session: Session; finished: 
     <>
     <main className="hr-page bare">
       <DoneWindow session={session} />
+      {session.kind === 'learn' && item && <DoneNotes itemId={item.id} />}
       {session.kind === 'checkpoint' && session.group ? (
         <section className="hr-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <span className="hr-label">{kind}</span>
@@ -528,5 +543,21 @@ function Stat({ label, value }: { label: string; value: string }) {
       <span className="serif" style={{ fontSize: 20, fontWeight: 600 }}>{value}</span>
       <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>{label}</span>
     </div>
+  );
+}
+
+// What was just learned: one or two notes about it (ADR-007), shown once, here at the end of its lesson.
+function DoneNotes({ itemId }: { itemId: string }) {
+  const [notes] = useState<{ note: Note; verse: boolean }[]>(() => {
+    const ledger = readLedger();
+    return firstNotes(ALL_NOTES, itemId).filter((n) => !ledger[n.id]).map((n) => ({ note: n, verse: showVerseFirst(ledger, n.id) }));
+  });
+  useEffect(() => { markSeen(notes.map((n) => n.note.id)); }, [notes]);
+  if (!notes.length) return null;
+  return (
+    <section className="hr-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }} aria-label="Something to think on">
+      <span className="hr-label">Something to think on</span>
+      {notes.map((n) => <NoteCard key={n.note.id} note={n.note} verse={n.verse} />)}
+    </section>
   );
 }
