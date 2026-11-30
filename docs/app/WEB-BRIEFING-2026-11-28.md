@@ -125,3 +125,6 @@ Under the search bar, before "In your plan": **Learn next from your plan** (the 
 
 ## Update (2026-11-29): meaning notes are live on the web
 660 published notes (direct quotes, definitions and Bible passages; none written by us), see `docs/memory/ADR-007-meaning-notes.md` sections 13 to 19. Port for the app: `src/heir/notes.ts` (`firstNotes`, `nextPeriodic`, `showVerseFirst`), the content in `src/heir/content/notes/` (export it into `content.json` or a notes file), a seen ledger, and three places: the lesson's done screen (1–2 notes after learning), beside a right answer in a review (one per session, never in lock-in checkpoints, morning or night), and a "Worth knowing" section on the verse page. A Bible passage's first showing is the verse (fetched in the NASB through `/api/heir/verse?ref=`), later showings are the reference with a tap to show it.
+
+## Update (2026-11-30): "Learn it" teaches only that item
+In `mode=learn` (Learn it on one verse or answer, and Today's single-verse lesson card) the lesson used to include practice on the other learned items of the same unit and reviews of anything due elsewhere. It now has only the item's own steps (and earlier parts of the same item, if it has several). The day's lesson (`mode=lesson`) is unchanged. Check `LessonRunner`/the app's lesson session for the same behaviour.

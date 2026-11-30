@@ -189,7 +189,9 @@ export function LessonRunner({ mode, itemId, itemIds = [], courseId, cardId, fro
       const [unit, second] = plan.units;
       const item = getItem(unit.itemId)!;
       const fresh = new Set(plan.units.map((u) => u.itemId));
-      const mates: Mate[] = plan.group.items.flatMap((i) => {
+      // "Learn it" on one verse or answer teaches that one: no practice on its neighbours and no reviews from elsewhere (those belong to the day's lesson).
+      const single = mode === 'learn';
+      const mates: Mate[] = single ? [] : plan.group.items.flatMap((i) => {
         const units = unitsFor(i, track).filter((u) => learnedUnits.has(u.key));
         return units.length && !fresh.has(i.id) ? [{ item: i, units, seen: seen.get(i.id) ?? 0 }] : [];
       });
@@ -197,7 +199,7 @@ export function LessonRunner({ mode, itemId, itemIds = [], courseId, cardId, fro
       const ownLearned = unitsFor(item, track).filter((u) => learnedUnits.has(u.key));
       if (ownLearned.length) mates.unshift({ item, units: ownLearned, seen: seen.get(item.id) ?? 0 });
       const inGroup = new Set(plan.group.items.map((i) => i.id));
-      const reviews = toDue(due.filter((d) => !inGroup.has(d.itemId)));
+      const reviews = single ? [] : toDue(due.filter((d) => !inGroup.has(d.itemId)));
       // A lesson fits about six minutes at this person's own pace (owner accounts first).
       const maxSteps = keepRules ? Math.min(18, Math.max(10, Math.round((6 * 60) / stepSeconds(mine.log)))) : undefined;
       let steps = buildLesson({ unit, item, track, mates: second ? mates.slice(0, 1) : mates, due: second ? [] : reviews, pool, rng: Math.random, maxSteps });
