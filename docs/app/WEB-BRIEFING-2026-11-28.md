@@ -151,3 +151,9 @@ Code: `src/app/heir/courses/page.tsx` (`ShelfCard`), CSS `.hr-sc*` at the end of
 
 ## Update (2026-12-01, Mac): no tags at all on Today's big card (owner)
 The owner wants Today's big card to show only the window, the course name, the reference and the button. The app no longer shows the "Ends with one full answer" / "✎ Type it from memory" / "✎ Lock it in" chip, and the rows no longer put "✎" before the minutes. Please do the same in `src/app/heir/ui/today.tsx`.
+
+## Update (2026-12-01, Mac): first run fits on one screen per step (owner: "simplify onboarding UX but keep those steps")
+Same three steps (name, what to memorize, how long each day), each now fits on a phone screen without scrolling. App code: `mobile/lib/features/onboarding/start_screen.dart`, `StartCourseChoices` and `StartGoalChoices` in `choices.dart`. Please mirror in `src/app/heir/start/page.tsx`:
+- **Name:** the box shows a faint "First name" placeholder (the owner typed an email there by mistake).
+- **What to memorize:** four courses only (First Verses, Psalm 23, The Lord's Prayer, Westminster Shorter Catechism), each with its title and the course's `short` line (not the blurb plus count). A quiet "More courses" button shows the rest in the same list.
+- **How long each day:** "You can always do more." then the four goals as a 2 × 2 grid: "7 min" and "Learned in about 10 days" (or "All learned"). Removed from first run: the "Everything in Katekize at…" line, the long-term dates and the "What long-term memory means" paragraph (they stay on the plan screen). The button stays "Start".

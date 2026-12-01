@@ -46,11 +46,12 @@ void main() {
     await _tapVisible(tester, 'First Verses');
     await _tapVisible(tester, 'Continue');
     expect(find.text('How long each day?'), findsOneWidget);
-    expect(find.text('5 minutes a day'), findsOneWidget);
-    expect(find.text('15 minutes a day'), findsOneWidget);
-    expect(find.text('25 minutes a day'), findsOneWidget);
-    expect(find.textContaining('In long-term memory by'), findsWidgets);
-    await _tapVisible(tester, '25 minutes a day');
+    expect(find.text('5 min'), findsOneWidget);
+    expect(find.textContaining('long-term memory'), findsNothing, reason: 'first run keeps to one screen; the long version is on the plan screen');
+    expect(find.text('15 min'), findsOneWidget);
+    expect(find.text('25 min'), findsOneWidget);
+    expect(find.textContaining('Learned in about'), findsWidgets);
+    await _tapVisible(tester, '25 min');
     await _tapVisible(tester, 'Start');
 
     // Today: the day's card for the course, ready to begin.
