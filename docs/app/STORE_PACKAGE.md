@@ -68,7 +68,7 @@ deletion (in-app, and the privacy page URL).
 Answer honestly: user-generated content = yes (usernames, friends), unrestricted web access = no, no violence, no mature
 themes, religious content = yes (Scripture). Not in the Kids Category. Expect 12+ on Apple (social features). Google: Teen.
 
-## Store listing drafts
+## Store listing drafts (OLD: superseded 2026-12-01 by `APP_STORE_LISTING.md`; category is now Reference + Education; all App Store Connect answers are in `SUBMISSION_GUIDE.md`)
 - **Name:** Katekize. **Subtitle (30):** Memorize Scripture together
 - **Promotional text (170):** Learn Bible verses, catechism questions and creeds a few minutes a day. Lessons adapt to what you remember, and the stained-glass windows light up as you learn.
 - **Description:** Katekize helps your family memorize the Word and keep it for good. Each day it plans a short lesson and a review of what is about to fade, using spaced practice so what you learn stays. Choose a course (First Verses, Westminster Shorter Catechism, creeds, and more) and a daily goal from 5 to 30 minutes. Type, fill in blanks, put phrases in order, or say the answer aloud. Watch each course's stained-glass window light up pane by pane, earn stones, and keep your days. Add your children as their own learners (they're never shown outside your family), see your spouse's progress, and memorize alongside friends. Daily reminders are optional and stay on your phone. Free.

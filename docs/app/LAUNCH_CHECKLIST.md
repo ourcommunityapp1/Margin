@@ -1,5 +1,7 @@
 # Launch checklist: from "I bought the accounts" to "submitted"
 
+> **Newer and more complete for Apple: `SUBMISSION_GUIDE.md` (Dec 1, 2026).** It lists the blockers and every App Store Connect answer. Steps 1 to 4 below are done (bundle ID `com.katekize.app`, Team ID `DC2FVWP6BW`).
+
 Verified Nov 25, 2026. Everything that can be done without your accounts is done; this lists what is left, in order.
 Detail for each lives in `STORE_PACKAGE.md` (listing text, privacy answers, review notes), `NATIVE_SETUP.md` (invite links) and `ANDROID_SETUP.md`.
 
