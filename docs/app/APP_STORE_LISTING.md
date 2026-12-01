@@ -22,10 +22,11 @@ Katekize is the only free, no-ads, family-first app that does **Scripture + cate
 | **Primary category** | | Reference (changed 2026-12-02 after research: every direct competitor, Verses, The Bible Memory App and Bible Memory Verses, is in Reference, and Apple says to choose "where users naturally look for an app like yours") |
 | **Secondary category** | | Education (Apple defines it as "an interactive learning experience on a specific skill or subject", which describes Katekize exactly; Apple indexes both categories in search) |
 | **Price** | | Free |
-| **Support URL** | | https://katekize.com |
-| **Marketing URL** | | https://katekize.com |
+| **Support URL** | | https://katekize.com/support (new page: FAQ plus hello@katekize.com; Apple requires real contact info) |
+| **Marketing URL** | | https://katekize.com (optional) |
 | **Privacy policy URL** | | https://katekize.com/privacy |
-| **Copyright** | | © 2026 Landon Whitlock (use your own name or company name; this is shown on the page) |
+| **Copyright** | | 2026 Landon Whitlock (Apple adds no symbol; type the year and the owner's legal name or company only) |
+| **Routing App Coverage File** | | Leave empty. Only for apps that give driving directions. |
 | **What's New** (1.0) | 4000 | Welcome to Katekize. Memorize verses, catechism answers and creeds a few minutes a day. |
 | **Version** | | 1.0 |
 
