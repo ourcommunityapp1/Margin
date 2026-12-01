@@ -192,8 +192,12 @@ Store side, for when the build is ready (every App Store Connect answer is in `d
 6. Rebuilt with the new `content.json`; engine fixtures regenerated (the thinking verses changed `lesson.json`, `journeys.json`, `memory.json`).
 Also: the onboarding "What long-term memory means" text now matches the website's.
 
-### Still open after the Dec 1 status above
-- **Item 1b (voice consent, privacy manifest, `Info.plist` strings) is not done.** It is the one thing left that Apple is likely to reject on. Spec: `docs/app/SUBMISSION_GUIDE.md` section 6. Then `flutter build ipa` and a TestFlight check, then the screenshots.
+### What is left to build and submit (as of Dec 1, late; this replaces the "Still open" note that was here)
+Item 1b (voice consent, privacy manifest, `Info.plist` strings) is now **written** (see the next section) but **unchecked**. In order:
+1. `git pull`, then `cd mobile && flutter analyze && flutter test`. Fix anything the cloud session got wrong (it has no Flutter). Try the voice consent on a phone: first mic tap asks; Allow sends to ElevenLabs; "Use my phone only" uses the phone; the switch in You changes it; children and signed-out never see it.
+2. `flutter build ipa --release`, then upload with Xcode (Window > Organizer > Distribute App > App Store Connect). Raise the build number in `pubspec.yaml` if a build was already uploaded.
+3. Capture the seven screenshots on a 6.9" simulator (list in `APP_STORE_LISTING.md`) and send them to the cloud session for the frames.
+4. The owner makes the reviewer account (`appreview@katekize.com`, password box appears in the app for that one address; Supabase > Authentication > Users > Add user, tick Auto Confirm) and does the TestFlight check. All App Store Connect answers: `SUBMISSION_GUIDE.md`.
 
 ### Dec 1 (later), cloud session: item 1b written, and scroll keeping; please check on the Mac
 Written without Flutter, so run `flutter analyze` and `flutter test`, then try it on a phone:
