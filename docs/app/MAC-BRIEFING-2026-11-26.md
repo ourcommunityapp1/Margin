@@ -160,3 +160,24 @@ The passage sits open on the page, then Practice (solid) and Review (outlined) s
 ## Update 2026-11-28 (night): the five levels are the engine's levels (ADR-005, built)
 
 **Read `docs/memory/ADR-005-five-levels-for-real.md`, section "Built", first.** The engine's levels are now 0 to 5 (Familiar, Recalled, Memorized, Proficient, Expert) with `levelScale: 2` on the progress record. Port, in this order: `level-scale.dart` (`migrateLevel`: 0 to 0, else min(5, old+1); `onCurrentScale`), `levels.dart` (the rules; `isLearned`; `earnedLevels` gives Familiar to learned items; `nextStep`, `countsFor`, `shelf`, award thresholds), `keep.dart` (`windowDays`: 240 at level 5 else 90; held from level 2), `progress.dart` (parse and merge both go through `onCurrentScale`; `clampDue` from level 2), `measures.dart` (`atStage` has 6 entries, `inMemory` = `atStage[2]`), `stats.dart` (five counts) and the friend screen (`foldStones`: six entries are read as `[a0, a0, a1, a2, a3]`). Five gems (Stone, Bronze, Silver, Gold, Diamond), see `tiers.ts`. Regenerated fixtures: `journeys.json` and `small.json`; the others are unchanged. **Until your build has this, do not let it read progress the web has saved**: it would show every level one too high.
+
+## Update 2026-12-01: what the app still needs (read this first; checked against `mobile/` on this date)
+
+Details for each item are in `docs/app/WEB-BRIEFING-2026-11-28.md` (its "Update" sections at the end). In order:
+
+1. **Bundle ID → `com.katekize.app` before any upload.** Not done yet: `mobile/ios/Runner.xcodeproj/project.pbxproj` still says `com.katekize.katekize` (six places, including `.RunnerTests`). Also Android `applicationId`/`namespace` in `mobile/android/app/build.gradle.kts`, and move `MainActivity.kt` to `kotlin/com/katekize/app/` with `package com.katekize.app`. The App ID `com.katekize.app` is registered (Team DC2FVWP6BW, Associated Domains only, iOS only) and the website's link files already use it.
+2. **Check my Today edit (cloud session, written without Flutter).** `mobile/lib/features/today/today_screen.dart`: no "Light" chip (lessons and fixes keep theirs), more space before the list, a quieter Done section. Run `flutter analyze`, fix anything, and look at it on a phone.
+3. **Learn tab: rows of big snapping cards** (owner approved a prototype, live on the website). This **replaces** the "Learn next from your plan" and "Strengthen" shelves from Nov 28: don't build those. Spec: the 2026-12-01 Learn section of the web briefing. Code to mirror: `src/app/heir/courses/page.tsx` and the `.hr-sc*` rules at the end of `src/app/heir/heir.css`. Use `PageView(viewportFraction: 0.8)` with `padEnds: false`, or a snapping `ListView`. One whole card and a quarter of the next show, and each swipe moves one card. Every shelf has two or more cards. The verse shelves are gone. The window is dim (dark panes rest at 0.17) and has the moving light even after the course has begun.
+4. **"Learn it" teaches only that item.** Not done yet: in `session.dart`, the `learn` plan still adds `mates` (other learned items of the unit), and probably reviews. In `mode == 'learn'` use `mates: const []` and `due: const []`. Earlier parts of the same item still count. The day's lesson is unchanged.
+5. **Meaning notes.** Not ported. 660 published notes, all quoted (Bible passages, verbatim quotes, dictionary definitions; nothing written by us or by AI). Port `src/heir/notes.ts` (`shown`, `firstNotes`, `nextPeriodic`, `showVerseFirst`, the ledger rules) and the content in `src/heir/content/notes/` (export it into `content.json` or a `notes.json`). Keep a seen ledger on the device. Show notes in three places:
+   - 1–2 notes on the done screen after learning something new;
+   - one note per session beside a right answer in reviews (never in lock-in checkpoints or morning/night recalls, never after a wrong answer, 14 days before a repeat);
+   - "Worth knowing" on the verse page.
+
+   A Bible passage note shows the verse the first time (fetched through `/api/heir/verse?ref=`, NASB, never stored), then later the reference with "Show verse". Only `status: 'published'` notes are shown. Rules: `docs/memory/ADR-007-meaning-notes.md`.
+6. **Rebuild** so the regenerated `mobile/assets/content/content.json` is picked up (the "thinking verses" now run to the end of the thought, e.g. Genesis 2:16–17).
+
+Store side, for when the build is ready:
+- The reviewer account `appreview@katekize.com` does **not** exist yet. The owner makes it in Supabase (`STORE_PACKAGE.md`). The review notes to paste are in the cloud session's reply; the Scripture line names the Lockman licence.
+- Listing text: `docs/app/APP_STORE_LISTING.md`. Support URL `https://katekize.com/support` (new). Header and search images: `docs/app/store/*.png`.
+- Screenshots: capture the seven frames listed in the listing doc on a 6.9" simulator (1320×2868). Send them to the cloud session to put in the frames.
