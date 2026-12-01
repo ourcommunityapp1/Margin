@@ -80,7 +80,8 @@ void main() {
 
     await tester.tap(find.text('Learn'));
     await tester.pumpAndSettle();
-    expect(find.text('First Verses'), findsOneWidget);
+    expect(find.text('Up next'), findsOneWidget);
+    expect(find.text('First Verses'), findsWidgets, reason: 'on its Up next cards and its own card');
     expect(find.text('Westminster Shorter Catechism'), findsOneWidget);
 
     await tester.tap(find.text('Progress'));

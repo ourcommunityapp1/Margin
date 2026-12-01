@@ -1,4 +1,4 @@
-package com.katekize.katekize
+package com.katekize.app
 
 import io.flutter.embedding.android.FlutterActivity
 

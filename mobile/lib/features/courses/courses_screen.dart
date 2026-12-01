@@ -1,23 +1,24 @@
-// Learn (src/app/heir/courses/page.tsx): a search bar (opens Discover), "In your plan" first (the course you're on, then
-// every course you've begun), your single verses, the season's course while it's in season, then every other course on its
-// shelf, taken in turn with the shelves of single verses. Each course is a card with its window (lit as far as you have
-// come), its name, two lines on what it is, and how far you have got.
+// Learn (src/app/heir/courses/page.tsx, owner 2026-12-01): a search bar (opens Discover), Up next (the next verse or
+// question of each course in the plan), In your plan, then every other course on its shelf. Every shelf is a row of big
+// cards that snaps one card at a time: one whole card and a quarter of the next show. Each card has the course's own
+// window, dim, with the soft moving light crossing it, and the window's colours blurred behind.
 
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/household.dart' show dailyCourse;
-import '../../data/verse_shelves.dart';
 import '../../engine/content.dart';
 import '../../engine/dayplan.dart' show startedCourses;
 import '../../engine/lesson.dart' show unitsFor;
 import '../../engine/path.dart';
-import '../../engine/progress.dart';
-import '../../engine/season.dart' show seasonLabel;
 import '../../engine/types.dart';
 import '../../state/clock.dart';
 import '../../state/household.dart';
+import '../../state/learn_shelves.dart';
 import '../window/glass_window.dart';
 import '../window/light.dart';
 import '../../ui/screen_parts.dart';
@@ -34,35 +35,50 @@ class CoursesScreen extends ConsumerWidget {
     final mine = ref.watch(myProgressProvider);
     final now = ref.watch(clockProvider)();
     final plan = ref.watch(householdProvider).plan;
-    final mineCourses = startedCourses(mine, track, dailyCourse(plan), plan?.removed ?? const [], plan?.verses ?? const []);
-    final mineIds = mineCourses.map((c) => c.id).toSet();
-    // The season's course, if one is in season now.
-    final seasonal = [
-      for (final c in courses)
-        if (c.season != null)
-          if (seasonLabel(c.season!, now) case final label?) (c: c, label: label),
-    ].firstOrNull;
-    List<Course> onShelf(String id) => courses.where((c) => c.shelf == id && c.id != seasonal?.c.id && !mineIds.contains(c.id)).toList();
-    final learnedUnits = mine.units.toSet();
-    bool isLearned(Item i) => unitsFor(i, track).every((u) => learnedUnits.contains(u.key));
-    final myVerses = [for (final id in plan?.verses ?? const <String>[]) ?getItem(id)];
-    final courseShelves = [for (final (id, title) in shelves) if (onShelf(id).isNotEmpty) (id: id, title: title, list: onShelf(id))];
-    final verseRows = [for (final sh in verseShelves) (id: sh.id, title: sh.title, items: [for (final id in sh.ids) ?getItem(id)])];
-    Widget label(String t) => Padding(padding: const EdgeInsets.fromLTRB(6, 8, 6, 0), child: Semantics(header: true, child: KLabel(t)));
-    // A row that scrolls sideways; the cards share one height, as tall as the tallest needs (large text included).
-    Widget verseRow(List<Item> items) => SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, it) in items.indexed) ...[if (i > 0) const SizedBox(width: 10), _VerseCard(item: it, learned: isLearned(it))],
-              ],
+    final daily = courseFor(dailyCourse(plan));
+    final mineCourses = startedCourses(mine, track, daily?.id, plan?.removed ?? const [], plan?.verses ?? const []);
+    final s = learnShelves(mineCourses: mineCourses, planVerses: plan?.verses ?? const [], mine: mine, track: track);
+    var n = 0; // keeps neighbouring windows' lights out of step
+
+    Widget courseCard(Course c) {
+      final w = partWindow(c, track, mine, now);
+      final items = courseItems(c);
+      final stats = courseStats(items, track, mine);
+      final started = items.any((i) => unitsFor(i, track).any((u) => mine.units.contains(u.key)));
+      final status = stats.learned >= stats.total
+          ? 'Finished'
+          : started
+          ? '${stats.learned} of ${stats.total} learned'
+          : '';
+      return _ShelfCard(
+        w: w,
+        label: '${c.title} window',
+        title: c.title,
+        sub: status.isNotEmpty ? status : c.short,
+        share: started ? stats.learned / stats.total : null,
+        delay: (n++) * 0.37,
+        onTap: () => context.push('/courses/${c.id}'),
+      );
+    }
+
+    Widget row(String title, List<Widget> cards) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: serif(20, weight: FontWeight.w600, color: k.ink, height: 1.2),
             ),
           ),
-        );
-    var offset = 0;
+        ),
+        const SizedBox(height: 12),
+        _SnapRow(cards: cards),
+      ],
+    );
+
     return KPage(
       children: [
         const KTitle('Learn'),
@@ -80,68 +96,353 @@ class CoursesScreen extends ConsumerWidget {
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(children: [
-                    KIcon('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', size: 18, color: k.muted, strokeWidth: 2.2),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text('Search verses, topics, courses', maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(15, color: k.muted))),
-                  ]),
+                  child: Row(
+                    children: [
+                      KIcon('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', size: 18, color: k.muted, strokeWidth: 2.2),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Search verses, topics, courses',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: sans(15, color: k.muted),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-        if (mineCourses.isNotEmpty) ...[
-          label('In your plan'),
-          for (final (i, c) in mineCourses.indexed) _CourseCard(c, k, track, mine, now, ListMotion(index: i, count: mineCourses.length, offset: 0)),
-        ],
-        if (myVerses.isNotEmpty) ...[label('Your verses'), verseRow(myVerses)],
-        if (seasonal != null && !mineIds.contains(seasonal.c.id)) ...[
-          label('In season · ${seasonal.label}'),
-          _CourseCard(seasonal.c, k, track, mine, now, ListMotion(index: 0, count: 1, offset: 900)),
-        ],
-        // Course shelves and verse shelves taken in turn, so the page alternates between a list of courses and a row of verses.
-        for (var n = 0; n < (courseShelves.length > verseRows.length ? courseShelves.length : verseRows.length); n++) ...[
-          if (n < courseShelves.length) ...[
-            label(courseShelves[n].title),
-            for (final (i, c) in courseShelves[n].list.indexed) _CourseCard(c, k, track, mine, now, ListMotion(index: i, count: courseShelves[n].list.length, offset: (offset += 1700))),
-          ],
-          if (n < verseRows.length && verseRows[n].items.isNotEmpty) ...[label(verseRows[n].title), verseRow(verseRows[n].items)],
-        ],
+        if (s.upNext.isNotEmpty)
+          row('Up next', [
+            for (final (:item, :course) in s.upNext)
+              if (course ?? daily ?? courses.first case final c)
+                _ShelfCard(
+                  w: partWindow(c, track, mine, now),
+                  label: '${c.title} window',
+                  kicker: c.title,
+                  title: getCollection(item.collection)?.unit == 'Question' ? 'Question ${item.number}' : itemLabel(item),
+                  sub: getCollection(item.collection)?.unit == 'Question' ? item.prompt : item.text,
+                  action: 'Learn · 2 min',
+                  delay: (n++) * 0.37,
+                  onTap: () => context.push('/item/${Uri.encodeComponent(item.id)}'),
+                ),
+          ]),
+        if (s.plan.isNotEmpty) row('In your plan', [for (final c in s.plan) courseCard(c)]),
+        for (final r in s.rows) row(r.title, [for (final c in r.list) courseCard(c)]),
       ],
     );
   }
 }
 
-/// A verse on a shelf: its reference, its first words, and whether it's learned.
-class _VerseCard extends StatelessWidget {
-  const _VerseCard({required this.item, required this.learned});
-  final Item item;
-  final bool learned;
+/// A row of cards that bleeds to the screen's edges and snaps one card at a time: the first card to the start, the last to
+/// the end, the rest to the centre. A card is (row width − 12) / 1.25 wide, so a quarter of the next one shows.
+class _SnapRow extends StatelessWidget {
+  const _SnapRow({required this.cards});
+  final List<Widget> cards;
+  static const _gap = 12.0;
 
   @override
   Widget build(BuildContext context) {
-    final k = context.k;
+    final pad = MediaQuery.paddingOf(context);
+    final left = KSize.pageSide + pad.left, right = KSize.pageSide + pad.right;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final cw = ((c.maxWidth - _gap) / 1.25).floorToDouble();
+        return _Bleed(
+          left: left,
+          right: right,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: _SnapPhysics(count: cards.length, extent: cw + _gap, card: cw, lead: left),
+            padding: EdgeInsets.fromLTRB(left, 0, right, 4),
+            clipBehavior: Clip.none,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, card) in cards.indexed) ...[if (i > 0) const SizedBox(width: _gap), SizedBox(width: cw, child: card)],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Lays its child out wider than itself by [left] and [right], reaching past the page's side margins to the screen's edges,
+/// and takes the child's height.
+class _Bleed extends SingleChildRenderObjectWidget {
+  const _Bleed({required this.left, required this.right, super.child});
+  final double left, right;
+
+  @override
+  _RenderBleed createRenderObject(BuildContext context) => _RenderBleed(left, right);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderBleed r) => r
+    ..left = left
+    ..right = right;
+}
+
+class _RenderBleed extends RenderProxyBox {
+  _RenderBleed(this._left, this._right);
+  double _left, _right;
+  set left(double v) {
+    if (v == _left) return;
+    _left = v;
+    markNeedsLayout();
+  }
+
+  set right(double v) {
+    if (v == _right) return;
+    _right = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final w = constraints.maxWidth;
+    child!.layout(BoxConstraints.tightFor(width: w + _left + _right), parentUsesSize: true);
+    size = constraints.constrain(Size(w, child!.size.height));
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) => child?.getMinIntrinsicHeight(width + _left + _right) ?? 0;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => child?.getMaxIntrinsicHeight(width + _left + _right) ?? 0;
+
+  @override
+  void paint(PaintingContext context, Offset offset) => context.paintChild(child!, offset - Offset(_left, 0));
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) => result.addWithPaintOffset(
+    offset: Offset(-_left, 0),
+    position: position,
+    hitTest: (r, p) => child!.hitTest(r, position: p),
+  );
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    // The bled edges take touches too (swiping from the screen's edge).
+    if (position.dx < -_left || position.dx > size.width + _right || position.dy < 0 || position.dy > size.height) return false;
+    if (hitTestChildren(result, position: position)) {
+      result.add(BoxHitTestEntry(this, position));
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) => transform.translateByDouble(-_left, 0, 0, 1);
+}
+
+class _SnapPhysics extends ScrollPhysics {
+  const _SnapPhysics({super.parent, required this.count, required this.extent, required this.card, required this.lead});
+  final int count;
+  final double extent, card, lead;
+
+  @override
+  _SnapPhysics applyTo(ScrollPhysics? ancestor) => _SnapPhysics(parent: buildParent(ancestor), count: count, extent: extent, card: card, lead: lead);
+
+  List<double> _targets(ScrollMetrics m) => [
+    for (var i = 0; i < count; i++)
+      i == 0
+          ? m.minScrollExtent
+          : i == count - 1
+          ? m.maxScrollExtent
+          : (lead + i * extent + card / 2 - m.viewportDimension / 2).clamp(m.minScrollExtent, m.maxScrollExtent),
+  ];
+
+  @override
+  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
+    if (position.outOfRange || count < 2) return super.createBallisticSimulation(position, velocity);
+    final tol = toleranceFor(position);
+    final t = _targets(position);
+    final x = position.pixels;
+    double target;
+    if (velocity > tol.velocity) {
+      target = t.firstWhere((v) => v > x + 0.5, orElse: () => t.last);
+    } else if (velocity < -tol.velocity) {
+      target = t.lastWhere((v) => v < x - 0.5, orElse: () => t.first);
+    } else {
+      target = t.reduce((a, b) => (a - x).abs() <= (b - x).abs() ? a : b);
+    }
+    if ((target - x).abs() < tol.distance) return null;
+    return ScrollSpringSimulation(spring, x, target, velocity, tolerance: tol);
+  }
+
+  @override
+  bool get allowImplicitScrolling => false;
+}
+
+/// One big card: the course's window in the middle, dim, with the soft moving light crossing it, the window's colours
+/// blurred and dark behind, then the words.
+class _ShelfCard extends StatelessWidget {
+  const _ShelfCard({
+    required this.w,
+    required this.label,
+    required this.title,
+    required this.onTap,
+    required this.delay,
+    this.kicker,
+    this.sub,
+    this.action,
+    this.share,
+  });
+  final PartWindow w;
+  final String label, title;
+  final String? kicker, sub, action;
+  final double? share;
+  final double delay;
+  final VoidCallback onTap;
+
+  static const _ink = Color(0xFFF4EFE6), _cream = Color(0xFFF3D8B6);
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(26);
     return Semantics(
       button: true,
-      child: Material(
-        color: k.card,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () => context.push('/item/${Uri.encodeComponent(item.id)}'),
-          child: SizedBox(
-            width: 168,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: r,
+          boxShadow: const [BoxShadow(color: Color(0x3814181C), blurRadius: 34, offset: Offset(0, 14))],
+        ),
+        child: ClipRRect(
+          borderRadius: r,
+          child: Material(
+            color: const Color(0xFF15181B),
+            child: InkWell(
+              onTap: onTap,
+              child: Stack(
                 children: [
-                  Text(itemLabel(item), style: serif(15, weight: FontWeight.w600, color: k.ink, height: 1.2)),
-                  const SizedBox(height: 8),
-                  Text(item.text, maxLines: 3, overflow: TextOverflow.ellipsis, style: sans(13, color: k.muted, height: 1.4)),
-                  const SizedBox(height: 8),
-                  const Spacer(),
-                  Text(learned ? 'Learned' : 'Learn · 2 min', style: sans(12.5, weight: FontWeight.w600, color: learned ? k.good : k.ink)),
+                  // The window's own colours, blurred and dark.
+                  Positioned.fill(
+                    child: ExcludeSemantics(
+                      child: Transform.scale(
+                        scale: 1.5,
+                        child: Opacity(
+                          opacity: 0.85,
+                          child: ImageFiltered(
+                            imageFilter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20, tileMode: TileMode.decal),
+                            child: ColorFiltered(
+                              colorFilter: ColorFilter.matrix(_saturateDim(1.4, 0.42)),
+                              child: Image.asset('assets/glass/${w.base}/glass-mini.webp', fit: BoxFit.cover, filterQuality: FilterQuality.low),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x1A15181B), Color(0x8C15181B)],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: r,
+                        border: Border.all(color: const Color(0x0FFFFFFF)),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 2),
+                        DecoratedBox(
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(color: Color(0xFF0B0D0F), spreadRadius: 4),
+                              BoxShadow(color: Color(0x24FFC88C), blurRadius: 34),
+                            ],
+                          ),
+                          child: MiniWindow(
+                            base: w.base,
+                            lit: w.lit,
+                            dusty: w.dusty,
+                            size: 150,
+                            started: w.started,
+                            motion: CircleMotion(delay: delay),
+                            glow: true,
+                            label: label,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        if (kicker != null) ...[
+                          Text(
+                            kicker!,
+                            textAlign: TextAlign.center,
+                            style: sans(12.5, weight: FontWeight.w600, color: const Color(0xFFA9A196)),
+                          ),
+                          const SizedBox(height: 6),
+                        ],
+                        Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: serif(22, weight: FontWeight.w500, color: _ink, height: 1.2),
+                        ),
+                        if (sub != null) ...[
+                          const SizedBox(height: 6),
+                          // Two lines, always (the cards in a row line up).
+                          ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: MediaQuery.textScalerOf(context).scale(14) * 1.45 * 2),
+                            child: Text(
+                              sub!,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: sans(14, color: const Color(0xFFCFC8BB), height: 1.45),
+                            ),
+                          ),
+                        ],
+                        const Spacer(),
+                        if (share != null) ...[
+                          const SizedBox(height: 8),
+                          FractionallySizedBox(
+                            widthFactor: 0.7,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(9),
+                              child: LinearProgressIndicator(
+                                value: share!.clamp(0, 1),
+                                minHeight: 5,
+                                backgroundColor: const Color(0x1FFFFFFF),
+                                color: _cream,
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (action != null) ...[
+                          const SizedBox(height: 10),
+                          DecoratedBox(
+                            decoration: BoxDecoration(color: _cream, borderRadius: BorderRadius.circular(99)),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                              child: Text(
+                                action!,
+                                style: sans(14.5, weight: FontWeight.w700, color: const Color(0xFF15181B)),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -150,58 +451,15 @@ class _VerseCard extends StatelessWidget {
       ),
     );
   }
-}
 
-class _CourseCard extends StatelessWidget {
-  const _CourseCard(this.course, this.k, this.track, this.mine, this.now, this.motion);
-  final Course course;
-  final KColors k;
-  final Track track;
-  final MemberProgress mine;
-  final DateTime now;
-  final GlassMotion motion;
-
-  @override
-  Widget build(BuildContext context) {
-    final w = partWindow(course, track, mine, now);
-    final items = courseItems(course);
-    final stats = courseStats(items, track, mine);
-    final started = items.any((i) => unitsFor(i, track).any((u) => mine.units.contains(u.key)));
-    final status = stats.learned >= stats.total ? 'Finished' : started ? '${stats.learned} of ${stats.total} learned' : '';
-    return Semantics(
-      button: true,
-      child: Material(
-        color: k.card,
-        borderRadius: BorderRadius.circular(KSize.cardRadius),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(KSize.cardRadius),
-          onTap: () => context.push('/courses/${course.id}'),
-          child: Padding(
-            // Less padding than other cards, and no arrow (the whole card is tappable): the words get the room.
-            padding: const EdgeInsets.fromLTRB(16, 18, 18, 18),
-            child: Row(
-              children: [
-                MiniWindow(base: w.base, lit: w.lit, dusty: w.dusty, size: 92, started: started, motion: motion, inList: true, label: '${course.title} window'),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      KBalancedText(course.title, style: serif(20, weight: FontWeight.w500, color: k.ink, height: 1.15)),
-                      const SizedBox(height: 5),
-                      KBalancedText(course.short, style: sans(13.5, color: k.muted, height: 1.4)),
-                      if (status.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(status, style: sans(13, weight: FontWeight.w600, color: k.ink)),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+  static List<double> _saturateDim(double s, double b) {
+    const lr = 0.2126, lg = 0.7152, lb = 0.0722;
+    final sr = (1 - s) * lr, sg = (1 - s) * lg, sb = (1 - s) * lb;
+    return [
+      (sr + s) * b, sg * b, sb * b, 0, 0, //
+      sr * b, (sg + s) * b, sb * b, 0, 0,
+      sr * b, sg * b, (sb + s) * b, 0, 0,
+      0, 0, 0, 1, 0,
+    ];
   }
 }

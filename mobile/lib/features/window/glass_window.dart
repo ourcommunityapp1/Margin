@@ -25,7 +25,7 @@ int _nowMs() => DateTime.now().millisecondsSinceEpoch - _clockStart;
 
 /// The glass alone, in a circle: loads and draws the picture, a dark circle until it is ready.
 class _GlassCircle extends StatefulWidget {
-  const _GlassCircle({required this.base, required this.lit, required this.dusty, required this.started, required this.size, required this.sharp, this.motion, this.inList = false, this.sweep});
+  const _GlassCircle({required this.base, required this.lit, required this.dusty, required this.started, required this.size, required this.sharp, this.motion, this.inList = false, this.glow = false, this.sweep});
   final String base;
   final List<double> lit;
   final List<bool>? dusty;
@@ -36,6 +36,9 @@ class _GlassCircle extends StatefulWidget {
   final bool sharp;
   final GlassMotion? motion;
   final bool inList;
+
+  /// Learn's cards: the light crosses the dark panes even once the course has begun (learned panes stay lit).
+  final bool glow;
 
   /// While a window lights up pane by pane (sweep.dart): its pictures, drawn instead of the still one.
   final ValueListenable<ui.Image?>? sweep;
@@ -84,11 +87,11 @@ class _GlassCircleState extends State<_GlassCircle> {
   bool get _anyLit => widget.lit.any((f) => f > 0);
 
   /// The moving light is for a course not yet begun (and only where the person has not asked for less motion).
-  bool get _moving => widget.motion != null && !widget.started && !_anyLit && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+  bool get _moving => widget.motion != null && (widget.glow || (!widget.started && !_anyLit)) && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
 
-  double get _rest => _moving ? (widget.inList ? restList : restMoving) : (widget.started || _anyLit ? restStarted : restUnstarted);
+  double get _rest => widget.glow ? restGlow : _moving ? (widget.inList ? restList : restMoving) : (widget.started || _anyLit ? restStarted : restUnstarted);
 
-  String get _key => '${widget.base}|${widget.lit.join(',')}|${widget.dusty?.join(',')}|${widget.started}|${widget.sharp}|$_moving|${widget.inList}';
+  String get _key => '${widget.base}|${widget.lit.join(',')}|${widget.dusty?.join(',')}|${widget.started}|${widget.sharp}|$_moving|${widget.inList}|${widget.glow}';
 
   @override
   void didChangeDependencies() {
@@ -221,11 +224,14 @@ class _GlassPainter extends CustomPainter {
 
 /// The small window for a list: a ring of stone around the glass.
 class MiniWindow extends StatelessWidget {
-  const MiniWindow({super.key, required this.base, required this.lit, this.dusty, this.size = 64, this.started = false, this.label, this.motion, this.inList = false, this.sweep});
+  const MiniWindow({super.key, required this.base, required this.lit, this.dusty, this.size = 64, this.started = false, this.label, this.motion, this.inList = false, this.glow = false, this.sweep});
   final String base;
   final List<double> lit;
   final List<bool>? dusty;
   final double size;
+
+  /// Learn's cards: dim but never black, and the moving light crosses it even once the course has begun.
+  final bool glow;
 
   /// The course has some progress (its dark glass rests a little brighter, and nothing moves behind it).
   final bool started;
@@ -254,7 +260,7 @@ class MiniWindow extends StatelessWidget {
           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFA69B89), Color(0xFF6F675A), Color(0xFF4A443C)], stops: [0, 0.55, 1]),
           boxShadow: const [BoxShadow(color: Color(0x59000000), spreadRadius: 1, blurRadius: 0), BoxShadow(color: Color(0x2E000000), blurRadius: 12, offset: Offset(0, 4))],
         ),
-        child: _GlassCircle(base: base, lit: lit, dusty: dusty, started: started, size: size - 6, sharp: size >= 140, motion: motion, inList: inList, sweep: sweep),
+        child: _GlassCircle(base: base, lit: lit, dusty: dusty, started: started, size: size - 6, sharp: size >= 140, motion: motion, inList: inList, glow: glow, sweep: sweep),
       ),
     );
   }

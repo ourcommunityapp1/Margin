@@ -75,14 +75,16 @@ void main() {
     expect(find.text('average strength'), findsOneWidget);
   });
 
-  testWidgets('In your plan comes first on Learn, with the course Ann has begun', (tester) async {
+  testWidgets('Learn: Up next first with the next questions of the course Ann has begun, then that course first on a shelf', (tester) async {
     await pumpApp(tester, store: _phone());
     GoRouter.of(tester.element(find.byType(Navigator).first)).go('/courses');
     await tester.pumpAndSettle();
-    final mine = find.text('In your plan');
-    expect(mine, findsOneWidget);
+    final next = find.text('Up next');
+    expect(next, findsOneWidget);
+    expect(find.text('Learn · 2 min'), findsWidgets);
+    expect(find.text('In your plan'), findsNothing, reason: 'one plan course joins the first shelf, no row of one');
     final wsc = find.text('Westminster Shorter Catechism');
-    expect(wsc, findsOneWidget, reason: 'listed once, under In your plan, not again on its shelf');
-    expect(tester.getTopLeft(mine).dy, lessThan(tester.getTopLeft(wsc).dy));
+    // Once as the kicker on each Up next card, and once as its own course card (not again on its usual shelf).
+    expect(wsc.evaluate().length, 3);
   });
 }

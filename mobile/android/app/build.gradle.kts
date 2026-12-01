@@ -14,7 +14,7 @@ plugins {
 }
 
 android {
-    namespace = "com.katekize.katekize"
+    namespace = "com.katekize.app"
     compileSdk = 37  // a dependency (androidx.core 1.19) needs API 37; raise with the dependencies
     ndkVersion = flutter.ndkVersion
 
@@ -26,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.katekize.katekize"
+        applicationId = "com.katekize.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

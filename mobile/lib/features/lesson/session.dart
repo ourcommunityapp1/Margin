@@ -166,9 +166,12 @@ Session buildLessonSession({
     final second = plan.units.length > 1 ? plan.units[1] : null;
     final item = getItem(unit.itemId)!;
     final fresh = plan.units.map((u) => u.itemId).toSet();
+    // "Learn it" on one verse or answer teaches that one: no practice on its neighbours and no reviews from elsewhere (those
+    // belong to the day's lesson).
+    final single = mode == 'learn';
     final mates = <lesson.Mate>[
       for (final i in plan.group!.items)
-        if (!fresh.contains(i.id))
+        if (!single && !fresh.contains(i.id))
           if (lesson.unitsFor(i, track).where((u) => learnedUnits.contains(u.key)).toList() case final us when us.isNotEmpty)
             lesson.Mate(i, us, seen[i.id] ?? 0),
     ];
@@ -176,7 +179,7 @@ Session buildLessonSession({
     final own = lesson.unitsFor(item, track).where((u) => learnedUnits.contains(u.key)).toList();
     if (own.isNotEmpty) mates.insert(0, lesson.Mate(item, own, seen[item.id] ?? 0));
     final inGroup = plan.group!.items.map((i) => i.id).toSet();
-    final reviews = toDue([for (final d in due) if (!inGroup.contains(d.itemId)) (d.itemId, d.strength)]);
+    final reviews = single ? const <lesson.Due>[] : toDue([for (final d in due) if (!inGroup.contains(d.itemId)) (d.itemId, d.strength)]);
     // A lesson fits about six minutes at this person's own pace.
     final maxSteps = math.min(18, math.max(10, jsRound(6 * 60 / stepSeconds(mine.log))));
     steps = lesson.buildLesson(
@@ -206,8 +209,8 @@ Session buildLessonSession({
 
   // A lesson also carries up to two whole-verse reviews for what needs keeping most (a miss to put right first, then
   // what is due soonest), so everyday lessons keep words in memory without a separate trip. Only from this lesson's own
-  // course, and not anything recalled in the last few hours.
-  if (steps.isNotEmpty) {
+  // course, and not anything recalled in the last few hours. Not in "Learn it" (that teaches one item only).
+  if (steps.isNotEmpty && (mode == 'lesson' || mode == 'review')) {
     final inLesson = steps.map((s) => s.itemId).toSet();
     final urgent = summarize(heldItems(pool, mine, track, now, KeepOptions(launch: keepLaunch, tz: null)));
     final recent = recalledRecently(mine.log, now);
