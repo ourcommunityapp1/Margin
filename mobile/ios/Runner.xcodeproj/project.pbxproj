@@ -385,6 +385,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = DC2FVWP6BW;
 				PRODUCT_BUNDLE_IDENTIFIER = com.katekize.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -566,6 +567,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = DC2FVWP6BW;
 				PRODUCT_BUNDLE_IDENTIFIER = com.katekize.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -590,6 +592,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = DC2FVWP6BW;
 				PRODUCT_BUNDLE_IDENTIFIER = com.katekize.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
