@@ -2,11 +2,11 @@
 
 Written for the owner. It follows App Store Connect from top to bottom and gives the answer for each question. Where Apple's screens have been renamed, the question is the same. **Listing text is in `APP_STORE_LISTING.md`; this file does not repeat it.**
 
-## 0. Stop: five things that block submission
+## 0. Stop: four things that block submission (the bundle ID was fixed by the Mac session on Dec 1)
 
 | # | What | Who | Why it blocks |
 |---|---|---|---|
-| 1 | **The app still has the old bundle ID** (`com.katekize.katekize`). Change to `com.katekize.app` (Xcode, six places; Android too). | Mac session | The App ID you registered is `com.katekize.app`. A build with another ID can't be uploaded to the app. |
+| 1 | ~~Bundle ID~~ **Done:** the app is `com.katekize.app` (iOS and Android). | Mac session | |
 | 2 | **No build uploaded.** Archive, upload, wait for "Processing" to finish, then test it in TestFlight on your phone (a full lesson, Say it, a reminder, an invite link, Delete my account). | You + Mac session | You can't press Submit without a build. |
 | 3 | **Voice consent.** The app sends a signed-in adult's recording to ElevenLabs (a third-party AI service) with no permission screen first. Apple's rule 5.1.2(i) (added Nov 2025) says you must say so **and get explicit permission before sharing personal data with third-party AI**. Also fix the two microphone and speech wording lines in `Info.plist` ("on your phone", "Nothing is kept" are not accurate for the cloud route) and add Audio Data to `PrivacyInfo.xcprivacy`. Details in section 6. | Mac session | A likely rejection. |
 | 4 | **Reviewer account does not exist.** `appreview@katekize.com` is not in Supabase. Steps are in `STORE_PACKAGE.md`. | You | Apple can't sign in, so the review stops ("Guideline 2.1"). |
@@ -143,7 +143,7 @@ Today the app records, then shows "checking" and sends it. Apple wants the perso
 - **If Apple rejects it,** the message names the guideline. Send it to the cloud session; most fixes are a note or a sentence. Reply in Resolution Center rather than resubmitting right away.
 
 ## 10. Order of work (short version)
-1. Mac session: bundle ID; voice consent and manifest; Info.plist strings; Today and Learn changes; Learn-it scope; notes; `flutter build ipa`.
+1. Mac session: voice consent, `PrivacyInfo.xcprivacy` and `Info.plist` strings (section 6); then `flutter build ipa`. (Bundle ID, Today, Learn, Learn-it and notes are already done.)
 2. You: create the reviewer account in Supabase; check the association file URL and the hello@ mailbox; decide the EU trader answer.
 3. You: upload the build (Xcode → Organizer → Distribute), wait for processing, test in TestFlight.
 4. Mac session captures screenshots; cloud session builds the frames; you upload them.

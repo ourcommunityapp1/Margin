@@ -191,3 +191,6 @@ Store side, for when the build is ready (every App Store Connect answer is in `d
 5. Meaning notes ported: `engine/notes.dart`, `assets/content/notes.json` (published only, written by `scripts/export-content.ts`), the seen list on the phone under `katekize.notes.v1`, `features/notes/note_card.dart`, shown on the done screen after learning, beside the first right answer of a session (not checkpoints, morning or night), and as "Worth knowing" on the verse page. Passages are fetched through `/api/heir/verse?ref=`.
 6. Rebuilt with the new `content.json`; engine fixtures regenerated (the thinking verses changed `lesson.json`, `journeys.json`, `memory.json`).
 Also: the onboarding "What long-term memory means" text now matches the website's.
+
+### Still open after the Dec 1 status above
+- **Item 1b (voice consent, privacy manifest, `Info.plist` strings) is not done.** It is the one thing left that Apple is likely to reject on. Spec: `docs/app/SUBMISSION_GUIDE.md` section 6. Then `flutter build ipa` and a TestFlight check, then the screenshots.
