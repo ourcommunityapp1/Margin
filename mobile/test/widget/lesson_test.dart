@@ -22,6 +22,7 @@ import 'package:katekize/ui/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:katekize/data/verses.dart';
+import 'package:katekize/features/notes/note_card.dart';
 import 'package:katekize/platform/speech.dart';
 
 import 'fakes.dart' show FakeAuth, FakeSpeech, FakeVerses;
@@ -97,6 +98,7 @@ void main() {
     }
     await _tap(tester, 'Check');
     expect(find.text('Perfect!'), findsOneWidget);
+    expect(find.byType(NoteCard), findsOneWidget, reason: 'one meaning note beside the first right answer');
     await _tap(tester, 'Continue');
 
     // Fill in the missing words.
@@ -108,6 +110,7 @@ void main() {
     await tester.pump();
     await _tap(tester, 'Check');
     expect(find.text('Perfect!'), findsOneWidget);
+    expect(find.byType(NoteCard), findsNothing, reason: 'once a session');
     await _tap(tester, 'Continue');
 
     // Type it.
@@ -123,6 +126,10 @@ void main() {
     expect(find.text('3 of 3 right the first time.'), findsOneWidget);
     // The window shows the light this lesson earned.
     expect(find.text('New light: Q1'), findsOneWidget);
+    // One or two meaning notes on what was just learned (ADR-007), remembered as seen on this phone.
+    expect(find.text('Something to think on'), findsOneWidget);
+    final seen = jsonDecode(store.read('katekize.notes.v1')!) as Map;
+    expect(seen.keys.where((id) => (id as String).isNotEmpty), isNotEmpty);
     final mine = container.read(progressProvider)['me']!;
     expect(mine.units, [s.unit.key], reason: 'the part is now learned');
     expect(mine.log.where((e) => e.kind != 'intro').length, 3, reason: 'each answer is in the log');

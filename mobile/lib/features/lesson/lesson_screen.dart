@@ -18,6 +18,9 @@ import '../../engine/tiers.dart';
 import '../../ui/stone.dart';
 import '../../engine/measures.dart';
 import '../../engine/memory.dart';
+import '../../engine/notes.dart';
+import '../notes/note_card.dart';
+import '../../state/notes_ledger.dart';
 import '../../engine/models.dart';
 import '../../engine/planner.dart' as planner;
 import '../../engine/progress.dart';
@@ -70,6 +73,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   Outcome? _feedback;
   _Finished? _finished;
   final Set<String> _retried = {};
+
+  /// One meaning note beside a right answer, once a session (ADR-007): not in lock-in checkpoints or the night and morning
+  /// recalls.
+  ({Note note, bool verse})? _noteNow;
+  bool _noteUsed = false;
+  NoteKind? _lastNoteKind;
 
   /// The NASB text of this session's verses, fetched as the lesson starts so it is ready when the verse comes up.
   final Map<String, NasbVerse> _nasb = {};
@@ -134,6 +143,13 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         tested: testedPositions(kind: step.kind, blanks: step.blanks, wrongIndex: step.wrongIndex)?.take(60).toList(),
       ),
     );
+    final session = _session;
+    final store = ref.read(storeProvider);
+    if (o.ok && !_noteUsed && session.kind != 'checkpoint' && !session.night && !session.rise && !_retried.contains(key)) {
+      final ledger = readLedger(store);
+      final n = nextPeriodic(allNotes, step.itemId, ledger, now.millisecondsSinceEpoch, _lastNoteKind);
+      if (n != null) _noteNow = (note: n, verse: showVerseFirst(ledger, n.id));
+    }
     setState(() {
       if (!o.ok && !_retried.contains(key)) {
         _retried.add(key);
@@ -144,6 +160,13 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   }
 
   void _advance() {
+    final note = _noteNow;
+    if (note != null) {
+      markSeen(ref.read(storeProvider), [note.note.id], ref.read(clockProvider)().millisecondsSinceEpoch);
+      _noteUsed = true;
+      _lastNoteKind = note.note.kind;
+      _noteNow = null;
+    }
     _activeMs += DateTime.now().difference(_stepStart).inMilliseconds.clamp(0, 120000);
     _stepStart = DateTime.now();
     final n = _pos + 1;
@@ -346,7 +369,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                         child: KeyedSubtree(key: ValueKey('${step.id}-$_pos'), child: _stepWidget(step, item)),
                       ),
                     ),
-                    if (feedback != null) ...[const SizedBox(height: 10), _Feedback(feedback: feedback, band: band!, celebrate: celebrate, retryLater: !feedback.ok && !retry && step.kind != 'quiz', onContinue: _advance)],
+                    if (feedback != null) ...[const SizedBox(height: 10), _Feedback(feedback: feedback, band: band!, celebrate: celebrate, retryLater: !feedback.ok && !retry && step.kind != 'quiz', note: _noteNow, onContinue: _advance)],
                   ],
                 ),
               ),
@@ -488,6 +511,7 @@ class _Done extends ConsumerWidget {
       pushDown: true,
       children: [
         window ?? const SizedBox(height: 40),
+        if (session.kind == 'learn' && first != null) _DoneNotes(itemId: first.itemId),
         KCard.column(
           gap: 14,
           children: [
@@ -533,8 +557,9 @@ class _Done extends ConsumerWidget {
 /// Continue, which takes the band's colour. Never red: a miss says "you're still learning". A perfect whole answer is
 /// celebrated with a bigger, glowing pill.
 class _Feedback extends StatelessWidget {
-  const _Feedback({required this.feedback, required this.band, required this.celebrate, required this.retryLater, required this.onContinue});
+  const _Feedback({required this.feedback, required this.band, required this.celebrate, required this.retryLater, required this.onContinue, this.note});
   final Outcome feedback;
+  final ({Note note, bool verse})? note;
   final FeedbackBand band;
   final bool celebrate, retryLater;
   final VoidCallback onContinue;
@@ -567,6 +592,7 @@ class _Feedback extends StatelessWidget {
     final details = [
       if (feedback.note != null) Text(feedback.note!, style: sans(16, weight: FontWeight.w500, color: k.ink, height: 1.45)),
       ?feedback.reveal,
+      if (note case final n?) NoteCard(note: n.note, verse: n.verse, onFeedback: true),
       if (retryLater) Text('It’ll come back once more at the end.', style: sans(14, color: k.muted)),
     ];
     Widget pill = Container(
@@ -615,6 +641,47 @@ class _Feedback extends StatelessWidget {
           Center(child: pill),
           const SizedBox(height: 10),
           KButton('Continue', onPressed: onContinue, color: fill, ink: const Color(0xFF15181B)),
+        ],
+      ),
+    );
+  }
+}
+
+/// What was just learned: one or two notes about it (ADR-007), shown once, here at the end of its lesson.
+class _DoneNotes extends ConsumerStatefulWidget {
+  const _DoneNotes({required this.itemId});
+  final String itemId;
+
+  @override
+  ConsumerState<_DoneNotes> createState() => _DoneNotesState();
+}
+
+class _DoneNotesState extends ConsumerState<_DoneNotes> {
+  late final List<({Note note, bool verse})> _notes;
+
+  @override
+  void initState() {
+    super.initState();
+    final store = ref.read(storeProvider);
+    final ledger = readLedger(store);
+    _notes = [
+      for (final n in firstNotes(allNotes, widget.itemId))
+        if (!ledger.containsKey(n.id)) (note: n, verse: showVerseFirst(ledger, n.id)),
+    ];
+    if (_notes.isNotEmpty) markSeen(store, _notes.map((n) => n.note.id), ref.read(clockProvider)().millisecondsSinceEpoch);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_notes.isEmpty) return const SizedBox.shrink();
+    return Semantics(
+      label: 'Something to think on',
+      container: true,
+      child: KCard.column(
+        gap: 12,
+        children: [
+          const KLabel('Something to think on'),
+          for (final n in _notes) NoteCard(note: n.note, verse: n.verse),
         ],
       ),
     );

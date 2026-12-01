@@ -63,6 +63,15 @@ void main() {
     expect(find.text('85% is the target'), findsOneWidget);
   });
 
+  testWidgets('the answer page lists its meaning notes under Worth knowing, each with its source', (tester) async {
+    await pumpApp(tester, store: _phone());
+    GoRouter.of(tester.element(find.byType(Navigator).first)).push('/item/wsc-12');
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Worth knowing'), 300);
+    expect(find.text('Worth knowing'), findsOneWidget);
+    expect(find.textContaining('“'), findsWidgets);
+  });
+
   testWidgets('the course page shows its three numbers and each question’s strength, 0% before it is started', (tester) async {
     await pumpApp(tester, store: _phone());
     GoRouter.of(tester.element(find.byType(Navigator).first)).push('/courses/westminster-shorter');
