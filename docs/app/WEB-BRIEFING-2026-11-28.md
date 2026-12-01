@@ -148,3 +148,6 @@ Code: `src/app/heir/courses/page.tsx` (`ShelfCard`), CSS `.hr-sc*` at the end of
 - **Removed:** the "Learn next" list, "Strengthen", "Your verses", the verse shelves (Most-loved verses, For hard days; `VERSE_SHELVES` is no longer shown), the season card and the stacked course lists.
 - **Card:** width = (row width − 12 px gap) / 1.25, so one whole card and a quarter of the next show; 12 px gap; 20 px side gutter; row scrolls sideways with snapping one card at a time (`scroll-snap-stop: always`, first card snaps to the start, last to the end, the rest to the centre). Dark card (#15181B, 26 px radius) with the window's own glass blurred (40 px), dark (brightness 0.42) and slowly drifting behind it; the course's real round window, 150 px, centred; text centred.
 - **The light:** the window is dim (dark panes rest at 0.17 instead of near-black) and the app's soft moving light circles across the dark panes, even for a course that has begun; learned panes stay lit.
+
+## Update (2026-12-01, Mac): no tags at all on Today's big card (owner)
+The owner wants Today's big card to show only the window, the course name, the reference and the button. The app no longer shows the "Ends with one full answer" / "✎ Type it from memory" / "✎ Lock it in" chip, and the rows no longer put "✎" before the minutes. Please do the same in `src/app/heir/ui/today.tsx`.
