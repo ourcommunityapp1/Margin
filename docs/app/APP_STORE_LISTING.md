@@ -71,16 +71,34 @@ Scripture quotations from the New American Standard Bible - NASB 2020, Copyright
 
 Claims checked against the app: free and no ads (also required by the Lockman agreement), all 107 Shorter Catechism questions, five levels, local reminders, family profiles hidden from search, voice answers, notes with sources. Larger Catechism is left out until more of it is in.
 
-## Screenshots (YOU, from a real build; iPhone 6.9", 1320×2868, first release is iPhone-only)
-The first three carry the sale; people rarely scroll further. Each gets a short caption in large type above the phone, not buried in the image.
-1. **"Memorize Scripture in minutes a day"**: Today, with the plan and the day's lesson.
-2. **"Lessons that adapt to what you remember"**: a lesson step (the word bank or first letters).
-3. **"Watch your window light up"**: a course window part-lit, close up.
-4. **"Say it aloud or type it"**: a recall step with the mic.
-5. **"Learn what it means"**: a verse page with a quote and its source under it.
-6. **"Memorize together as a family"**: the family or Community screen.
-7. **"Free. No ads."**: Progress with the levels, or a plain closing card.
-Use light and dark variants only if both look good; one consistent set beats two uneven ones.
+## Screenshots: the seven frames, exact captions and what to capture
+iPhone 6.9" (a 6.9" device such as the iPhone 17 Pro Max in the simulator gives 1320 × 2868). Provide only this size; App Store Connect scales it for smaller phones. First release is iPhone-only.
+
+**Order matters.** Search results show only the first three, side by side, so those three have to work alone: a clear promise (1), a striking picture (2), and the proof it teaches (3).
+
+| # | Caption (large, top of the frame) | What the screenshot shows |
+|---|---|---|
+| 1 | **Memorize Scripture in minutes a day** | Today: the day's lesson card with its window, the minutes chip (7 min), and the plan under it. Daytime mood. |
+| 2 | **Watch your window light up** | A course page close up: the stained-glass window partly lit, the verse rows under it with strength percentages. Psalm 23 or First Verses. |
+| 3 | **Lessons that adapt to what you know** | A lesson step mid-way: the first-letters or word-bank step on John 3:16, a few words filled in, the progress bar a third full. |
+| 4 | **Say it aloud, or type it** | A recall step with the microphone button visible and the verse's blanks showing. |
+| 5 | **Learn what it means** | A verse or answer page (Westminster Shorter Catechism Q12) scrolled to "Worth knowing": a Matthew Henry quote with its source line, and a definition. |
+| 6 | **Verses, catechisms and creeds** | The Learn tab: shelves showing the Westminster Shorter Catechism, the creeds, and verse shelves. |
+| 7 | **Free. No ads. The whole family.** | The family or Community screen with two or three learners and a leaderboard. |
+
+Caption rules: five words or fewer where possible, sentence case, no full stops except in 7, nothing that isn't true in the build, no mention of other apps or of Apple.
+
+## Frame design (so all seven look like one set)
+- Canvas 1320 × 2868, background the app's night colour `#11161c` with a soft glow of one window colour behind the phone.
+- Caption at the top, centred, Source Serif 4 semibold about 120 px, cream `#EDE8DF`, up to two lines, 150 px from the top edge.
+- The app screenshot below it, full width inset 80 px each side, corners rounded about 110 px, no device frame (Apple's bezel artwork has usage rules; a plain rounded screenshot avoids them).
+- Same time-of-day mood, same account, same font size across all seven.
+
+## Prepare the capture account first
+- Use the reviewer account or a clean test account. A first name only ("Sarah", "Daniel"), no real family names.
+- Plan: First Verses as the daily course, Westminster Shorter Catechism begun; a few days kept so Progress and the windows aren't empty; one child learner added for frame 7.
+- Do not show a real person's email, notifications, or a status bar with a low battery or odd carrier. Set the simulator clock to 9:41.
+- Turn on the NASB; the verse should be the real text. No placeholder text anywhere.
 
 ## App Privacy and Age Rating
 As in `STORE_PACKAGE.md` (privacy labels, UGC process, Apple 1.2 moderation, review notes, reviewer account). Apple's age questionnaire now returns 4+, 9+, 13+, 16+ or 18+; with user-generated content and friends expect **13+**. Answer honestly. Not in the Kids Category.
