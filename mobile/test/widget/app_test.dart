@@ -133,6 +133,8 @@ void main() {
 
   testWidgets('a failed send says so', (tester) async {
     await pumpApp(tester, auth: FakeAuth(failSend: true));
+    await tester.ensureVisible(find.text('Already set up? Sign in'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Already set up? Sign in'));
     await tester.pumpAndSettle();
     expect(find.textContaining('One account for the family'), findsOneWidget);
@@ -198,6 +200,8 @@ void main() {
   testWidgets('only the reviewers’ address is offered a password', (tester) async {
     final auth = FakeAuth();
     await pumpApp(tester, auth: auth);
+    await tester.ensureVisible(find.text('Already set up? Sign in'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Already set up? Sign in'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'ann@example.com');

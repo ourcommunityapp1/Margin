@@ -156,4 +156,7 @@ The owner wants Today's big card to show only the window, the course name, the r
 Same three steps (name, what to memorize, how long each day), each now fits on a phone screen without scrolling. App code: `mobile/lib/features/onboarding/start_screen.dart`, `StartCourseChoices` and `StartGoalChoices` in `choices.dart`. Please mirror in `src/app/heir/start/page.tsx`:
 - **Name:** the box shows a faint "First name" placeholder (the owner typed an email there by mistake).
 - **What to memorize:** four courses only (First Verses, Psalm 23, The Lord's Prayer, Westminster Shorter Catechism), each with its title and the course's `short` line (not the blurb plus count). A quiet "More courses" button shows the rest in the same list.
-- **How long each day:** "You can always do more." then the four goals as a 2 × 2 grid: "7 min" and "Learned in about 10 days" (or "All learned"). Removed from first run: the "Everything in Katekize at…" line, the long-term dates and the "What long-term memory means" paragraph (they stay on the plan screen). The button stays "Start".
+- **How long each day:** no line under the heading (owner); the four goals as a 2 × 2 grid: "7 min" and "Learned in about 10 days" (or "All learned"). Removed from first run: the "Everything in Katekize at…" line, the long-term dates and the "What long-term memory means" paragraph (they stay on the plan screen). The button stays "Start".
+
+## Update (2026-12-01, Mac): the welcome screen quotes Deuteronomy 6:8–9 (owner)
+In place of Romans 8:17, word for word as stored in the Shema course. Done in both the app and `src/app/heir/welcome/page.tsx`.

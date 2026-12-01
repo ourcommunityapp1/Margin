@@ -89,7 +89,6 @@ class _StartScreenState extends ConsumerState<StartScreen> {
       final course = courseFor(_course)!;
       card = KCard.column(children: [
         heading('How long each day?'),
-        Text('You can always do more.', style: sans(15, color: k.muted, height: 1.45)),
         StartGoalChoices(value: _minutes, onChanged: (m) => setState(() => _minutes = m), course: course, now: now),
         KButton('Start', onPressed: _minutes == null ? null : () => _begin(hasSomeone)),
         KButton('Back', quiet: true, onPressed: () => setState(() => _step = _Step.course)),
