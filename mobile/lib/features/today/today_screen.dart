@@ -277,7 +277,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       final w = windowFor(c.course, c.state.card.kind, track, mine, now);
       doneRows.add(
         _Row(
-          left: AppearWindow(mini: true, base: w.base, lit: w.lit, dusty: w.dusty, share: w.share, size: 36, started: w.share > 0, label: '${c.course.title} window'),
+          left: AppearWindow(mini: true, base: w.base, lit: w.lit, dusty: w.dusty, share: w.share, size: 30, started: w.share > 0, label: '${c.course.title} window'),
           title: '${c.course.title}${r.isEmpty ? '' : ' · $word$r'}',
         ),
       );
@@ -304,7 +304,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             : 'review ';
         doneRows.add(
           _Row(
-            left: AppearWindow(mini: true, base: w.base, lit: w.lit, dusty: w.dusty, share: w.share, size: 36, started: w.share > 0, label: '${course.title} window'),
+            left: AppearWindow(mini: true, base: w.base, lit: w.lit, dusty: w.dusty, share: w.share, size: 30, started: w.share > 0, label: '${course.title} window'),
             title: '${course.title}${r.isEmpty ? '' : ' · $word$r'}',
           ),
         );
@@ -438,13 +438,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             else
               Semantics(container: true, label: 'Now', child: big),
             if (!emptyPlan && (upcoming.isNotEmpty || doneRows.isNotEmpty))
-              Column(
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (i, u) in upcoming.indexed) _RowView(row: u, line: i < upcoming.length - 1),
                   if (doneRows.isNotEmpty) const _Divider('Done'),
                   for (final (i, d) in doneRows.indexed) _RowView(row: d, line: i < doneRows.length - 1, done: true),
                 ],
+                ),
               ),
           ],
         ),
@@ -645,7 +648,8 @@ class _HeroBlock extends StatelessWidget {
             style: sans(13, color: _grey),
           ),
         ],
-        if (effort case final e?) ...[
+        // Reviews and recalls show no chip (the owner dropped "Light"); lessons and fixes still say they end with a full answer.
+        if (effort case final e? when e.full) ...[
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -712,11 +716,11 @@ class _RowView extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = row;
     return Opacity(
-      opacity: done ? 0.45 : 1,
+      opacity: done ? 0.38 : 1,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 4, vertical: done ? 8 : 12),
+        padding: EdgeInsets.symmetric(horizontal: 4, vertical: done ? 7 : 12),
         decoration: BoxDecoration(
-          border: line ? const Border(bottom: BorderSide(color: Color(0x12FFFFFF))) : null,
+          border: line && !done ? const Border(bottom: BorderSide(color: Color(0x12FFFFFF))) : null,
         ),
         child: Row(
           children: [
@@ -734,7 +738,7 @@ class _RowView extends StatelessWidget {
                   if (r.label != null) const SizedBox(height: 2),
                   Text(
                     r.title,
-                    style: sans(done ? 14 : 15.5, weight: done ? FontWeight.w500 : FontWeight.w600, color: _ink, height: 1.25),
+                    style: sans(done ? 13 : 15.5, weight: done ? FontWeight.w400 : FontWeight.w600, color: _ink, height: 1.25),
                   ),
                 ],
               ),
@@ -743,12 +747,7 @@ class _RowView extends StatelessWidget {
             if (done)
               Semantics(
                 label: 'Done',
-                child: Container(
-                  width: 22,
-                  height: 22,
-                  decoration: const BoxDecoration(color: _peach, shape: BoxShape.circle),
-                  child: const Center(child: KIcon('<path d="M5 12l5 5 9-10"/>', size: 14, color: _dark, strokeWidth: 3.2)),
-                ),
+                child: const KIcon('<path d="M5 12l5 5 9-10"/>', size: 16, color: _grey, strokeWidth: 2.4),
               )
             else if (r.right != null)
               Text(
@@ -769,16 +768,17 @@ class _Divider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 18, 4, 2),
+    // Well apart from what's still to do, and quiet: finished work shouldn't compete with it.
+    padding: const EdgeInsets.fromLTRB(4, 36, 4, 6),
     child: Row(
       children: [
         Text(
           text.toUpperCase(),
-          style: sans(11, weight: FontWeight.w700, color: _grey).copyWith(letterSpacing: 1.32),
+          style: sans(10.5, weight: FontWeight.w700, color: _grey.withValues(alpha: 0.6)).copyWith(letterSpacing: 1.26),
         ),
         const SizedBox(width: 8),
         const Expanded(
-          child: SizedBox(height: 1, child: ColoredBox(color: Color(0x40C9C1B3))),
+          child: SizedBox(height: 1, child: ColoredBox(color: Color(0x1FC9C1B3))),
         ),
       ],
     ),

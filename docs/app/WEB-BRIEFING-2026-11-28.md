@@ -134,3 +134,9 @@ The owner registered the App ID `com.katekize.app` (explicit; Associated Domains
 - `mobile/ios/Runner.xcodeproj/project.pbxproj`: `PRODUCT_BUNDLE_IDENTIFIER = com.katekize.katekize` (and `.RunnerTests`) → `com.katekize.app` (and `com.katekize.app.RunnerTests`), six places.
 - Android: `applicationId`/`namespace` in `mobile/android/app/build.gradle.kts`, and move `mobile/android/app/src/main/kotlin/com/katekize/katekize/MainActivity.kt` to `.../com/katekize/app/` with `package com.katekize.app`.
 - Any other mention (search for `com.katekize.katekize`), then `flutter build ios --no-codesign` and the Android build to confirm.
+
+## Update (2026-12-01): Today, no "Light" tag and a quieter Done list (app and website)
+Changed in both `mobile/lib/features/today/today_screen.dart` and `src/app/heir/ui/today.tsx` + `heir.css` (cloud session; **not yet run through `flutter analyze` or a build: please check on the Mac**):
+- The "Light" chip under the big card is gone (reviews, When you rise, When you lie down). Lessons and fixes keep their full-answer chip.
+- More room between the big card and the list (14 px extra in the app; 28 px top margin on the web) and 36 px above the "Done" divider.
+- Done rows: 38% opacity, 13 px regular text, 30 px windows, no lines between rows, a plain grey tick (no peach circle); the "Done" label and its line are fainter.

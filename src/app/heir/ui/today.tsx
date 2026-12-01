@@ -27,7 +27,7 @@ import { DAWN, DUSK, photoFor, type Photo } from '@/heir/photos';
 import { PhotoCircle } from './photo-circle';
 import { markPlayed, playedRecently } from './glass/played';
 
-const check = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>;
+const check = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>;
 const ids = (c: Course) => new Set(courseItems(c).map((i) => i.id));
 const weekday = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'long' });
 
@@ -184,7 +184,7 @@ export function TodayCards() {
     }
     const w = windowFor(x.course, x.type === 'card' ? x.state.card.kind : 'extra', track, mine, now);
     const word = x.type === 'card' ? (x.state.card.kind === 'fix' ? 'fix ' : x.state.card.kind === 'review' ? 'review ' : '') : x.session.kind === 'fix' ? 'fix ' : x.session.kind === 'lesson' ? '' : 'review ';
-    return { key: x.type === 'card' ? x.state.card.id : x.session.id, left: <MiniWindow base={w.base} lit={w.lit} dusty={w.dusty} size={36} started={w.share > 0} reveal label={`${x.course.title} window`} />, title: `${x.course.title}${r ? ` · ${word}${r}` : ''}`, secs };
+    return { key: x.type === 'card' ? x.state.card.id : x.session.id, left: <MiniWindow base={w.base} lit={w.lit} dusty={w.dusty} size={30} started={w.share > 0} reveal label={`${x.course.title} window`} />, title: `${x.course.title}${r ? ` · ${word}${r}` : ''}`, secs };
   });
   const mood = heroKind === 'rise' ? 'dawn' : heroKind === 'night' ? 'night' : 'day';
   return (
@@ -197,7 +197,6 @@ export function TodayCards() {
             <PhotoCircle photo={dawn} mood="dawn" />
             <h2 className="serif hr-b4-title">When you rise</h2>
             <p className="hr-b4-sub">{heroRefs(rise.map(getItem).filter((i): i is Item => !!i), undefined, true)}</p>
-            <span className="hr-b4-effort">Light</span>
             <Link className="hr-b4-go" href="/heir/lesson?mode=rise"><span>Start</span><span className="hr-b4-gomin"> · {mins(recallMinutes(rise.length))}</span></Link>
           </>
         )}
@@ -206,7 +205,6 @@ export function TodayCards() {
             <PhotoCircle photo={dusk} mood="night" />
             <h2 className="serif hr-b4-title">When you lie down</h2>
             <p className="hr-b4-sub">{heroRefs(night.map(getItem).filter((i): i is Item => !!i), undefined, true)}</p>
-            <span className="hr-b4-effort">Light</span>
             <Link className="hr-b4-go" data-mood="night" href="/heir/lesson?mode=night"><span>Start</span><span className="hr-b4-gomin"> · {mins(recallMinutes(night.length))}</span></Link>
           </>
         )}
@@ -218,7 +216,7 @@ export function TodayCards() {
               <CardWindow key={w.base} light={w} started={w.share > 0} size={190} hint={first.state.card.kind === 'lesson' && w.next >= 0 ? w.next : undefined} label={`${first.course.title} window`} />
               <h2 className="serif hr-b4-title">{first.course.title}</h2>
               {what && <p className="hr-b4-sub">{what}</p>}
-              <span className="hr-b4-effort" data-full={effort(first).full || undefined}>{effort(first).label}</span>
+              {effort(first).full && <span className="hr-b4-effort" data-full>{effort(first).label}</span>}
               <Link className="hr-b4-go" href={first.href}><span>{first.button}</span><span className="hr-b4-gomin"> · {mins(first.state.card.est)}</span></Link>
             </>
           );
