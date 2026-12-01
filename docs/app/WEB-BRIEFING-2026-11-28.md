@@ -128,3 +128,9 @@ Under the search bar, before "In your plan": **Learn next from your plan** (the 
 
 ## Update (2026-11-30): "Learn it" teaches only that item
 In `mode=learn` (Learn it on one verse or answer, and Today's single-verse lesson card) the lesson used to include practice on the other learned items of the same unit and reviews of anything due elsewhere. It now has only the item's own steps (and earlier parts of the same item, if it has several). The day's lesson (`mode=lesson`) is unchanged. Check `LessonRunner`/the app's lesson session for the same behaviour.
+
+## Update (2026-12-01): the bundle ID is now `com.katekize.app`
+The owner registered the App ID `com.katekize.app` (explicit; Associated Domains only; iOS only; Team ID DC2FVWP6BW, set on the website as `APPLE_TEAM_ID`). The website's link files (`src/heir/applinks.ts`) and the docs now use it. **Mac session, please change the app to match before any build is uploaded:**
+- `mobile/ios/Runner.xcodeproj/project.pbxproj`: `PRODUCT_BUNDLE_IDENTIFIER = com.katekize.katekize` (and `.RunnerTests`) → `com.katekize.app` (and `com.katekize.app.RunnerTests`), six places.
+- Android: `applicationId`/`namespace` in `mobile/android/app/build.gradle.kts`, and move `mobile/android/app/src/main/kotlin/com/katekize/katekize/MainActivity.kt` to `.../com/katekize/app/` with `package com.katekize.app`.
+- Any other mention (search for `com.katekize.katekize`), then `flutter build ios --no-codesign` and the Android build to confirm.

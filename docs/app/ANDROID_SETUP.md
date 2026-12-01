@@ -5,7 +5,7 @@ State on Nov 25, 2026: the SDK and an emulator are installed on the Mac, and the
 Android: sign-in against the server, finishing a lesson, Courses and Progress, speech, reminders, and the lit windows on a real phone. Nothing below needs a paid account until step 5.
 
 ## Already done in the code
-- Package `com.katekize.katekize`, app name "Katekize", the Katekize "K" icon at every size.
+- Package `com.katekize.app`, app name "Katekize", the Katekize "K" icon at every size.
 - Permissions: microphone (say-it), notifications, restart-survival for reminders. Speech recognizer visibility (`<queries>`).
 - Reminders use inexact alarms, so no "exact alarm" permission (and no extra Play review question) is needed.
 - Links from `https://katekize.com/heir/...` are declared (`autoVerify`); they work once `ANDROID_CERT_SHA256` is set (NATIVE_SETUP.md).

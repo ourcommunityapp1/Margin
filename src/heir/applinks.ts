@@ -2,7 +2,7 @@
 // owner has (Apple Team ID, Android signing fingerprint), read from environment variables; until those are set the
 // files answer 404, so nothing wrong is ever published.
 
-export const APP_ID = 'com.katekize.katekize';
+export const APP_ID = 'com.katekize.app';
 const PATHS = ['/heir/invite*', '/heir/join*', '/heir/u*', '/heir/courses/*'];
 
 /** Apple's apple-app-site-association, or null when the Team ID isn't set (10 letters/digits). */

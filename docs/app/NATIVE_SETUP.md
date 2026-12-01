@@ -14,7 +14,7 @@ What is built and what still needs an account. Everything here is a one-time job
 3. **The website already serves this file** at `https://katekize.com/.well-known/apple-app-site-association` (`src/heir/applinks.ts`).
    It stays a 404 until you set the Netlify environment variable `APPLE_TEAM_ID` to your Team ID and redeploy. It looks like:
    ```json
-   {"applinks":{"details":[{"appIDs":["TEAMID.com.katekize.katekize"],"components":[
+   {"applinks":{"details":[{"appIDs":["TEAMID.com.katekize.app"],"components":[
      {"/":"/heir/invite*"},{"/":"/heir/join*"},{"/":"/heir/u*"},{"/":"/heir/courses/*"}]}]}}
    ```
 
@@ -26,7 +26,7 @@ What is built and what still needs an account. Everything here is a one-time job
    variable `ANDROID_CERT_SHA256` to the key's fingerprint (several allowed, comma-separated) and redeploy. It looks like:
    ```json
    [{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app",
-     "package_name":"com.katekize.katekize","sha256_cert_fingerprints":["YOUR:SHA256:HERE"]}}]
+     "package_name":"com.katekize.app","sha256_cert_fingerprints":["YOUR:SHA256:HERE"]}}]
    ```
 3. The Android intent filter for `https://katekize.com/heir/...` is already in `AndroidManifest.xml`.
 

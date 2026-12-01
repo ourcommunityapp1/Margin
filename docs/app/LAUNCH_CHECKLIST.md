@@ -20,7 +20,7 @@ Detail for each lives in `STORE_PACKAGE.md` (listing text, privacy answers, revi
    https://katekize.com/.well-known/apple-app-site-association now returns JSON (it is 404 today).
 3. **Xcode:** open `mobile/ios/Runner.xcworkspace` → Runner → Signing & Capabilities → tick *Automatically manage signing* → choose your Team.
    Xcode registers the app ID and the Associated Domains capability itself.
-4. **App Store Connect → Apps → + New App:** iOS, name *Katekize*, language English (US), bundle ID `com.katekize.katekize`, SKU `katekize-ios`.
+4. **App Store Connect → Apps → + New App:** iOS, name *Katekize*, language English (US), bundle ID `com.katekize.app`, SKU `katekize-ios`.
 5. **Make the reviewer account** (5 minutes; steps in `STORE_PACKAGE.md`): `appreview@katekize.com` in Supabase, sign in once on a phone and do one lesson.
 6. **Build and upload:** in a terminal `cd mobile && flutter build ipa --release`, then open `build/ios/archive/Runner.xcarchive` in Xcode (Window →
    Organizer) → Distribute App → App Store Connect → Upload. (Or in Xcode: Product → Archive.)
