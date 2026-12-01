@@ -138,21 +138,21 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       onSubmitted: (_) => _send(),
                     ),
                     const SizedBox(height: 12),
-                    KButton(
-                      'Email me a code',
-                      busy: _busy,
-                      busyLabel: 'Sending…',
-                      onPressed: _looksLikeEmail.hasMatch(_email.text) ? _send : null,
-                    ),
-                    // Only for the store reviewers' account, which can't receive an emailed code.
+                    // The store reviewers' account can't receive an emailed code: for that one address the password is the
+                    // only way in, so there is no code button to press by mistake.
                     if (_email.text.trim().toLowerCase() == Config.reviewerEmail) ...[
-                      const SizedBox(height: 18),
                       const KLabel('Password'),
                       const SizedBox(height: 12),
                       KTextField(controller: _password, label: 'Password', obscureText: true, textInputAction: TextInputAction.go, onSubmitted: (_) => _withPassword()),
                       const SizedBox(height: 12),
-                      KButton('Sign in with password', quiet: true, busy: _busy, busyLabel: 'Signing in…', onPressed: _withPassword),
-                    ],
+                      KButton('Sign in', busy: _busy, busyLabel: 'Signing in…', onPressed: _withPassword),
+                    ] else
+                      KButton(
+                        'Email me a code',
+                        busy: _busy,
+                        busyLabel: 'Sending…',
+                        onPressed: _looksLikeEmail.hasMatch(_email.text) ? _send : null,
+                      ),
                   ],
                 ),
               )

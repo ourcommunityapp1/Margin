@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:katekize/data/store.dart';
+import 'package:katekize/ui/widgets.dart' show KButton;
 import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
@@ -210,15 +211,16 @@ void main() {
     await tester.enterText(find.byType(TextField), 'appreview@katekize.com');
     await tester.pump();
     expect(find.text('Password'), findsOneWidget);
+    expect(find.text('Email me a code'), findsNothing, reason: 'no code button to press by mistake');
     await tester.enterText(find.byType(TextField).last, 'wrong');
     await tester.pump();
-    await tester.tap(find.text('Sign in with password'));
+    await tester.tap(find.widgetWithText(KButton, 'Sign in'));
     await tester.pumpAndSettle();
     expect(find.text('That password didn’t work.'), findsOneWidget);
     expect(auth.email, isNull);
     await tester.enterText(find.byType(TextField).last, 'review-pass');
     await tester.pump();
-    await tester.tap(find.text('Sign in with password'));
+    await tester.tap(find.widgetWithText(KButton, 'Sign in'));
     await tester.pumpAndSettle();
     expect(auth.email, 'appreview@katekize.com');
   });
