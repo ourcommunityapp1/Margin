@@ -19,8 +19,8 @@ Katekize is the only free, no-ads, family-first app that does **Scripture + cate
 | **Subtitle** | 30 | Verses, Catechism & Creeds (26) |
 | **Promotional text** | 170 | Advent is here: learn the six Christmas verses by December 25 in a few minutes a day. Free, no ads, and spaced practice keeps them for good. (140) |
 | **Keywords** | 100 | `bible,memory,westminster,reformed,family,kids,psalm,christian,study,devotional,prayer,spaced,church` (99) |
-| **Primary category** | | Education |
-| **Secondary category** | | Reference (Bible apps live here; better than Lifestyle for discovery) |
+| **Primary category** | | Reference (changed 2026-12-02 after research: every direct competitor, Verses, The Bible Memory App and Bible Memory Verses, is in Reference, and Apple says to choose "where users naturally look for an app like yours") |
+| **Secondary category** | | Education (Apple defines it as "an interactive learning experience on a specific skill or subject", which describes Katekize exactly; Apple indexes both categories in search) |
 | **Price** | | Free |
 | **Support URL** | | https://katekize.com |
 | **Marketing URL** | | https://katekize.com |
