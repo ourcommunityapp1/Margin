@@ -101,3 +101,10 @@ As in `STORE_PACKAGE.md` (privacy labels, UGC process, Apple 1.2 moderation, rev
 4. Delete-my-account works (it's in the app).
 5. Lockman: tell them the site URL, and note the end-of-February copies report (see `STORE_PACKAGE.md`).
 6. The build has the matching bundle ID `com.katekize.app` and the five-level engine.
+
+## Header and Search Results assets (made 2026-12-02)
+App Store Connect → Product Page Information → **Header** and **Search Results** tabs (iOS 27 feature; both optional, and both go through App Review).
+- **Header:** `docs/app/store/appstore-header-3840x1646.jpg` (21:9, 3840 × 1646, JPEG, no transparency). Upload on the Header tab.
+- **Search Results:** `docs/app/store/appstore-search-1920x1280.jpg` (3:2, the minimum 1920 × 1280, JPEG). Upload on the Search Results tab. If you skip it, your screenshots are used instead.
+- Both are the Good Shepherd, the rose window and the Lamb from the app's own course windows, on the app's dark background. No text, which keeps them clear of the review rules (no awards, suitable for a 4+ rating) and safe when Apple crops them differently on each device. The rose window is the centre of both.
+- Apple's specs (checked in the Apple spec page and 2026 guides): header 21:9 at 3840 × 1646; search results 3:2 from 1920 × 1280 up to 3840 × 2560; JPEG or PNG; no alpha channel. A single 5244 × 2950 PNG can fill both slots, but two separate images give more control.
