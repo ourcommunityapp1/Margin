@@ -543,6 +543,13 @@ class BlanksStep extends StatefulWidget {
 }
 
 class _BlanksStepState extends State<BlanksStep> {
+  static double _blankWidth(BuildContext context, String core) {
+    final scaler = MediaQuery.textScalerOf(context);
+    double measure(String s) => (TextPainter(text: TextSpan(text: s, style: serif(22)), textScaler: scaler, textDirection: TextDirection.ltr)..layout()).width;
+    // Padding (4 each side), the cursor, and a little air.
+    return math.max(measure(core), measure('www')) + 22;
+  }
+
   late final List<String> _tokens = widget.step.text!.split(' ');
   late final Map<int, TextEditingController> _ctl = {for (final i in widget.step.blanks!) i: TextEditingController()};
   late final Map<int, FocusNode> _focus = {for (final i in widget.step.blanks!) i: FocusNode()};
@@ -634,7 +641,9 @@ class _BlanksStepState extends State<BlanksStep> {
           alignment: PlaceholderAlignment.baseline,
           baseline: TextBaseline.alphabetic,
           child: SizedBox(
-            width: (math.max(3, core.length) + 1.5) * 12.5,
+            // As wide as the word really is in this font and text size (never narrower than three letters), plus room for
+            // the padding and the cursor, so a short word like "own" isn't scrolled out of its own box.
+            width: _blankWidth(context, core),
             child: Semantics(
               label: 'Missing word ${at + 1}',
               child: TextField(

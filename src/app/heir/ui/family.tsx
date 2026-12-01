@@ -54,7 +54,7 @@ export function FamilyScreen({ setup }: { setup: boolean }) {
         )}
         <section className="hr-card" style={{ marginTop: setup ? 40 : 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <h1 className="serif" style={{ margin: 0, fontSize: 30, fontWeight: 500, lineHeight: 1.15 }}>{setup ? 'Who’s memorizing with you?' : 'Family'}</h1>
-          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: 'var(--muted)' }}>Everyone gets their own pace and progress. The child track uses shorter pieces.{members.length > 1 ? ' Tap a name to make it the active person on this phone.' : ''}</p>
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: 'var(--muted)' }}>Everyone gets their own pace and progress. The child track learns in shorter parts.{members.length > 1 ? ' Tap a name to make it the active person on this phone.' : ''}</p>
 
           {members.length > 0 && (
             <div>

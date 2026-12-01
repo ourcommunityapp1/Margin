@@ -118,7 +118,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
           children: [
             heading('Family', size: 30, w: FontWeight.w500),
             Text(
-              'Everyone gets their own pace and progress. The child track uses shorter pieces.${members.length > 1 ? ' Tap a name to make it the active person on this phone.' : ''}',
+              'Everyone gets their own pace and progress. The child track learns in shorter parts.${members.length > 1 ? ' Tap a name to make it the active person on this phone.' : ''}',
               style: sans(15, color: k.muted, height: 1.5),
             ),
             if (members.isNotEmpty)
