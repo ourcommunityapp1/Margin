@@ -73,7 +73,7 @@ Scripture quotations from the New American Standard Bible - NASB 2020, Copyright
 Claims checked against the app: free and no ads (also required by the Lockman agreement), all 107 Shorter Catechism questions, five levels, local reminders, family profiles hidden from search, voice answers, notes with sources. Larger Catechism is left out until more of it is in.
 
 ## Screenshots: the seven frames, exact captions and what to capture
-iPhone 6.9" (a 6.9" device such as the iPhone 17 Pro Max in the simulator gives 1320 × 2868). Provide only this size; App Store Connect scales it for smaller phones. First release is iPhone-only.
+**Corrected Dec 1 (Mac):** App Store Connect's one required iPhone slot is now "iPhone with Dynamic Island (medium display)": **1206 × 2622** (or 1179 × 2556). The large slot (1320 × 2868) is optional. Screenshots must be JPEG or PNG **with no transparency**: the simulator's PNGs have an alpha channel and are rejected. Ready to upload: `docs/app/store/screens/upload-6.3in-1206x2622/` (required) and `upload-6.9in-1320x2868/` (optional), JPEG, no alpha. First release is iPhone-only.
 
 **Order matters.** Search results show only the first three, side by side, so those three have to work alone: a clear promise (1), a striking picture (2), and the proof it teaches (3).
 
