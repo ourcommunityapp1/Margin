@@ -48,7 +48,7 @@ class WelcomeScreen extends ConsumerWidget {
             ),
             // Scripture: copied exactly from the website; never retyped.
             Text(
-              '“and if children, then heirs—heirs of God and fellow heirs with Christ.” Romans 8:17',
+              '“You shall also tie them as a sign to your hand, and they shall be as frontlets on your forehead. You shall also write them on the doorposts of your house and on your gates.” Deuteronomy 6:8–9',
               style: sans(15, color: k.muted, height: 1.5),
             ),
             KButton('Get started', onPressed: () => context.go('/start')),

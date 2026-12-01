@@ -341,4 +341,11 @@ class FakeVerses implements VerseApi {
     final t = texts[itemId];
     return t == null ? null : NasbVerse(t, 'NASB');
   }
+
+  @override
+  Future<NasbVerse?> passage(String ref) async {
+    asked.add(ref);
+    final t = texts[ref];
+    return t == null ? null : NasbVerse(t, 'NASB');
+  }
 }

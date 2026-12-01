@@ -1,8 +1,6 @@
-// First run (src/app/heir/start/page.tsx): a name, what to memorize, a daily goal with what it means in dates, then the
-// first lesson. Other family members and settings can wait; they live under Family (not built yet).
-//
-// The first lesson itself needs the lesson session builder wired to the saved progress, which comes next, so for now
-// "Start" saves the plan and goes to Today.
+// First run (src/app/heir/start/page.tsx): a name, what to memorize, a daily goal, then Today. Each step fits on one
+// screen (owner, 2026-12-01): a few courses with "More courses" for the rest, and four goals in a grid with when the
+// course would be learned. The fuller dates and what long-term memory means are on the plan screen.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/household.dart';
 import '../../engine/content.dart';
-import '../../engine/progress.dart';
 import '../../engine/types.dart';
 import '../../engine/planner.dart' show defaultGoal;
 import '../../state/clock.dart';
@@ -71,7 +68,8 @@ class _StartScreenState extends ConsumerState<StartScreen> {
             children: [
               KTextField(
                 controller: _name,
-                label: 'What’s your name?',
+                label: 'First name',
+                hint: 'First name',
                 autofocus: true,
                 maxLength: 40,
                 autofillHints: const [AutofillHints.givenName],
@@ -89,20 +87,16 @@ class _StartScreenState extends ConsumerState<StartScreen> {
       ]);
     } else if (_step == _Step.goal && _course != null) {
       final course = courseFor(_course)!;
-      final progress = emptyProgress();
       card = KCard.column(children: [
         heading('How long each day?'),
-        Text('A goal to plan around. You can always do more.', style: sans(15, color: k.muted, height: 1.5)),
-        GoalChoices(value: _minutes, onChanged: (m) => setState(() => _minutes = m), course: course, track: Track.adult, progress: progress, now: now),
-        if (_minutes != null) AllCourses(minutes: _minutes!, track: Track.adult, progress: progress, now: now),
-        const LongTermNote(),
+        StartGoalChoices(value: _minutes, onChanged: (m) => setState(() => _minutes = m), course: course, now: now),
         KButton('Start', onPressed: _minutes == null ? null : () => _begin(hasSomeone)),
         KButton('Back', quiet: true, onPressed: () => setState(() => _step = _Step.course)),
       ]);
     } else {
       card = KCard.column(children: [
         heading('What would you like to memorize?'),
-        CourseChoices(value: _course, onChanged: (c) => setState(() => _course = c)),
+        StartCourseChoices(value: _course, onChanged: (c) => setState(() => _course = c)),
         KButton('Continue', onPressed: _course == null ? null : () => setState(() => _step = _Step.goal)),
         if (!hasSomeone) KButton('Back', quiet: true, onPressed: () => setState(() => _step = _Step.name)),
       ]);

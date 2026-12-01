@@ -46,11 +46,12 @@ void main() {
     await _tapVisible(tester, 'First Verses');
     await _tapVisible(tester, 'Continue');
     expect(find.text('How long each day?'), findsOneWidget);
-    expect(find.text('5 minutes a day'), findsOneWidget);
-    expect(find.text('15 minutes a day'), findsOneWidget);
-    expect(find.text('25 minutes a day'), findsOneWidget);
-    expect(find.textContaining('In long-term memory by'), findsWidgets);
-    await _tapVisible(tester, '25 minutes a day');
+    expect(find.text('5 min'), findsOneWidget);
+    expect(find.textContaining('long-term memory'), findsNothing, reason: 'first run keeps to one screen; the long version is on the plan screen');
+    expect(find.text('15 min'), findsOneWidget);
+    expect(find.text('25 min'), findsOneWidget);
+    expect(find.textContaining('Learned in about'), findsWidgets);
+    await _tapVisible(tester, '25 min');
     await _tapVisible(tester, 'Start');
 
     // Today: the day's card for the course, ready to begin.
@@ -80,7 +81,8 @@ void main() {
 
     await tester.tap(find.text('Learn'));
     await tester.pumpAndSettle();
-    expect(find.text('First Verses'), findsOneWidget);
+    expect(find.text('Up next'), findsOneWidget);
+    expect(find.text('First Verses'), findsWidgets, reason: 'on its Up next cards and its own card');
     expect(find.text('Westminster Shorter Catechism'), findsOneWidget);
 
     await tester.tap(find.text('Progress'));
@@ -131,6 +133,8 @@ void main() {
 
   testWidgets('a failed send says so', (tester) async {
     await pumpApp(tester, auth: FakeAuth(failSend: true));
+    await tester.ensureVisible(find.text('Already set up? Sign in'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Already set up? Sign in'));
     await tester.pumpAndSettle();
     expect(find.textContaining('One account for the family'), findsOneWidget);
@@ -196,6 +200,8 @@ void main() {
   testWidgets('only the reviewers’ address is offered a password', (tester) async {
     final auth = FakeAuth();
     await pumpApp(tester, auth: auth);
+    await tester.ensureVisible(find.text('Already set up? Sign in'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Already set up? Sign in'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'ann@example.com');

@@ -18,15 +18,23 @@ class NasbVerse {
 abstract interface class VerseApi {
   /// The NASB text for this item's verse, or null when it can't be had (offline, no key, no verse for it).
   Future<NasbVerse?> nasb(String itemId);
+
+  /// The NASB text of a passage a meaning note points to ("Romans 3:24"), or null when it can't be had.
+  Future<NasbVerse?> passage(String ref);
 }
 
 class SiteVerseApi implements VerseApi {
   const SiteVerseApi();
 
   @override
-  Future<NasbVerse?> nasb(String itemId) async {
+  Future<NasbVerse?> nasb(String itemId) => _get('id=${Uri.encodeQueryComponent(itemId)}');
+
+  @override
+  Future<NasbVerse?> passage(String ref) => _get('ref=${Uri.encodeQueryComponent(ref)}');
+
+  Future<NasbVerse?> _get(String query) async {
     try {
-      final res = await http.get(Uri.parse('$siteOrigin/api/heir/verse?id=${Uri.encodeQueryComponent(itemId)}')).timeout(const Duration(seconds: 8));
+      final res = await http.get(Uri.parse('$siteOrigin/api/heir/verse?$query')).timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return null;
       final j = jsonDecode(res.body) as Map;
       final text = j['text'] as String?, version = j['version'] as String?;

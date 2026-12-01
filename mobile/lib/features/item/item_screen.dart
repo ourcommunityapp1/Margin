@@ -16,6 +16,8 @@ import '../../engine/lesson.dart' show unitsFor;
 import '../../engine/levels.dart' show levelShown, needsRefresh;
 import '../../engine/tiers.dart';
 import '../../engine/memory.dart' show partMemories;
+import '../../engine/notes.dart' as notes;
+import '../notes/note_card.dart';
 import '../../engine/types.dart';
 import '../../state/clock.dart';
 import '../../state/household.dart';
@@ -143,6 +145,13 @@ class ItemScreen extends ConsumerWidget {
                   ),
                 ),
             ],
+          ),
+        // Meaning notes (ADR-007): every one for this verse or answer, each exactly as its source has it.
+        if (notes.shown(notes.allNotes, item.id) case final ns when ns.isNotEmpty)
+          Semantics(
+            label: 'Worth knowing',
+            container: true,
+            child: KCard.column(gap: 12, children: [const KLabel('Worth knowing'), for (final n in ns) NoteCard(note: n)]),
           ),
         if (item.connected.isNotEmpty)
           KCard.column(

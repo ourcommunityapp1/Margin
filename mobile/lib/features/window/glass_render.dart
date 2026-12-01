@@ -22,6 +22,9 @@ import 'light.dart';
 const restMoving = 0.045;
 const restList = 0.1;
 const restStarted = 0.13;
+
+/// Learn's cards: dim but never black, so the moving light reads as a soft glint across a window you can still make out.
+const restGlow = 0.17;
 const restUnstarted = 0.1;
 
 /// The brightness at the middle of the moving light (the website's LIGHT.peak).

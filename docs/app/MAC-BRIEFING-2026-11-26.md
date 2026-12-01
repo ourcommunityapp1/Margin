@@ -182,3 +182,12 @@ Store side, for when the build is ready (every App Store Connect answer is in `d
 - The reviewer account `appreview@katekize.com` does **not** exist yet. The owner makes it in Supabase (`STORE_PACKAGE.md`). The review notes to paste are in `STORE_PACKAGE.md` (updated Dec 1; the Scripture line now names the Lockman licence).
 - Listing text: `docs/app/APP_STORE_LISTING.md`. Support URL `https://katekize.com/support` (new). Header and search images: `docs/app/store/*.png`.
 - Screenshots: capture the seven frames listed in the listing doc on a 6.9" simulator (1320×2868). Send them to the cloud session to put in the frames.
+
+### Status 2026-12-01 (Mac session): items 1–6 done in the app
+1. Bundle ID is `com.katekize.app` (iOS project, Android `applicationId`/`namespace`, `MainActivity.kt` moved). A simulator install under the new ID is a fresh app (sign in again).
+2. Today edit checked: `flutter analyze` clean, looks right on a phone.
+3. Learn is rows of big snapping cards (`features/courses/courses_screen.dart`; the rules in `state/learn_shelves.dart`, with a test). `MiniWindow(glow: true)` rests at 0.17 with the moving light. Verse shelves removed (`data/verse_shelves.dart` deleted). The wash behind each card is still (no slow drift), to keep the phone light.
+4. "Learn it" teaches only that item: no neighbours, no reviews, no keep reviews (test in `session_test.dart`).
+5. Meaning notes ported: `engine/notes.dart`, `assets/content/notes.json` (published only, written by `scripts/export-content.ts`), the seen list on the phone under `katekize.notes.v1`, `features/notes/note_card.dart`, shown on the done screen after learning, beside the first right answer of a session (not checkpoints, morning or night), and as "Worth knowing" on the verse page. Passages are fetched through `/api/heir/verse?ref=`.
+6. Rebuilt with the new `content.json`; engine fixtures regenerated (the thinking verses changed `lesson.json`, `journeys.json`, `memory.json`).
+Also: the onboarding "What long-term memory means" text now matches the website's.

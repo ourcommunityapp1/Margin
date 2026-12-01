@@ -163,13 +163,118 @@ class LongTermNote extends StatelessWidget {
       TextSpan(children: [
         TextSpan(text: 'What long-term memory means.', style: sans(14, weight: FontWeight.w700, color: k.ink, height: 1.55)),
         const TextSpan(
-          text: ' By then you’ll have recalled each answer correctly for six months, including after two months away. Each recall spaced '
+          text: ' By then you’ll have typed or said each answer correctly three times over six months, one of them after two months away. Each recall spaced '
               'further apart slows forgetting, until a few minutes of review now and then keeps it for good. Studies of people who learned '
               'something well this way find it still there decades later. Learn as fast as you like: a question only counts as remembered '
               'once you’ve recalled it after a night’s sleep.',
         ),
       ]),
       style: sans(14, color: k.muted, height: 1.55),
+    );
+  }
+}
+
+/// The courses to start with on first run, before "More courses".
+const starterCourses = ['first-verses', 'psalm-23', 'lords-prayer', 'westminster-shorter'];
+
+/// First run's course choice: a few short rows (title and one line), the rest one tap away. Fits on one screen.
+class StartCourseChoices extends StatefulWidget {
+  const StartCourseChoices({super.key, required this.value, required this.onChanged});
+  final String? value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<StartCourseChoices> createState() => _StartCourseChoicesState();
+}
+
+class _StartCourseChoicesState extends State<StartCourseChoices> {
+  late bool _all = widget.value != null && !starterCourses.contains(widget.value);
+
+  @override
+  Widget build(BuildContext context) {
+    final k = context.k;
+    final list = _all ? courses : [for (final id in starterCourses) ?courseFor(id)];
+    return Semantics(
+      label: 'What to memorize',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, c) in list.indexed) ...[
+            if (i > 0) const SizedBox(height: 8),
+            KChoice(
+              selected: widget.value == c.id,
+              onTap: () => widget.onChanged(c.id),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(c.title, style: sans(16, weight: FontWeight.w600, color: k.ink, height: 1.25)),
+                  const SizedBox(height: 2),
+                  Text(c.short, style: sans(14, color: widget.value == c.id ? k.ink : k.muted, height: 1.35)),
+                ],
+              ),
+            ),
+          ],
+          if (!_all)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: KButton('More courses', quiet: true, onPressed: () => setState(() => _all = true)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// First run's daily goal: four choices in a grid, each with when the course would be learned. The fuller version (with
+/// long-term dates) is on the plan screen.
+class StartGoalChoices extends StatelessWidget {
+  const StartGoalChoices({super.key, required this.value, required this.onChanged, required this.course, required this.now});
+  final int? value;
+  final ValueChanged<int> onChanged;
+  final Course course;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = context.k;
+    final items = courseItems(course);
+    Widget tile(int minutes) {
+      final r = planner.project(items: items, track: Track.adult, p: emptyProgress(), minutes: minutes, now: now);
+      final on = value == minutes;
+      return KChoice(
+        selected: on,
+        onTap: () => onChanged(minutes),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('$minutes min', style: sans(18, weight: FontWeight.w600, color: k.ink, height: 1.2)),
+            const SizedBox(height: 2),
+            Text(r.learnDays == 0 ? 'All learned' : 'Learned in about ${span(r.learnDays)}', style: sans(13, color: on ? k.ink : k.muted, height: 1.35)),
+          ],
+        ),
+      );
+    }
+
+    final g = planner.goals;
+    return Semantics(
+      label: 'Daily goal',
+      child: Column(
+        children: [
+          for (var i = 0; i < g.length; i += 2) ...[
+            if (i > 0) const SizedBox(height: 8),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: tile(g[i])),
+                  const SizedBox(width: 8),
+                  Expanded(child: i + 1 < g.length ? tile(g[i + 1]) : const SizedBox()),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

@@ -148,3 +148,15 @@ Code: `src/app/heir/courses/page.tsx` (`ShelfCard`), CSS `.hr-sc*` at the end of
 - **Removed:** the "Learn next" list, "Strengthen", "Your verses", the verse shelves (Most-loved verses, For hard days; `VERSE_SHELVES` is no longer shown), the season card and the stacked course lists.
 - **Card:** width = (row width − 12 px gap) / 1.25, so one whole card and a quarter of the next show; 12 px gap; 20 px side gutter; row scrolls sideways with snapping one card at a time (`scroll-snap-stop: always`, first card snaps to the start, last to the end, the rest to the centre). Dark card (#15181B, 26 px radius) with the window's own glass blurred (40 px), dark (brightness 0.42) and slowly drifting behind it; the course's real round window, 150 px, centred; text centred.
 - **The light:** the window is dim (dark panes rest at 0.17 instead of near-black) and the app's soft moving light circles across the dark panes, even for a course that has begun; learned panes stay lit.
+
+## Update (2026-12-01, Mac): no tags at all on Today's big card (owner)
+The owner wants Today's big card to show only the window, the course name, the reference and the button. The app no longer shows the "Ends with one full answer" / "✎ Type it from memory" / "✎ Lock it in" chip, and the rows no longer put "✎" before the minutes. Please do the same in `src/app/heir/ui/today.tsx`.
+
+## Update (2026-12-01, Mac): first run fits on one screen per step (owner: "simplify onboarding UX but keep those steps")
+Same three steps (name, what to memorize, how long each day), each now fits on a phone screen without scrolling. App code: `mobile/lib/features/onboarding/start_screen.dart`, `StartCourseChoices` and `StartGoalChoices` in `choices.dart`. Please mirror in `src/app/heir/start/page.tsx`:
+- **Name:** the box shows a faint "First name" placeholder (the owner typed an email there by mistake).
+- **What to memorize:** four courses only (First Verses, Psalm 23, The Lord's Prayer, Westminster Shorter Catechism), each with its title and the course's `short` line (not the blurb plus count). A quiet "More courses" button shows the rest in the same list.
+- **How long each day:** no line under the heading (owner); the four goals as a 2 × 2 grid: "7 min" and "Learned in about 10 days" (or "All learned"). Removed from first run: the "Everything in Katekize at…" line, the long-term dates and the "What long-term memory means" paragraph (they stay on the plan screen). The button stays "Start".
+
+## Update (2026-12-01, Mac): the welcome screen quotes Deuteronomy 6:8–9 (owner)
+In place of Romans 8:17, word for word as stored in the Shema course. Done in both the app and `src/app/heir/welcome/page.tsx`.

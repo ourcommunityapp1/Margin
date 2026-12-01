@@ -71,6 +71,7 @@ flutter:
 
   assets:
     - assets/content/content.json
+    - assets/content/notes.json
     - assets/images/
     - assets/photos/dawn/
     - assets/photos/dusk/

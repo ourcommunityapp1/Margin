@@ -39,6 +39,22 @@ void main() {
     expect(s.steps.where((x) => x.kind != 'info').every((x) => x.itemId == 'fv-3' || x.review), isTrue);
   });
 
+  test('“Learn it” teaches only that item: no practice on learned neighbours, no reviews from elsewhere', () {
+    // fv-1 and fv-2 learned weeks ago (so due), then Learn it on fv-3.
+    var p = emptyProgress();
+    for (final id in ['fv-1', 'fv-2']) {
+      final us = unitsFor(getItem(id)!, Track.adult);
+      p = finishSession(p,
+          results: [for (final u in us) StepResult(itemId: id, kind: 'type', correct: true, hints: 0, ms: 1, review: false, part: u.key, of: us.length)],
+          learned: us,
+          courseId: 'first-verses',
+          now: DateTime(2026, 10, 1, 9));
+    }
+    final s = buildLessonSession(course: getCourse('first-verses')!, track: Track.adult, mine: p, memberId: 'me', now: now, mode: 'learn', learnItemId: 'fv-3');
+    expect(s.units.single.itemId, 'fv-3');
+    expect(s.steps.where((x) => x.kind != 'info').every((x) => x.itemId == 'fv-3'), isTrue);
+  });
+
   test('practice on one verse is about two minutes: a varied run of quick steps, then the whole thing typed (lesson.test.ts)', () {
     final item = getItem('wsc-2')!;
     final steps = buildPractice(item: item, track: Track.adult, pool: courseItems(getCourse('westminster-shorter')!), rng: seeded(7));
