@@ -205,3 +205,6 @@ Written without Flutter, so run `flutter analyze` and `flutter test`, then try i
 - `Info.plist`: the microphone and speech strings no longer say "on your phone" or "Nothing is kept". `PrivacyInfo.xcprivacy`: Audio Data (not linked, no tracking, App Functionality) and Analytics on Product Interaction.
 - **Scroll positions:** the app already keeps them (screens are pushed and popped; the tabs are an indexed stack). The Learn rows are now keyed by shelf (`PageStorageKey('learn-<title>')`), so a row keeps its own sideways position when shelves come and go. If you find a screen that loses its place on back, it is one reached with `context.go` instead of `push`.
 - The website does the same now: the consent question before the first ElevenLabs recording (`katekize.voice-cloud` in the browser), and Back (arrow or browser) returns to the same scroll position and carousel positions (`ui/nav-track.tsx`, `data-keep-x`).
+
+### Dec 1 (Mac): build 1.0.0 (1) uploaded to App Store Connect
+Signed by Xcode (Apple Distribution, team DC2FVWP6BW) and uploaded with `xcodebuild -exportArchive … destination upload`; Apple reported "Upload succeeded". `pubspec.yaml` is now `1.0.0+2` for the next upload. To build again: `scripts/build-ios-release.sh` (builds only; uploads nothing). Screenshots: `docs/app/store/screens/`.
