@@ -94,7 +94,7 @@ class _YouScreenState extends ConsumerState<YouScreen> {
                 if (signedIn) KLinkRow(title: 'Linked accounts', sub: 'See a family member’s progress, view only', onTap: () => context.push('/linked')),
                 KLinkRow(title: 'Reminders', sub: reminderSummary(ref.watch(remindersProvider)), onTap: () => context.push('/reminders')),
                 const _VibrationRow(),
-                if (signedIn && me.track.name != 'child') const _VoiceRow(),
+                if (signedIn && me != null && me.track.name != 'child') const _VoiceRow(),
                 KLinkRow(title: 'How it works', sub: 'Stones, grading and spaced review', onTap: () => context.push('/how')),
                 KLinkRow(title: 'About Katekize', sub: 'Sources and credits', onTap: () => context.push('/about')),
                 if (signedIn) KLinkRow(title: 'Delete my account', sub: 'Remove your account and everything in it', onTap: () => context.push('/delete-account')),

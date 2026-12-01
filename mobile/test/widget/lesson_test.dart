@@ -24,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:katekize/data/verses.dart';
 import 'package:katekize/features/notes/note_card.dart';
 import 'package:katekize/platform/speech.dart';
+import 'package:katekize/state/voice_consent.dart';
 
 import 'fakes.dart' show FakeAuth, FakeSpeech, FakeVerses;
 
@@ -270,6 +271,61 @@ void main() {
 
     MemoryStore store() => MemoryStore({householdKey: householdToJson(addMember(emptyHousehold(), 'Ann', Track.adult, 'me', DateTime(2026, 11, 20)))});
 
+    testWidgets('a signed-in adult is asked once before ElevenLabs; "Use my phone only" uses the phone and is remembered', (tester) async {
+      final s = await sayOnly(tester);
+      final phone = FakeSpeech(), cloudMic = _FakeCloud();
+      final st = store();
+      // As the app wires it: ElevenLabs only after a yes; asked while unanswered.
+      late final ProviderContainer c;
+      final hybrid = HybridSpeech(
+        device: phone,
+        cloud: cloudMic,
+        useCloud: () => c.read(voiceConsentProvider) == true,
+        mayAsk: () => c.read(voiceConsentProvider) == null,
+      );
+      c = await _pump(tester, s.session, st, speech: hybrid);
+      await tester.tap(find.bySemanticsLabel('Start speaking'));
+      await tester.pumpAndSettle();
+      expect(find.text('Check your answer with ElevenLabs?'), findsOneWidget);
+      expect(phone.starts + cloudMic.starts, 0, reason: 'nothing is recorded before an answer');
+      await tester.tap(find.text('Use my phone only'));
+      await tester.pumpAndSettle();
+      expect(st.read(voiceConsentKey), 'no');
+      // It goes straight on, listening with the phone; nothing goes to ElevenLabs, and it won't ask again.
+      expect(phone.starts, 1);
+      expect(cloudMic.starts, 0);
+      expect(find.bySemanticsLabel('Stop and check'), findsOneWidget);
+      expect(hybrid.shouldAsk, isFalse);
+    });
+
+    testWidgets('Allow sends the answer to ElevenLabs, and closing the question starts nothing', (tester) async {
+      final s = await sayOnly(tester);
+      final phone = FakeSpeech(), cloudMic = _FakeCloud();
+      final st = store();
+      late final ProviderContainer c;
+      final hybrid = HybridSpeech(
+        device: phone,
+        cloud: cloudMic,
+        useCloud: () => c.read(voiceConsentProvider) == true,
+        mayAsk: () => c.read(voiceConsentProvider) == null,
+      );
+      c = await _pump(tester, s.session, st, speech: hybrid);
+      await tester.tap(find.bySemanticsLabel('Start speaking'));
+      await tester.pumpAndSettle();
+      // Closed without choosing (dragged down / tapped outside): nothing starts, and it asks again next time.
+      Navigator.of(tester.element(find.text('Check your answer with ElevenLabs?'))).pop();
+      await tester.pumpAndSettle();
+      expect(phone.starts + cloudMic.starts, 0);
+      expect(st.read(voiceConsentKey), isNull);
+      await tester.tap(find.bySemanticsLabel('Start speaking'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Allow'));
+      await tester.pumpAndSettle();
+      expect(st.read(voiceConsentKey), 'yes');
+      expect(cloudMic.starts, 1);
+      expect(phone.starts, 0);
+    });
+
     testWidgets('tap, say it, tap again: what was heard is graded', (tester) async {
       final s = await sayOnly(tester);
       final mic = FakeSpeech();
@@ -420,4 +476,10 @@ void main() {
       expect(find.textContaining('NASB'), findsNothing);
     });
   });
+}
+
+/// ElevenLabs, without the network: counts how often it is asked to listen.
+class _FakeCloud extends FakeSpeech implements CloudSpeech {
+  @override
+  bool unreachable = false;
 }
