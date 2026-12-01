@@ -178,6 +178,6 @@ Details for each item are in `docs/app/WEB-BRIEFING-2026-11-28.md` (its "Update"
 6. **Rebuild** so the regenerated `mobile/assets/content/content.json` is picked up (the "thinking verses" now run to the end of the thought, e.g. Genesis 2:16–17).
 
 Store side, for when the build is ready:
-- The reviewer account `appreview@katekize.com` does **not** exist yet. The owner makes it in Supabase (`STORE_PACKAGE.md`). The review notes to paste are in the cloud session's reply; the Scripture line names the Lockman licence.
+- The reviewer account `appreview@katekize.com` does **not** exist yet. The owner makes it in Supabase (`STORE_PACKAGE.md`). The review notes to paste are in `STORE_PACKAGE.md` (updated Dec 1; the Scripture line now names the Lockman licence).
 - Listing text: `docs/app/APP_STORE_LISTING.md`. Support URL `https://katekize.com/support` (new). Header and search images: `docs/app/store/*.png`.
 - Screenshots: capture the seven frames listed in the listing doc on a 6.9" simulator (1320×2868). Send them to the cloud session to put in the frames.

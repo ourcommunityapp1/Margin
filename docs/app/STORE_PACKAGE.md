@@ -23,15 +23,24 @@ The ordered to-do list is in `LAUNCH_CHECKLIST.md`.
    Optionally make a second throwaway account and friend them so Friends and Community show something.
 4. Put the password in App Store Connect → App Review Information → Sign-in information (never in the repo or the app).
 
-## Review notes (paste into App Review Information → Notes)
-> Katekize helps families memorize Scripture, catechism questions and creeds by spaced practice. To sign in, tap "Already set up?
-> Sign in", type appreview@katekize.com, and a Password field appears; the password is in the sign-in fields above (normal users
-> receive an emailed code). Features: lessons and daily plan (Today), courses, progress with stained-glass windows, friends and a
-> community board (users can report and block others; reports are read within 24 hours at hello@katekize.com), reminders
-> (Settings → You → Reminders), speaking an answer aloud (the microphone is used only while its button is active; for signed-in
-> adults the short recording is sent through our server to ElevenLabs to be turned into words, then deleted and not kept; children
-> and signed-out use stay on the phone's own speech recognition), and Delete my account (You → Delete my account). Scripture text (NASB) is
-> shown by permission through the YouVersion Platform. New accounts automatically get a profile (name and username) with "Let people find me" on; people can turn that off or delete the profile in You → Profile, and signing in confirms they are 13 or older. Children appear only inside their own family and are never searchable.
+## Review notes (paste into App Review Information → Notes; updated 2026-12-01)
+```
+Katekize helps families memorize Scripture, catechism questions and creeds with spaced practice.
+
+TO SIGN IN: tap "Already set up? Sign in", type appreview@katekize.com, and a Password field appears. Enter the password from the Sign-In Information above. (Normal users sign in with an emailed code, so no password is needed for them.)
+
+WHAT TO TRY: Today (daily lesson and plan), Learn (courses and single verses), Progress (stained-glass windows), friends and the community board, reminders (You > Reminders), and speaking an answer aloud.
+
+USER-GENERATED CONTENT: users can report and block other people. Reports are read within 24 hours at hello@katekize.com. Children appear only inside their own family and are never searchable.
+
+DELETE ACCOUNT: You > Delete my account (type DELETE).
+
+MICROPHONE: used only while its button is active. For signed-in adults the short recording is sent through our server to ElevenLabs to be turned into text, then deleted and not kept. Children and signed-out use stay on the phone's own speech recognition.
+
+SCRIPTURE: NASB, used by permission of The Lockman Foundation. The app is free with no ads.
+
+CONTACT: hello@katekize.com
+```
 
 ## User-generated content process (Apple 1.2)
 Users create a username, name and city. Others can **report** (a person's page → Report) or **block** them. Reports arrive in the
