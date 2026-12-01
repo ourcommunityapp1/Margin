@@ -1401,3 +1401,37 @@ html[data-kb='open'] .hr-lesson-screen { padding-bottom: calc(var(--kb, 0px) + 2
 .hr-note-src { font-size: 13px; color: var(--muted); line-height: 1.4; }
 .hr-note-show { align-self: flex-start; background: transparent; border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent); color: var(--ink); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; }
 .hr-fb .hr-note { background: rgba(0, 0, 0, 0.12); }
+
+/* Learn (2026-12-01): every shelf is a row of big cards. Each card is 1/1.25 of the row, so one whole card and a quarter
+   of the next show (and a sliver of the one before once you've swiped). The row snaps one card at a time. */
+.hr-sc-shelf { gap: 12px; margin-top: 14px; }
+.hr-sc-h { margin: 0 4px; font-size: 20px; font-weight: 600; line-height: 1.2; }
+.hr-sc-row {
+  display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
+  margin: 0 calc(-1 * max(20px, env(safe-area-inset-left, 0px))); padding: 0 max(20px, env(safe-area-inset-left, 0px)) 4px;
+  scroll-padding: 0 max(20px, env(safe-area-inset-left, 0px));
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.hr-sc-row::-webkit-scrollbar { display: none; }
+.hr-sc {
+  flex: 0 0 calc((100% - 12px) / 1.25); scroll-snap-align: center; scroll-snap-stop: always;
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  padding: 24px 20px 22px; border-radius: 26px; background: #15181B; color: #F4EFE6; text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.06); box-shadow: 0 14px 34px rgba(20, 24, 28, 0.22);
+}
+.hr-sc:first-child { scroll-snap-align: start; }
+.hr-sc:last-child { scroll-snap-align: end; }
+.hr-sc:active { transform: scale(0.99); }
+/* The window's own colours, blurred and dark, drifting slowly behind (as on Today's card). */
+.hr-sc-wash { position: absolute; inset: -25%; z-index: -2; background-size: cover; background-position: center; filter: blur(40px) saturate(1.4) brightness(0.42); opacity: 0.85; }
+.hr-sc::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(21, 24, 27, 0.1), rgba(21, 24, 27, 0.55)); }
+@media (prefers-reduced-motion: no-preference) { .hr-sc-wash { animation: hr-wash 26s ease-in-out infinite alternate; } }
+.hr-sc-win { margin: 2px 0 14px; }
+.hr-sc-win .hr-mini { padding: 4px; box-shadow: 0 0 0 4px #0B0D0F, 0 0 34px rgba(255, 200, 140, 0.14); }
+.hr-sc-kick { font-size: 12.5px; font-weight: 600; color: #A9A196; }
+.hr-sc-title { font-size: 22px; font-weight: 500; line-height: 1.2; }
+.hr-sc-sub { font-size: 14px; line-height: 1.45; color: #CFC8BB; min-height: 2.9em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hr-sc-bar { width: 70%; height: 5px; border-radius: 9px; background: rgba(255, 255, 255, 0.12); margin-top: 8px; overflow: hidden; }
+.hr-sc-bar i { display: block; height: 100%; border-radius: 9px; background: #F3D8B6; }
+.hr-sc-go { margin-top: 10px; padding: 10px 20px; border-radius: 99px; background: #F3D8B6; color: #15181B; font-weight: 700; font-size: 14.5px; }

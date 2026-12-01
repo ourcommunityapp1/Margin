@@ -62,6 +62,8 @@ function load(base: string): Promise<Decoded> {
 // everywhere on the Courses tab (`bright`) so no window there reads as pitch black; and the usual dimness once a
 // course has begun.
 const COURSES_REST = 0.1;
+// Learn's cards: dim but never black, so the moving light reads as a soft glint across a window you can still make out.
+const GLOW_REST = 0.17;
 const restFor = (moving: boolean, bright: boolean) => (!moving ? 0.13 : bright ? COURSES_REST : LIGHT.rest);
 const DUSTY = 0.5; // learned, but due for a refresh
 
@@ -78,8 +80,10 @@ function shade(o: Uint8ClampedArray, g: Uint8ClampedArray, ids: Uint8ClampedArra
   }
 }
 
-export function MiniWindow({ base, lit, dusty, size = 64, label, motion = { kind: 'circle' }, started = false, bright = motion.kind === 'list', reveal = false }: {
+export function MiniWindow({ base, lit, dusty, size = 64, label, motion = { kind: 'circle' }, started = false, bright = motion.kind === 'list', reveal = false, glow = false }: {
   base: string; lit: number[]; dusty?: boolean[]; size?: number; label?: string; motion?: Motion;
+  /** Learn's cards: the soft moving light crosses the dark panes even once the course has begun (the lit panes stay lit). */
+  glow?: boolean;
   /** Light up when it comes into view, as the big windows do: dark first, then pane by pane (one spreading patch,
    *  in the same order as the full window) up to `lit` and never beyond, in about two and a half seconds; dust after. */
   reveal?: boolean;
@@ -91,14 +95,14 @@ export function MiniWindow({ base, lit, dusty, size = 64, label, motion = { kind
   const ref = useRef<HTMLCanvasElement>(null);
   // The window whose light-up has played. A later change (the clock moves a pane's dust or strength a little) repaints quietly; it never goes dark and replays.
   const played = useRef('');
-  const key = `${lit.join(',')}|${dusty?.map(Number).join('') ?? ''}|${JSON.stringify(motion)}|${started}|${bright}|${reveal}`;
+  const key = `${lit.join(',')}|${dusty?.map(Number).join('') ?? ''}|${JSON.stringify(motion)}|${started}|${bright}|${reveal}|${glow}`;
   useEffect(() => {
     let alive = true, raf = 0, visible = true;
     const canvas = ref.current;
     if (!canvas) return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const moving = !started && !lit.some((f) => f > 0);
-    const REST = restFor(moving, bright);
+    const moving = glow || (!started && !lit.some((f) => f > 0));
+    const REST = glow ? GLOW_REST : restFor(moving, bright);
     let onView: (() => void) | null = null, inView = false;
     const seen = new IntersectionObserver((es) => {
       visible = es.some((e) => e.isIntersecting);
