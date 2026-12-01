@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show Session;
 import '../data/cloud.dart' show cloud;
 import '../engine/types.dart' show Track;
 import '../state/household.dart' show meProvider;
+import '../state/voice_consent.dart';
 import 'cloud_speech.dart';
 
 export 'cloud_speech.dart' show CloudSpeech, ElevenLabsSpeech, HybridSpeech;
@@ -106,6 +107,8 @@ final speechProvider = Provider<SpeechService>((ref) {
   return HybridSpeech(
     device: DeviceSpeech(),
     cloud: ElevenLabsSpeech(token: () async => session()?.accessToken),
-    useCloud: () => session() != null && ref.read(meProvider)?.track == Track.adult,
+    // Only once the person has said yes (Apple 5.1.2(i)); until then, the phone's own recognizer.
+    useCloud: () => session() != null && ref.read(meProvider)?.track == Track.adult && ref.read(voiceConsentProvider) == true,
+    mayAsk: () => session() != null && ref.read(meProvider)?.track == Track.adult && ref.read(voiceConsentProvider) == null,
   );
 });

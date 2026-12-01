@@ -75,7 +75,9 @@ class CoursesScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _SnapRow(cards: cards),
+        // Keyed by shelf, so each row keeps its own sideways position when shelves come and go (Up next empties, a course
+        // joins the plan) and when you come back from a course or verse.
+        _SnapRow(key: PageStorageKey<String>('learn-$title'), cards: cards),
       ],
     );
 
@@ -140,7 +142,7 @@ class CoursesScreen extends ConsumerWidget {
 /// A row of cards that bleeds to the screen's edges and snaps one card at a time: the first card to the start, the last to
 /// the end, the rest to the centre. A card is (row width − 12) / 1.25 wide, so a quarter of the next one shows.
 class _SnapRow extends StatelessWidget {
-  const _SnapRow({required this.cards});
+  const _SnapRow({super.key, required this.cards});
   final List<Widget> cards;
   static const _gap = 12.0;
 

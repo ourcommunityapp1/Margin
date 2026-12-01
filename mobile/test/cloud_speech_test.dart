@@ -6,7 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:katekize/features/lesson/speech_hints.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:katekize/data/store.dart';
 import 'package:katekize/platform/speech.dart';
+import 'package:katekize/state/household.dart' show storeProvider;
+import 'package:katekize/state/voice_consent.dart';
 import 'package:record/record.dart';
 
 /// A recorder that writes a few bytes where it is told, instead of using the microphone.
@@ -109,5 +113,33 @@ void main() {
     final hybrid = HybridSpeech(device: device, cloud: ElevenLabsSpeech(token: () async => null, client: MockClient((_) async => http.Response('', 500)), recorder: _FakeRecorder()), useCloud: () => false);
     await hybrid.start(onWords: (_) {}, onEnded: () {});
     expect(device.starts, 1);
+  });
+
+  test('a signed-in adult is asked before ElevenLabs is used, and not asked once they have answered (Apple 5.1.2(i))', () async {
+    String? consent; // null: not asked yet
+    final cloud = ElevenLabsSpeech(token: () async => 'tok', client: MockClient((_) async => http.Response('', 500)), recorder: _FakeRecorder());
+    final device = _Device();
+    final hybrid = HybridSpeech(device: device, cloud: cloud, useCloud: () => consent == 'yes', mayAsk: () => consent == null);
+    expect(hybrid.shouldAsk, isTrue);
+    expect(hybrid.usingCloud, isFalse, reason: 'nothing goes to ElevenLabs before a yes');
+    consent = 'no';
+    expect(hybrid.shouldAsk, isFalse);
+    await hybrid.start(onWords: (_) {}, onEnded: () {});
+    expect(device.starts, 1, reason: '"Use my phone only" keeps the phone’s recognizer');
+    consent = 'yes';
+    expect(hybrid.shouldAsk, isFalse);
+    expect(hybrid.usingCloud, isTrue);
+  });
+
+  test('voice consent is kept on the phone and read back', () {
+    final store = MemoryStore();
+    final c = ProviderContainer(overrides: [storeProvider.overrideWithValue(store)]);
+    expect(c.read(voiceConsentProvider), isNull);
+    c.read(voiceConsentProvider.notifier).set(false);
+    expect(store.read(voiceConsentKey), 'no');
+    final again = ProviderContainer(overrides: [storeProvider.overrideWithValue(store)]);
+    expect(again.read(voiceConsentProvider), isFalse);
+    again.read(voiceConsentProvider.notifier).set(true);
+    expect(again.read(voiceConsentProvider), isTrue);
   });
 }

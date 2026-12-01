@@ -13,7 +13,7 @@ import { useHeir } from './provider';
 import { activeMember } from '@/heir/household';
 import { speechHints } from '@/heir/speech';
 import { mainWordShare } from '@/heir/feedback';
-import { canRecord, cloudSpeechBroken, markCloudSpeechBroken, startRecording, transcribe, type Recording } from './cloud-speech';
+import { canRecord, cloudSpeechBroken, markCloudSpeechBroken, setVoiceConsent, startRecording, transcribe, voiceConsent, type Recording } from './cloud-speech';
 import { checkOrder, closeWord, firstLetter, gradeSpoken, NEARLY, SPOKEN_PASS, TYPED_PASS, wordMatches } from '@/heir/grade';
 
 // `slip`: right, but not cleanly (a spelling slip, a missed word), so the praise should be quieter.
@@ -387,7 +387,11 @@ export function Say({ step, onReport, onCantSpeak }: { step: Extract<Step, { kin
   // record and any failed upload use the browser's own recognizer; a child's voice never leaves the device.
   const { household, accounts, email } = useHeir();
   const adult = activeMember(household)?.track === 'adult';
-  const [useCloud, setUseCloud] = useState(() => !!(accounts && email) && adult && canRecord() && !cloudSpeechBroken());
+  const eligible = !!(accounts && email) && adult && canRecord() && !cloudSpeechBroken();
+  // Asked once before a recording first goes to ElevenLabs (as in the app, Apple 5.1.2(i)); "no" keeps the browser's recognizer.
+  const [consent, setConsent] = useState(() => voiceConsent());
+  const [asking, setAsking] = useState(false);
+  const [useCloud, setUseCloud] = useState(() => eligible && voiceConsent() !== 'no');
   const [checking, setChecking] = useState(false);
   const [notice, setNotice] = useState('');
   const recording = useRef<Recording | null>(null);
@@ -454,14 +458,29 @@ export function Say({ step, onReport, onCantSpeak }: { step: Extract<Step, { kin
       setUseCloud(false); if (recognizer()) startBrowser(); else setMode('self');
     }
   };
-  const start = () => (useCloud ? void startCloud() : startBrowser());
+  const start = () => {
+    if (useCloud && consent === null) { setAsking(true); return; }
+    if (useCloud) void startCloud(); else startBrowser();
+  };
+  const answer = (yes: boolean) => {
+    setVoiceConsent(yes ? 'yes' : 'no'); setConsent(yes ? 'yes' : 'no'); setAsking(false); setUseCloud(yes);
+    if (yes) void startCloud(); else if (recognizer()) startBrowser(); else setMode('self');
+  };
   const stop = () => (useCloud ? void stopCloud() : rec.current?.stop());
 
   return (
     <>
       <p className="hr-instruction">Say it from memory</p>
       <ContinueFrom lead={step.lead} />
-      {mode === 'mic' ? (
+      {asking ? (
+        <div className="hr-card" role="dialog" aria-labelledby="voice-q" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <h3 id="voice-q" className="serif" style={{ margin: 0, fontSize: 20, fontWeight: 500 }}>Check your answer with ElevenLabs?</h3>
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>To check what you say, Katekize can send your recording to ElevenLabs, a speech-to-text service. It turns it into words, and Katekize doesn’t keep the recording.</p>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'var(--muted)' }}>Or use your browser’s own speech recognition. <a href="/privacy" target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>Privacy</a></p>
+          <button type="button" className="hr-btn" onClick={() => answer(true)}>Allow</button>
+          <button type="button" className="hr-btn hr-btn-outline" onClick={() => answer(false)}>Use my browser only</button>
+        </div>
+      ) : mode === 'mic' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center', textAlign: 'center' }}>
           <button type="button" className="hr-mic" data-on={listening} disabled={checking} aria-label={listening ? 'Stop and check' : 'Start speaking'} onClick={listening ? stop : start}>
             {listening

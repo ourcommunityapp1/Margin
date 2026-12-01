@@ -88,7 +88,7 @@ export default function Courses() {
         {upNext.length > 0 && (
           <section className="hr-shelf hr-sc-shelf" aria-labelledby="shelf-next">
             <h2 id="shelf-next" className="serif hr-sc-h">Up next</h2>
-            <div className="hr-sc-row">
+            <div className="hr-sc-row" data-keep-x="learn-next">
               {upNext.map(({ item, course }) => {
                 const c = course ?? current ?? courses[0];
                 const question = getCollection(item.collection)?.unit === 'Question';
@@ -101,13 +101,13 @@ export default function Courses() {
         {planRow.length > 0 && (
           <section className="hr-shelf hr-sc-shelf" aria-labelledby="shelf-mine">
             <h2 id="shelf-mine" className="serif hr-sc-h">In your plan</h2>
-            <div className="hr-sc-row">{planRow.map(courseCard)}</div>
+            <div className="hr-sc-row" data-keep-x="learn-mine">{planRow.map(courseCard)}</div>
           </section>
         )}
         {rows.map((r) => (
           <section key={r.id} className="hr-shelf hr-sc-shelf" aria-labelledby={`shelf-${r.id}`}>
             <h2 id={`shelf-${r.id}`} className="serif hr-sc-h">{r.title}</h2>
-            <div className="hr-sc-row">{r.list.map(courseCard)}</div>
+            <div className="hr-sc-row" data-keep-x={`learn-${r.id}`}>{r.list.map(courseCard)}</div>
           </section>
         ))}
         {labs && <Link href="/heir/review" style={{ alignSelf: 'center', fontSize: 14, color: 'var(--ink)', padding: 12 }}>Review all the content (for the owner)</Link>}

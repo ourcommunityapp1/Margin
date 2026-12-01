@@ -22,6 +22,8 @@ import '../../engine/lesson.dart' as lesson;
 import '../../engine/types.dart';
 import '../../platform/speech.dart';
 import 'speech_hints.dart';
+import 'voice_consent_sheet.dart';
+import '../../state/voice_consent.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'outcome.dart';
@@ -1029,6 +1031,14 @@ class _SayStepState extends ConsumerState<SayStep> {
       return;
     }
     if (_checking) return;
+    // First time for a signed-in adult: ask before a recording goes to ElevenLabs (Apple 5.1.2(i)). Closing the sheet
+    // without choosing starts nothing; "Use my phone only" goes on with the phone's recognizer.
+    final s = _speech;
+    if (s is HybridSpeech && s.shouldAsk) {
+      final yes = await askVoiceConsent(context);
+      if (!mounted || yes == null) return;
+      ref.read(voiceConsentProvider.notifier).set(yes);
+    }
     setState(() {
       _said = '';
       _note = '';

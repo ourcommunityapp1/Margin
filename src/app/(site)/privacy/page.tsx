@@ -59,7 +59,7 @@ export default function Privacy() {
 
           <section aria-labelledby="mic-h">
             <h2 id="mic-h">Saying an answer aloud</h2>
-            <p>When you tap the microphone to say an answer from memory, the app records only until you tap again. If you are signed in, the recording is sent through Katekize to ElevenLabs, which turns it into words so your answer can be checked; then the recording is deleted from your phone, and Katekize does not keep it. Children in your family, and anyone not signed in, use the phone’s own speech recognition instead, so their voices stay on the phone. You can always choose “Can’t speak now, type it”.</p>
+            <p>When you tap the microphone to say an answer from memory, the app records only until you tap again. The first time you do this while signed in, you are asked whether to check your answers with ElevenLabs. If you allow it, the recording is sent through Katekize to ElevenLabs, which turns it into words so your answer can be checked; then the recording is deleted from your phone, and Katekize does not keep it. If you choose not to, or change it later in You, your phone’s own speech recognition is used. Children in your family, and anyone not signed in, use the phone’s own speech recognition instead, so their voices stay on the phone. You can always choose “Can’t speak now, type it”.</p>
           </section>
 
           <section aria-labelledby="ask-h">

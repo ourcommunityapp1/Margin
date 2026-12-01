@@ -11,6 +11,7 @@ import '../../state/auth.dart';
 import '../../platform/reminders.dart' show reminderSummary;
 import '../../state/household.dart';
 import '../../state/haptics.dart';
+import '../../state/voice_consent.dart';
 import '../../state/reminders.dart';
 import '../../state/sync.dart';
 import '../../ui/screen_parts.dart';
@@ -93,6 +94,7 @@ class _YouScreenState extends ConsumerState<YouScreen> {
                 if (signedIn) KLinkRow(title: 'Linked accounts', sub: 'See a family member’s progress, view only', onTap: () => context.push('/linked')),
                 KLinkRow(title: 'Reminders', sub: reminderSummary(ref.watch(remindersProvider)), onTap: () => context.push('/reminders')),
                 const _VibrationRow(),
+                if (signedIn && me.track.name != 'child') const _VoiceRow(),
                 KLinkRow(title: 'How it works', sub: 'Stones, grading and spaced review', onTap: () => context.push('/how')),
                 KLinkRow(title: 'About Katekize', sub: 'Sources and credits', onTap: () => context.push('/about')),
                 if (signedIn) KLinkRow(title: 'Delete my account', sub: 'Remove your account and everything in it', onTap: () => context.push('/delete-account')),
@@ -180,6 +182,41 @@ class _VibrationRow extends ConsumerWidget {
             ),
             const SizedBox(width: 12),
             Switch(value: on, onChanged: (v) => ref.read(hapticsOnProvider.notifier).set(v), activeThumbColor: k.card, activeTrackColor: k.good),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Whether spoken answers go to ElevenLabs (asked the first time a signed-in adult taps the microphone). Off: the phone's own
+/// speech recognition, which stays on the phone.
+class _VoiceRow extends ConsumerWidget {
+  const _VoiceRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final k = context.k;
+    final on = ref.watch(voiceConsentProvider) == true;
+    return MergeSemantics(
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 64),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: k.line))),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Check spoken answers with ElevenLabs', style: sans(16, weight: FontWeight.w600, color: k.ink)),
+                  const SizedBox(height: 2),
+                  Text(on ? 'Your recording is sent to ElevenLabs to be turned into words, then not kept' : 'Off: your phone’s own speech recognition, on your phone', style: sans(14, color: k.muted)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Switch(value: on, onChanged: (v) => ref.read(voiceConsentProvider.notifier).set(v), activeThumbColor: k.card, activeTrackColor: k.good),
           ],
         ),
       ),

@@ -194,3 +194,10 @@ Also: the onboarding "What long-term memory means" text now matches the website'
 
 ### Still open after the Dec 1 status above
 - **Item 1b (voice consent, privacy manifest, `Info.plist` strings) is not done.** It is the one thing left that Apple is likely to reject on. Spec: `docs/app/SUBMISSION_GUIDE.md` section 6. Then `flutter build ipa` and a TestFlight check, then the screenshots.
+
+### Dec 1 (later), cloud session: item 1b written, and scroll keeping; please check on the Mac
+Written without Flutter, so run `flutter analyze` and `flutter test`, then try it on a phone:
+- **Voice consent:** `state/voice_consent.dart` (key `hr-voice-cloud`: yes/no/unset), `features/lesson/voice_consent_sheet.dart` (Allow / Use my phone only / closing asks again next time), `HybridSpeech.mayAsk` + `shouldAsk` (`useCloud` now also needs consent == yes), the check in `SayStep._toggle`, a switch in You ("Check spoken answers with ElevenLabs", signed-in adults only), two tests at the end of `test/cloud_speech_test.dart`.
+- `Info.plist`: the microphone and speech strings no longer say "on your phone" or "Nothing is kept". `PrivacyInfo.xcprivacy`: Audio Data (not linked, no tracking, App Functionality) and Analytics on Product Interaction.
+- **Scroll positions:** the app already keeps them (screens are pushed and popped; the tabs are an indexed stack). The Learn rows are now keyed by shelf (`PageStorageKey('learn-<title>')`), so a row keeps its own sideways position when shelves come and go. If you find a screen that loses its place on back, it is one reached with `context.go` instead of `push`.
+- The website does the same now: the consent question before the first ElevenLabs recording (`katekize.voice-cloud` in the browser), and Back (arrow or browser) returns to the same scroll position and carousel positions (`ui/nav-track.tsx`, `data-keep-x`).

@@ -138,10 +138,16 @@ class ElevenLabsSpeech implements CloudSpeech {
 
 /// ElevenLabs when [useCloud] says it may be used and it has not failed to reach the server; the phone's recognizer otherwise.
 class HybridSpeech implements SpeechService {
-  HybridSpeech({required this.device, required this.cloud, required this.useCloud});
+  HybridSpeech({required this.device, required this.cloud, required this.useCloud, this.mayAsk});
   final SpeechService device;
   final CloudSpeech cloud;
   final bool Function() useCloud;
+
+  /// Whether this person could use ElevenLabs but hasn't been asked yet (a signed-in adult): the step asks first.
+  final bool Function()? mayAsk;
+
+  /// Ask before the next try: ElevenLabs is reachable and this person hasn't said yes or no.
+  bool get shouldAsk => !cloud.unreachable && (mayAsk?.call() ?? false);
   SpeechService? _current;
 
   SpeechService get _pick => !cloud.unreachable && useCloud() ? cloud : device;

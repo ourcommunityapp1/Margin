@@ -11,6 +11,11 @@ const BROKEN = 'heir-cloud-speech-broken';
 export const cloudSpeechBroken = () => { try { return sessionStorage.getItem(BROKEN) === '1'; } catch { return false; } };
 export const markCloudSpeechBroken = () => { try { sessionStorage.setItem(BROKEN, '1'); } catch { /* private mode: this step still falls back */ } };
 
+// Whether this person agreed to have spoken answers checked by ElevenLabs (asked once; kept in this browser).
+const CONSENT = 'katekize.voice-cloud';
+export const voiceConsent = (): 'yes' | 'no' | null => { try { const v = localStorage.getItem(CONSENT); return v === 'yes' || v === 'no' ? v : null; } catch { return null; } };
+export const setVoiceConsent = (v: 'yes' | 'no') => { try { localStorage.setItem(CONSENT, v); } catch { /* private mode: asked again next time */ } };
+
 const MAX_MS = 120_000; // two minutes, the most an answer needs
 
 export interface Recording { stop(): Promise<Blob>; cancel(): void }
