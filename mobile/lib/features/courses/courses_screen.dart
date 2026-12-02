@@ -140,8 +140,8 @@ class CoursesScreen extends ConsumerWidget {
   }
 }
 
-/// A row of cards that bleeds to the screen's edges and snaps one card at a time. Every card settles in the middle of the
-/// screen, with the one before and the one after peeking in at the sides. A card is (row width − 12) / 1.25 wide.
+/// A row of cards that bleeds to the screen's edges and snaps one card at a time. The first card sits under the shelf's title;
+/// the others settle in the middle of the screen, with the neighbours peeking in at the sides. A card is (row width − 12) / 1.25 wide.
 class _SnapRow extends StatelessWidget {
   const _SnapRow({super.key, required this.cards});
   final List<Widget> cards;
@@ -160,9 +160,9 @@ class _SnapRow extends StatelessWidget {
           right: right,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            physics: _SnapPhysics(count: cards.length, extent: cw + _gap),
-            // Room at both ends so even the first and the last card can sit in the middle of the screen.
-              padding: EdgeInsets.fromLTRB((full - cw) / 2, 0, (full - cw) / 2, 4),
+            physics: _SnapPhysics(count: cards.length, extent: cw + _gap, card: cw, lead: left + 4),
+            // The first card starts under the shelf's title (the title has 4 px of its own); room at the end so the last card can centre.
+              padding: EdgeInsets.fromLTRB(left + 4, 0, (full - cw) / 2, 4),
             clipBehavior: Clip.none,
             child: IntrinsicHeight(
               child: Row(
@@ -248,15 +248,18 @@ class _RenderBleed extends RenderProxyBox {
 }
 
 class _SnapPhysics extends ScrollPhysics {
-  const _SnapPhysics({super.parent, required this.count, required this.extent});
+  const _SnapPhysics({super.parent, required this.count, required this.extent, required this.card, required this.lead});
   final int count;
-  final double extent;
+  final double extent, card, lead;
 
   @override
-  _SnapPhysics applyTo(ScrollPhysics? ancestor) => _SnapPhysics(parent: buildParent(ancestor), count: count, extent: extent);
+  _SnapPhysics applyTo(ScrollPhysics? ancestor) => _SnapPhysics(parent: buildParent(ancestor), count: count, extent: extent, card: card, lead: lead);
 
-  /// Card i sits in the middle of the screen when the row is scrolled i cards along.
-  List<double> _targets(ScrollMetrics m) => [for (var i = 0; i < count; i++) (i * extent).clamp(m.minScrollExtent, m.maxScrollExtent)];
+  /// The first card rests with its left edge under the shelf's title; every other card rests in the middle of the screen.
+  List<double> _targets(ScrollMetrics m) => [
+        for (var i = 0; i < count; i++)
+          i == 0 ? m.minScrollExtent : (lead + i * extent + card / 2 - m.viewportDimension / 2).clamp(m.minScrollExtent, m.maxScrollExtent),
+      ];
 
   @override
   Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
