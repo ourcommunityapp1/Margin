@@ -164,11 +164,61 @@ List<int> sweepOrder(List<int> ids, List<List<double>>? centres) {
   return byKey[key] = out;
 }
 
-/// Which panes light. Item i of n owns an even share of the window's panes ([flat]); they are put in [sweepOrder] (when [centres]
-/// is given) and a fraction f lights the first f of them. Result: per pane id, 0 dark, 1 lit, 2 dusty (lit but due for a refresh).
+final _clockCache = Expando<List<int>>('clockwiseOrder');
+
+/// Every pane id, in the order a clockwise sweep from 12 o'clock reaches it (by the angle of the pane's centre, nearest the
+/// middle first when two share an angle). A window lights its first N panes in this order, so the lit part is always one
+/// wedge that starts at the top and runs clockwise, the same way the gold arc grows.
+List<int> clockwiseOrder(int count, List<List<double>> centres) {
+  final hit = _clockCache[centres];
+  if (hit != null) return hit;
+  const tau = math.pi * 2;
+  final keyed = <({int id, double a, double r})>[
+    for (var id = 1; id <= count && id - 1 < centres.length; id++)
+      (
+        id: id,
+        a: (math.atan2(centres[id - 1][1] - 0.5, centres[id - 1][0] - 0.5) + math.pi / 2 + tau) % tau,
+        r: math.pow(centres[id - 1][0] - 0.5, 2) + math.pow(centres[id - 1][1] - 0.5, 2) as double,
+      ),
+  ]..sort((x, y) => x.a != y.a ? x.a.compareTo(y.a) : x.r != y.r ? x.r.compareTo(y.r) : x.id.compareTo(y.id));
+  return _clockCache[centres] = [for (final k in keyed) k.id];
+}
+
+/// How many panes a window with these item fractions has lit: the share earned, never rounded up past it.
+int panesLit(int count, List<double> lit) {
+  if (lit.isEmpty) return 0;
+  final sum = lit.fold<double>(0, (t, f) => t + f.clamp(0.0, 1.0));
+  return (sum / lit.length * count + 1e-9).floor().clamp(0, count);
+}
+
+/// Where each item's share of the lit panes ends, as a count of panes (cumulative), for giving each pane its item's dust.
+List<int> _itemEnds(int count, List<double> lit) {
+  var sum = 0.0;
+  return [
+    for (final f in lit) (sum += f.clamp(0.0, 1.0), (sum / lit.length * count + 1e-9).floor().clamp(0, count)).$2,
+  ];
+}
+
+/// Which panes light, per pane id: 0 dark, 1 lit, 2 dusty (lit but due for a refresh). With [centres] the lit panes are the first
+/// ones in [clockwiseOrder], as many as the window's total progress earns. Dust follows the item whose share a pane falls in.
+/// Without [centres] (an old data file), item i of n owns an even share of [flat] and lights the first part of it.
 List<int> paneStates({required int count, required List<int> flat, required List<double> lit, List<bool>? dusty, List<List<double>>? centres}) {
   final state = List<int>.filled(count + 1, 0);
-  final p = flat.length, n = lit.length;
+  final n = lit.length;
+  if (centres != null) {
+    final order = clockwiseOrder(count, centres);
+    final on = panesLit(count, lit).clamp(0, order.length);
+    final ends = _itemEnds(count, lit);
+    var item = 0;
+    for (var k = 0; k < on; k++) {
+      while (item < n - 1 && k >= ends[item]) {
+        item++;
+      }
+      state[order[k]] = (dusty != null && item < dusty.length && dusty[item]) ? 2 : 1;
+    }
+    return state;
+  }
+  final p = flat.length;
   for (var i = 0; i < n; i++) {
     final own = sweepOrder(flat.sublist((i * p) ~/ n, ((i + 1) * p) ~/ n), centres);
     final on = (lit[i].clamp(0.0, 1.0) * own.length).round();

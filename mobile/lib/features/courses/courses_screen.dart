@@ -19,6 +19,7 @@ import '../../engine/types.dart';
 import '../../state/clock.dart';
 import '../../state/household.dart';
 import '../../state/learn_shelves.dart';
+import '../window/appear_window.dart';
 import '../window/glass_window.dart';
 import '../window/light.dart';
 import '../../ui/screen_parts.dart';
@@ -139,8 +140,8 @@ class CoursesScreen extends ConsumerWidget {
   }
 }
 
-/// A row of cards that bleeds to the screen's edges and snaps one card at a time: the first card to the start, the last to
-/// the end, the rest to the centre. A card is (row width − 12) / 1.25 wide, so a quarter of the next one shows.
+/// A row of cards that bleeds to the screen's edges and snaps one card at a time. Every card settles in the middle of the
+/// screen, with the one before and the one after peeking in at the sides. A card is (row width − 12) / 1.25 wide.
 class _SnapRow extends StatelessWidget {
   const _SnapRow({super.key, required this.cards});
   final List<Widget> cards;
@@ -153,13 +154,15 @@ class _SnapRow extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         final cw = ((c.maxWidth - _gap) / 1.25).floorToDouble();
+      final full = c.maxWidth + left + right;
         return _Bleed(
           left: left,
           right: right,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            physics: _SnapPhysics(count: cards.length, extent: cw + _gap, card: cw, lead: left),
-            padding: EdgeInsets.fromLTRB(left, 0, right, 4),
+            physics: _SnapPhysics(count: cards.length, extent: cw + _gap),
+            // Room at both ends so even the first and the last card can sit in the middle of the screen.
+              padding: EdgeInsets.fromLTRB((full - cw) / 2, 0, (full - cw) / 2, 4),
             clipBehavior: Clip.none,
             child: IntrinsicHeight(
               child: Row(
@@ -245,21 +248,15 @@ class _RenderBleed extends RenderProxyBox {
 }
 
 class _SnapPhysics extends ScrollPhysics {
-  const _SnapPhysics({super.parent, required this.count, required this.extent, required this.card, required this.lead});
+  const _SnapPhysics({super.parent, required this.count, required this.extent});
   final int count;
-  final double extent, card, lead;
+  final double extent;
 
   @override
-  _SnapPhysics applyTo(ScrollPhysics? ancestor) => _SnapPhysics(parent: buildParent(ancestor), count: count, extent: extent, card: card, lead: lead);
+  _SnapPhysics applyTo(ScrollPhysics? ancestor) => _SnapPhysics(parent: buildParent(ancestor), count: count, extent: extent);
 
-  List<double> _targets(ScrollMetrics m) => [
-    for (var i = 0; i < count; i++)
-      i == 0
-          ? m.minScrollExtent
-          : i == count - 1
-          ? m.maxScrollExtent
-          : (lead + i * extent + card / 2 - m.viewportDimension / 2).clamp(m.minScrollExtent, m.maxScrollExtent),
-  ];
+  /// Card i sits in the middle of the screen when the row is scrolled i cards along.
+  List<double> _targets(ScrollMetrics m) => [for (var i = 0; i < count; i++) (i * extent).clamp(m.minScrollExtent, m.maxScrollExtent)];
 
   @override
   Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
@@ -374,14 +371,16 @@ class _ShelfCard extends StatelessWidget {
                               BoxShadow(color: Color(0x24FFC88C), blurRadius: 34),
                             ],
                           ),
-                          child: MiniWindow(
+                          child: AppearWindow(
+                            mini: true,
+                            glow: true,
                             base: w.base,
                             lit: w.lit,
                             dusty: w.dusty,
+                            share: w.share,
                             size: 150,
                             started: w.started,
-                            motion: CircleMotion(delay: delay),
-                            glow: true,
+                            beam: CircleMotion(delay: delay),
                             label: label,
                           ),
                         ),

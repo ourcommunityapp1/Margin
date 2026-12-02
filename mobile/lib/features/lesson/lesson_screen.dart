@@ -511,7 +511,6 @@ class _Done extends ConsumerWidget {
       pushDown: true,
       children: [
         window ?? const SizedBox(height: 40),
-        if (session.kind == 'learn' && first != null) _DoneNotes(itemId: first.itemId),
         KCard.column(
           gap: 14,
           children: [
@@ -548,6 +547,8 @@ class _Done extends ConsumerWidget {
             KButton(session.cardId != null ? 'Back to Today' : 'Done', quiet: cta != null, onPressed: onExit),
           ],
         ),
+        // Under the buttons, so a long note never pushes them off the screen.
+        if (session.kind == 'learn' && first != null) _DoneNotes(itemId: first.itemId),
       ],
     );
   }

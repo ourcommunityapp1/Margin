@@ -12,6 +12,7 @@ import '../../state/clock.dart';
 import '../../state/household.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import 'appear_window.dart';
 import 'glass_window.dart';
 import 'light.dart';
 
@@ -51,7 +52,7 @@ class WindowViewScreen extends ConsumerWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        RoundWindow(base: w.base, lit: w.lit, dusty: w.dusty, share: w.share, size: window, started: w.started, beam: const CircleMotion(), label: '${course.title} window: $learned'),
+                        AppearWindow(key: ValueKey('view-${w.base}-${w.share}'), base: w.base, lit: w.lit, dusty: w.dusty, share: w.share, size: window, started: w.started, beam: const CircleMotion(), feel: true, label: '${course.title} window: $learned'),
                         const SizedBox(height: 18),
                         Text(course.title, textAlign: TextAlign.center, style: serif(26, weight: FontWeight.w500, color: const Color(0xFFF4EFE6), height: 1.15)),
                         const SizedBox(height: 4),

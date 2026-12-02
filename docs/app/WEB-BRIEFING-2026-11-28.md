@@ -160,3 +160,13 @@ Same three steps (name, what to memorize, how long each day), each now fits on a
 
 ## Update (2026-12-01, Mac): the welcome screen quotes Deuteronomy 6:8–9 (owner)
 In place of Romans 8:17, word for word as stored in the Shema course. Done in both the app and `src/app/heir/welcome/page.tsx`.
+
+## Update (2026-12-01, Mac): windows light in one clockwise sweep from the top (owner, from TestFlight)
+The owner found windows lighting "in odd places". The old rule gave each verse its own scattered share of panes and lit them nearest-first, so a window with one verse learned lit spots all over. **New rule (app: `mobile/lib/features/window/light.dart` `clockwiseOrder`, `panesLit`, `paneStates`; sweep in `sweep.dart`):**
+- All panes are ordered by the angle of their centre, clockwise from 12 o'clock (nearest the middle first when two share an angle).
+- A window lights the first N panes of that order, N = floor(sum of the items' fractions ÷ item count × pane count): one wedge from the top, the same way the gold arc grows. Never rounded up past what is earned.
+- Dust (needs a refresh) goes to the panes of the item whose share they fall in (items taken in order).
+- The light-up animation (dark, then pane by pane) sweeps the same order, and the arc grows with it.
+Please mirror it in `glass/light-motion.ts` (`sweepOrder`) and the places that call it.
+
+Other app fixes from the same report, in case the website has them: the light-up now plays **every time** a window comes into view (it used to play once per tab, and a page still sliding in could miss it); pushed pages paint their own background so the page behind no longer shows through on swipe-back; Learn's card rows centre every card; the lesson's done screen puts the buttons above the notes so a long note can't push them off the screen.

@@ -2,6 +2,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:katekize/features/window/glass_render.dart';
+import 'package:katekize/features/window/light.dart' show clockwiseOrder;
 import 'package:katekize/features/window/sweep.dart';
 import 'package:katekize/platform/haptics.dart';
 import 'dart:convert';
@@ -47,7 +48,8 @@ void main() {
     final g = Glass(0, Uint8List(0), Uint8List(0), flat, m['count'] as int, const {}, centres);
     final all = sweepIds(g, const [1, 1, 0, 0, 0, 0]);
     final first = sweepIds(g, const [1, 0, 0, 0, 0, 0]);
-    // From "first verse lit" to "two verses lit", the new panes are exactly the second verse's.
-    expect(all.sublist(first.length).toSet(), flat.sublist(flat.length ~/ 6, 2 * flat.length ~/ 6).toSet());
+    // From "first verse lit" to "two verses lit", the new panes carry on clockwise from where the first stopped.
+    final order = clockwiseOrder(m['count'] as int, centres);
+    expect(all.sublist(first.length), order.sublist(first.length, all.length));
   });
 }

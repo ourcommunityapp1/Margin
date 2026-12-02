@@ -28,6 +28,7 @@ class AppearWindow extends StatefulWidget {
     this.beam,
     this.mini = false,
     this.feel = false,
+    this.glow = false,
   });
 
   final String base;
@@ -48,6 +49,9 @@ class AppearWindow extends StatefulWidget {
   /// so several lighting at once don't buzz together).
   final bool feel;
 
+  /// Learn's cards: dark glass rests a little brighter and the soft light keeps moving across it.
+  final bool glow;
+
   @override
   State<AppearWindow> createState() => _AppearWindowState();
 }
@@ -60,7 +64,10 @@ class _AppearWindowState extends State<AppearWindow> with TickerProviderStateMix
   GlassSweep? _sweep;
   int _arcMs = 500;
   ScrollPosition? _scroll;
-  bool _seen = false, _ran = false, _reduce = false;
+  bool _seen = false, _ran = false, _reduce = false, _active = true;
+  Timer? _poll;
+
+  double get _rest => widget.glow ? restGlow : restStarted;
   int _run = 0; // bumped to cancel a sweep still waiting for its glass
 
   List<double> get _dark => List.filled(widget.lit.length, 0.0);
@@ -81,7 +88,35 @@ class _AppearWindowState extends State<AppearWindow> with TickerProviderStateMix
       _scroll?.removeListener(_check);
       _scroll = scroll?..addListener(_check);
     }
+    // A tab you leave stays alive behind the others; coming back to it plays the light again, from dark, as opening a page does.
+    final active = TickerMode.valuesOf(context).enabled;
+    if (active && !_active && _hasLight && !_reduce) {
+      _cancel();
+      _ran = false;
+      _seen = false;
+      _lit = _dark;
+      _dusty = null;
+      _share = 0;
+      _arcMs = 0;
+    }
+    _active = active;
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+    _watch();
+  }
+
+  /// Looks again every quarter second until the window has been seen: a page that is still sliding in, or a card further down
+  /// the page than the scrolling list that holds it, is not on screen yet when it is built.
+  void _watch() {
+    if (_ran || _seen || _poll != null) return;
+    var left = 240; // a minute
+    _poll = Timer.periodic(const Duration(milliseconds: 250), (t) {
+      if (!mounted || _ran || _seen || --left <= 0) {
+        t.cancel();
+        _poll = null;
+        return;
+      }
+      if (_active) _check();
+    });
   }
 
   @override
@@ -154,7 +189,7 @@ class _AppearWindowState extends State<AppearWindow> with TickerProviderStateMix
     final tier = widget.size >= 140 ? GlassTier.full : GlassTier.small;
     final GlassSweep? prepared;
     try {
-      prepared = await GlassSweep.prepare(widget.base, widget.lit, rest: restStarted, tier: tier);
+      prepared = await GlassSweep.prepare(widget.base, widget.lit, rest: _rest, tier: tier);
     } catch (_) {
       if (run == _run) _settle();
       return;
@@ -186,7 +221,7 @@ class _AppearWindowState extends State<AppearWindow> with TickerProviderStateMix
       _dusty = widget.dusty;
     });
     try {
-      await windowImage(widget.base, widget.lit, widget.dusty, rest: restStarted, tier: tier);
+      await windowImage(widget.base, widget.lit, widget.dusty, rest: _rest, tier: tier);
     } catch (_) {}
     await Future<void>.delayed(const Duration(milliseconds: 50));
     if (!mounted || run != _run) return;
@@ -196,6 +231,7 @@ class _AppearWindowState extends State<AppearWindow> with TickerProviderStateMix
 
   @override
   void dispose() {
+    _poll?.cancel();
     _cancel();
     _scroll?.removeListener(_check);
     super.dispose();
@@ -205,7 +241,7 @@ class _AppearWindowState extends State<AppearWindow> with TickerProviderStateMix
   Widget build(BuildContext context) {
     final sweep = _sweep?.image;
     if (widget.mini) {
-      return MiniWindow(base: widget.base, lit: _lit, dusty: _dusty, size: widget.size, started: widget.started, label: widget.label, motion: widget.beam, sweep: sweep);
+      return MiniWindow(base: widget.base, lit: _lit, dusty: _dusty, size: widget.size, started: widget.started, label: widget.label, motion: widget.beam, glow: widget.glow, sweep: sweep);
     }
     return TweenAnimationBuilder<double>(
       tween: Tween(end: _share),

@@ -22,19 +22,27 @@ const _fade = 400; // ms each pane takes to come up
 /// The panes [lit] lights, in the order the light reaches them: question by question, each in its sweep order.
 List<int> sweepIds(Glass d, List<double> lit) => _sweep(d, lit, null).ids;
 
-/// The panes lit by [lit] but not by [from], in sweep order, and where each question's new panes end (indexes into ids).
+/// The panes lit by [lit] but not by [from], in the order the sweep reaches them (clockwise from 12 o'clock), and where a
+/// finished item's glass ends (indexes into ids).
 ({List<int> ids, Set<int> ends}) _sweep(Glass d, List<double> lit, List<double>? from) {
-  final p = d.flat.length, n = lit.length;
-  final ids = <int>[];
+  final c = d.centres;
+  if (c == null) return (ids: const <int>[], ends: const <int>{});
+  final order = clockwiseOrder(d.count, c);
+  final had = from == null ? 0 : panesLit(d.count, from);
+  final on = panesLit(d.count, lit);
+  if (on <= had) return (ids: const <int>[], ends: const <int>{});
+  final ids = order.sublist(had, on.clamp(0, order.length));
+  // An item whose glass is now whole: the pane that completes it gets a firmer tap.
+  final n = lit.length;
   final ends = <int>{};
+  var sum = 0.0;
   for (var i = 0; i < n; i++) {
-    final own = sweepOrder(d.flat.sublist((i * p) ~/ n, ((i + 1) * p) ~/ n), d.centres);
-    final had = from == null || i >= from.length ? 0 : (from[i].clamp(0.0, 1.0) * own.length).round();
-    final on = (lit[i].clamp(0.0, 1.0) * own.length).round();
-    if (on <= had) continue;
-    ids.addAll(own.sublist(had, on));
-    // A question whose glass is now whole: its last pane gets a firmer tap.
-    if (on == own.length) ends.add(ids.length - 1);
+    sum += lit[i].clamp(0.0, 1.0);
+    final was = from != null && i < from.length && from[i] >= 1;
+    if (lit[i] >= 1 && !was) {
+      final at = (sum / n * d.count + 1e-9).floor() - 1 - had;
+      if (at >= 0 && at < ids.length) ends.add(at);
+    }
   }
   return (ids: ids, ends: ends);
 }

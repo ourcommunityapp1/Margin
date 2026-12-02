@@ -191,10 +191,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/courses',
               builder: (_, _) => const CoursesScreen(),
-              routes: [GoRoute(path: ':id', builder: (_, s) => CourseScreen(id: s.pathParameters['id']!))],
+              routes: [GoRoute(path: ':id', builder: (_, s) => _Solid(CourseScreen(id: s.pathParameters['id']!)))],
             ),
-            GoRoute(path: '/item/:id', builder: (_, s) => ItemScreen(id: s.pathParameters['id']!)),
-            GoRoute(path: '/discover', builder: (_, _) => const DiscoverScreen()),
+            GoRoute(path: '/item/:id', builder: (_, s) => _Solid(ItemScreen(id: s.pathParameters['id']!))),
+            GoRoute(path: '/discover', builder: (_, _) => const _Solid(DiscoverScreen())),
           ]),
           StatefulShellBranch(routes: [GoRoute(path: '/progress', builder: (_, _) => const ProgressScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/friends', builder: (_, _) => const FriendsScreen())]),
@@ -212,6 +212,19 @@ CustomTransitionPage<void> _fade(GoRouterState state, Widget child) => CustomTra
       reverseTransitionDuration: const Duration(milliseconds: 200),
       transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
     );
+
+/// A page pushed over another (a course, a verse, Discover) paints its own background. The screens themselves are see-through
+/// (the shared photo sits behind the whole app), so without this the page underneath showed through while swiping back.
+class _Solid extends ConsumerWidget {
+  const _Solid(this.child);
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Stack(
+        fit: StackFit.expand,
+        children: [KBackground(now: ref.watch(clockProvider)()), child],
+      );
+}
 
 const _tabs = [
   KTab('Today', KIcons.today),

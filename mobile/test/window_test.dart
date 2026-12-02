@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:convert';
 import 'dart:io';
@@ -200,23 +201,40 @@ void main() {
     }
   });
 
-  test('a part-way question lights one connected patch, never more than earned', () {
-    final m = pieces('gospel');
-    final flat = [for (final q in m['questions'] as List) ...(q as List).cast<int>()];
-    final centres = [for (final c in m['centres'] as List) [(c[0] as num).toDouble(), (c[1] as num).toDouble()]];
-    final state = paneStates(count: m['count'] as int, flat: flat, lit: [0.5, 0, 0, 0, 0, 0], centres: centres);
-    final own = flat.sublist(0, flat.length ~/ 6);
-    final on = own.where((id) => state[id] == 1).length;
-    expect(on, (own.length * 0.5).round());
-    expect(state.where((s) => s != 0).length, on, reason: 'only that question lights');
+  test('a window lights as one wedge from 12 o’clock, clockwise, never more than earned', () {
+    for (final name in ['gospel', 'rose-chartres', 'psalm-23']) {
+      final m = pieces(name);
+      final centres = [for (final c in m['centres'] as List) [(c[0] as num).toDouble(), (c[1] as num).toDouble()]];
+      final count = m['count'] as int;
+      final flat = [for (final q in m['questions'] as List) ...(q as List).cast<int>()];
+      double angle(int id) => (math.atan2(centres[id - 1][1] - 0.5, centres[id - 1][0] - 0.5) + math.pi / 2 + 2 * math.pi) % (2 * math.pi);
+      // One of five learned lights a fifth of the glass, whichever verse it is.
+      for (final lit in [
+        [1.0, 0.0, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0, 0.0],
+        [0.5, 0.5, 0.0, 0.0, 0.0],
+      ]) {
+        final state = paneStates(count: count, flat: flat, lit: lit, centres: centres);
+        final on = [for (var id = 1; id <= count; id++) if (state[id] != 0) id];
+        expect(on.length, panesLit(count, lit), reason: name);
+        expect(on.length, lessThanOrEqualTo((lit.reduce((a, b) => a + b) / lit.length * count).floor() + 0), reason: '$name: never more than earned');
+        // Every lit pane comes before every dark one going clockwise from the top.
+        final maxLit = on.map(angle).reduce(math.max);
+        final minDark = [for (var id = 1; id <= count; id++) if (state[id] == 0) angle(id)].reduce(math.min);
+        expect(maxLit, lessThanOrEqualTo(minDark + 1e-9), reason: '$name: the lit part is one wedge from the top');
+      }
+      expect(panesLit(count, [0, 0, 0, 0, 0]), 0);
+      expect(panesLit(count, [1, 1, 1, 1, 1]), count);
+    }
   });
 
-  test('a sweep lights exactly the panes the still window shows, question by question in sweep order', () {
+  test('a sweep lights exactly the panes the still window shows, clockwise from the top', () {
     final m = pieces('gospel');
     final flat = [for (final q in m['questions'] as List) ...(q as List).cast<int>()];
     final centres = [for (final c in m['centres'] as List) [(c[0] as num).toDouble(), (c[1] as num).toDouble()]];
     final count = m['count'] as int;
     final g = Glass(0, Uint8List(0), Uint8List(0), flat, count, const {}, centres);
+    final order = clockwiseOrder(count, centres);
     for (final lit in [
       [1.0, 0.5, 0.0, 0.0, 0.0, 0.0],
       [1.0, 1.0, 1.0, 0.25, 0.0, 0.0],
@@ -225,10 +243,10 @@ void main() {
       final still = paneStates(count: count, flat: flat, lit: lit, centres: centres);
       expect(ids.toSet(), {for (var id = 1; id <= count; id++) if (still[id] == 1) id});
       expect(ids.toSet().length, ids.length, reason: 'each pane once');
-      // The first question's panes all come before the second's.
-      final firstOwn = flat.sublist(0, flat.length ~/ 6).toSet();
-      final lastOfFirst = ids.lastIndexWhere(firstOwn.contains);
-      expect(ids.take(lastOfFirst + 1).every(firstOwn.contains), isTrue);
+      expect(ids, order.take(ids.length).toList(), reason: 'in clockwise order from the top');
     }
+    // Lit further from where it already was: only the new panes, picking up where the sweep left off.
+    final more = sweepIds(g, const [1, 1, 0, 0, 0, 0]);
+    expect(more, order.sublist(0, more.length));
   });
 }
