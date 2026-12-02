@@ -154,7 +154,7 @@ class _SnapRow extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         final cw = ((c.maxWidth - _gap) / 1.25).floorToDouble();
-      final full = c.maxWidth + left + right;
+        final full = c.maxWidth + left + right;
         return _Bleed(
           left: left,
           right: right,
@@ -162,7 +162,7 @@ class _SnapRow extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             physics: _SnapPhysics(count: cards.length, extent: cw + _gap, card: cw, lead: left + 4),
             // The first card starts under the shelf's title (the title has 4 px of its own); room at the end so the last card can centre.
-              padding: EdgeInsets.fromLTRB(left + 4, 0, (full - cw) / 2, 4),
+            padding: EdgeInsets.fromLTRB(left + 4, 0, (full - cw) / 2, 4),
             clipBehavior: Clip.none,
             child: IntrinsicHeight(
               child: Row(
@@ -257,9 +257,9 @@ class _SnapPhysics extends ScrollPhysics {
 
   /// The first card rests with its left edge under the shelf's title; every other card rests in the middle of the screen.
   List<double> _targets(ScrollMetrics m) => [
-        for (var i = 0; i < count; i++)
-          i == 0 ? m.minScrollExtent : (lead + i * extent + card / 2 - m.viewportDimension / 2).clamp(m.minScrollExtent, m.maxScrollExtent),
-      ];
+    for (var i = 0; i < count; i++)
+      i == 0 ? m.minScrollExtent : (lead + i * extent + card / 2 - m.viewportDimension / 2).clamp(m.minScrollExtent, m.maxScrollExtent),
+  ];
 
   @override
   Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
@@ -363,88 +363,93 @@ class _ShelfCard extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 2),
-                        DecoratedBox(
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(color: Color(0xFF0B0D0F), spreadRadius: 4),
-                              BoxShadow(color: Color(0x24FFC88C), blurRadius: 34),
-                            ],
-                          ),
-                          child: AppearWindow(
-                            mini: true,
-                            glow: true,
-                            base: w.base,
-                            lit: w.lit,
-                            dusty: w.dusty,
-                            share: w.share,
-                            size: 150,
-                            started: w.started,
-                            beam: CircleMotion(delay: delay),
-                            label: label,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        if (kicker != null) ...[
-                          Text(
-                            kicker!,
-                            textAlign: TextAlign.center,
-                            style: sans(12.5, weight: FontWeight.w600, color: const Color(0xFFA9A196)),
-                          ),
-                          const SizedBox(height: 6),
-                        ],
-                        Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: serif(22, weight: FontWeight.w500, color: _ink, height: 1.2),
-                        ),
-                        if (sub != null) ...[
-                          const SizedBox(height: 6),
-                          // Two lines, always (the cards in a row line up).
-                          ConstrainedBox(
-                            constraints: BoxConstraints(minHeight: MediaQuery.textScalerOf(context).scale(14) * 1.45 * 2),
-                            child: Text(
-                              sub!,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: sans(14, color: const Color(0xFFCFC8BB), height: 1.45),
-                            ),
-                          ),
-                        ],
-                        const Spacer(),
-                        if (share != null) ...[
-                          const SizedBox(height: 8),
-                          FractionallySizedBox(
-                            widthFactor: 0.7,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(9),
-                              child: LinearProgressIndicator(
-                                value: share!.clamp(0, 1),
-                                minHeight: 5,
-                                backgroundColor: const Color(0x1FFFFFFF),
-                                color: _cream,
-                              ),
-                            ),
-                          ),
-                        ],
-                        if (action != null) ...[
-                          const SizedBox(height: 10),
+                    // Full width, so the column is centred on the card whatever its words: inside a Stack a column only
+                    // as wide as its widest line is pinned to the left, and short cards sat off to one side.
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 2),
                           DecoratedBox(
-                            decoration: BoxDecoration(color: _cream, borderRadius: BorderRadius.circular(99)),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                              child: Text(
-                                action!,
-                                style: sans(14.5, weight: FontWeight.w700, color: const Color(0xFF15181B)),
-                              ),
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(color: Color(0xFF0B0D0F), spreadRadius: 4),
+                                BoxShadow(color: Color(0x24FFC88C), blurRadius: 34),
+                              ],
+                            ),
+                            child: AppearWindow(
+                              mini: true,
+                              glow: true,
+                              base: w.base,
+                              lit: w.lit,
+                              dusty: w.dusty,
+                              share: w.share,
+                              size: 150,
+                              started: w.started,
+                              beam: CircleMotion(delay: delay),
+                              label: label,
                             ),
                           ),
+                          const SizedBox(height: 14),
+                          if (kicker != null) ...[
+                            Text(
+                              kicker!,
+                              textAlign: TextAlign.center,
+                              style: sans(12.5, weight: FontWeight.w600, color: const Color(0xFFA9A196)),
+                            ),
+                            const SizedBox(height: 6),
+                          ],
+                          Text(
+                            title,
+                            textAlign: TextAlign.center,
+                            style: serif(22, weight: FontWeight.w500, color: _ink, height: 1.2),
+                          ),
+                          if (sub != null) ...[
+                            const SizedBox(height: 6),
+                            // Two lines, always (the cards in a row line up).
+                            ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: MediaQuery.textScalerOf(context).scale(14) * 1.45 * 2),
+                              child: Text(
+                                sub!,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: sans(14, color: const Color(0xFFCFC8BB), height: 1.45),
+                              ),
+                            ),
+                          ],
+                          const Spacer(),
+                          if (share != null) ...[
+                            const SizedBox(height: 8),
+                            FractionallySizedBox(
+                              widthFactor: 0.7,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(9),
+                                child: LinearProgressIndicator(
+                                  value: share!.clamp(0, 1),
+                                  minHeight: 5,
+                                  backgroundColor: const Color(0x1FFFFFFF),
+                                  color: _cream,
+                                ),
+                              ),
+                            ),
+                          ],
+                          if (action != null) ...[
+                            const SizedBox(height: 10),
+                            DecoratedBox(
+                              decoration: BoxDecoration(color: _cream, borderRadius: BorderRadius.circular(99)),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                child: Text(
+                                  action!,
+                                  style: sans(14.5, weight: FontWeight.w700, color: const Color(0xFF15181B)),
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ],
