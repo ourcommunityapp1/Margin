@@ -54,3 +54,26 @@ Owner's list, added 2026-11-27. Each item says how big it is and what can be don
 ## Verse shelves (added 2026-11-28)
 
 Two hand-picked shelves of single verses on the Learn tab ("Most-loved verses", "For hard days"), chosen on their own merits, not by course (`src/heir/content/verse-shelves.ts`). They use only verses already in the app, with their verified NASB 2020 text. **Next:** add well-loved verses that are in no course yet (for example Romans 8:28, Jeremiah 29:11, Joshua 1:9, Philippians 4:13, Isaiah 40:31, Psalm 46:1, Romans 12:2, 2 Timothy 3:16–17, Matthew 28:19–20). Each needs its exact NASB 2020 text checked against the publisher (the same check as the existing courses) and a meaning question, so it is a content task, not a code task.
+
+## Development cycle after TestFlight (added 2026-12-03, owner's brief; audited, nothing built yet)
+
+Owner's notes on the brief: **Rescue is set aside** (there is no Rescue feature in the app; ignore that item). **Stones: use the real stone photos we had before** (`docs/memory/awards/stones/`, removed from the site 2026-11-28). The audit is the Mac session's reply of 2026-12-03.
+
+### Confirmed bugs
+19. **A review the morning after an evening session doesn't count.** `replayParts` (`mobile/lib/engine/memory.dart`, and `src/heir/memory.ts`) compares the last review's **UTC** date (`m.last.substring(0, 10)`) with the session's **local** day. In U.S. time zones any session after about 6 pm is stamped with tomorrow's UTC date, so the next day's first review is skipped as "already reviewed today". Likely the main cause of "reviewing doesn't raise strength". *Fix: compare local days; test with a Central-time evening then morning.*
+20. **The day starts at midnight; it should start at 3 am** (owner, 2026-12-03). Today, "days kept", "one review per day" and the plan all use `localDay` (midnight), while the evening session already treats midnight–3 am as the night before, so they disagree. Also Today doesn't rebuild when the app is left open across the change of day. *Fix: one `dayOf(now)` = local date of (now − 3 h) used everywhere, website too; Today refreshes on resume and at the boundary.*
+21. **"Min this week" is a rolling 7 days of answer time.** Make it the calendar week (Sunday to Saturday, matching "days kept", which rests on Sunday; confirm) with the dates shown ("Nov 30 – Dec 6"). *Fix.*
+
+### Requested fixes (small)
+22. **"Perfect" isn't yellow.** Gold `#F1C46B` also means the Gold level. Proposal: the app's green (`#93D3B0`, brighter) with the star, so "perfect" reads as "right, fully". *Fix after the owner picks.*
+23. **Stone level looks like Silver.** Owner: use the real stone photos. Those photos are gems (carnelian, topaz, sapphire, emerald, amethyst, rock crystal, diamond) from an earlier 7-gem scheme; only Diamond matches today's Stone/Bronze/Silver/Gold/Diamond. *Decision: bring back gem names with their photos, or find licensed photos of stone, bronze, silver, gold and diamond.*
+
+### Features (need a decision or mockup first)
+24. **Any verse in the Bible.** The YouVersion API can return any NASB passage by reference; our `/api/heir/verse` only serves listed verses (by design, for the licence). Reference lookup ("John 3:16–18") is feasible once the licence question is answered. **Word search across the whole Bible is not**: the text may not be stored, and no YouVersion search endpoint is confirmed. *Ask Lockman/YouVersion (draft email in `docs/seo/research/bible-text-licensing.md`); then mockup.*
+25. **Personal verses.** Mostly built: "Learn it" on any verse adds it to the plan on its own (`plan.verses`), and it uses the same engine. Missing: a "My verses" place on Learn, and verses from outside courses (needs 24). Window progress already ignores them? *Check, then mockup.*
+26. **Passage as one unit (John 3:16–18).** The engine already learns long items in parts (`PartMem`), so a passage fits the model. *Mockups of the five screens first, as the brief asks.*
+27. **Larger Catechism: 10 of 196 questions.** Text and proof texts from the 1647 printing (Creeds.json); each item needs chunks for adult and child, and meaning questions reviewed by the owner. *Content task, large; in batches.*
+28. **Quotes as their own screens between steps, by theme.** 43 published notes today, shown beside a right answer and on the verse page, each tied to its item. A theme index (glory, sin, grace…) and a standalone screen are new. *Mockup + content rules (ADR-007 already sets them).*
+29. **Westminster course: the current window above the title; windows tappable** to the existing Window Detail (`/window/:id?part=`). *Small; reuse.*
+30. **Window Detail history.** Each window already has place, photographer and licence (`pieces.json` credit). Note: the three Westminster windows are crops of **one** window (Good Shepherd, St Barnabas, Mount Eden, Auckland), and Psalm 23 is another Good Shepherd (Christ Church, Blacklands, Hastings). History must be researched and sourced; nothing invented. *Content task.*
+31. **Community.** Built: friends, requests, profiles, leaderboard, invite. Owner wants accountability and encouragement, not a feed. *Audit + recommendation before building.*
