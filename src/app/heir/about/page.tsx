@@ -9,6 +9,15 @@ const PHOTOS = [
   { when: 'Night', who: 'Giles Laurent', license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:036_Milky_Way_during_Perseids_seen_from_Oeschinensee_with_water_reflections_Photo_by_Giles_Laurent.jpg' },
 ];
 
+// The five levels' stones: close-up square crops of each material (shared under the same licenses).
+const LEVEL_PHOTOS = [
+  { name: 'Stone', what: 'Close-up of granite', who: 'Kevin Walsh', license: 'CC BY 2.0', page: 'https://commons.wikimedia.org/wiki/File:French_granite.jpg' },
+  { name: 'Bronze', what: 'Close-up of a bronze sculpture', who: 'Titus Tscharntke', license: 'Public domain', page: 'https://commons.wikimedia.org/wiki/File:Sculpture_bronze_texture.jpg' },
+  { name: 'Silver', what: 'Close-up of a silver bar', who: 'Ssr', license: 'CC BY-SA 3.0', page: 'https://commons.wikimedia.org/wiki/File:Uralelectromed_silver_bar_2016_Ag_99_99.jpg' },
+  { name: 'Gold', what: 'Close-up of a gold ingot', who: 'Szaaman', license: 'Public domain', page: 'https://commons.wikimedia.org/wiki/File:Gold_Ingot_on_white_background.jpg' },
+  { name: 'Diamond', what: 'Close-up of a round brilliant-cut diamond', who: 'Petragems', license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Round_Brilliant_Cut_Diamond.jpg' },
+];
+
 // The stained-glass windows, cut into panes for each course (round crops, shared under the same licenses).
 const WINDOWS = [
   { name: 'The Good Shepherd', place: 'St Barnabas Church, Mount Eden, Auckland', who: 'Bjankuloski06', license: 'CC BY 4.0', page: 'https://commons.wikimedia.org/wiki/File:Good_Shepherd_staned-glass_window,_St_Barnabas,_Mt_Eden.jpg' },
@@ -72,6 +81,14 @@ export default function About() {
               <span><b>{p.alt}</b> · {p.who}</span><span style={{ color: 'var(--muted)', fontSize: 14 }}>{p.license}</span>
             </div>
           )
+        ))}
+      </section>
+      <section className="hr-card" style={{ padding: '6px 22px' }}>
+        <h2 className="hr-label" style={{ margin: '14px 0 4px' }}>Level stones (square crops), from Wikimedia Commons</h2>
+        {LEVEL_PHOTOS.map((p) => (
+          <a key={p.page} className="hr-row" href={p.page} target="_blank" rel="noopener noreferrer">
+            <span><b>{p.name}</b> · {p.what} · {p.who}</span><span style={{ color: 'var(--muted)', fontSize: 14 }}>{p.license}</span>
+          </a>
         ))}
       </section>
     </main>

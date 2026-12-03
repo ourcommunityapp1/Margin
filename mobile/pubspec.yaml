@@ -73,6 +73,7 @@ flutter:
     - assets/content/content.json
     - assets/content/notes.json
     - assets/images/
+    - assets/images/stones/
     - assets/photos/dawn/
     - assets/photos/dusk/
     - assets/glass/chartres-m1/

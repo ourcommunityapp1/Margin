@@ -31,6 +31,15 @@ final todayPhotos = [
   for (final p in [...today.dawnPhotos, ...today.duskPhotos]) _Credit(p.alt, p.who, p.license, p.page ?? ''),
 ];
 
+// The five levels' stones: close-up square crops of each material (shared under the same licenses).
+final levelPhotos = [
+  _Credit('Stone', 'Kevin Walsh', 'CC BY 2.0', '${_wiki}French_granite.jpg', 'Close-up of granite'),
+  _Credit('Bronze', 'Titus Tscharntke', 'Public domain', '${_wiki}Sculpture_bronze_texture.jpg', 'Close-up of a bronze sculpture'),
+  _Credit('Silver', 'Ssr', 'CC BY-SA 3.0', '${_wiki}Uralelectromed_silver_bar_2016_Ag_99_99.jpg', 'Close-up of a silver bar'),
+  _Credit('Gold', 'Szaaman', 'Public domain', '${_wiki}Gold_Ingot_on_white_background.jpg', 'Close-up of a gold ingot'),
+  _Credit('Diamond', 'Petragems', 'CC BY-SA 4.0', '${_wiki}Round_Brilliant_Cut_Diamond.jpg', 'Close-up of a round brilliant-cut diamond'),
+];
+
 // The stained-glass windows, cut into panes for each course (round crops, shared under the same licenses).
 const windows = [
   _Credit('The Good Shepherd', 'Bjankuloski06', 'CC BY 4.0', '${_wiki}Good_Shepherd_staned-glass_window,_St_Barnabas,_Mt_Eden.jpg', 'St Barnabas Church, Mount Eden, Auckland'),
@@ -111,6 +120,7 @@ class AboutScreen extends StatelessWidget {
         _Section('Stained-glass windows, from Wikimedia Commons', windows),
         _Section('Background photos (softened), from Wikimedia Commons', photos),
         _Section('Sunrise and night photos on Today', todayPhotos),
+        _Section('Level stones (square crops), from Wikimedia Commons', levelPhotos),
         _Section('Typefaces', fonts),
       ],
     );

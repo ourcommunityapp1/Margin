@@ -1,5 +1,5 @@
-// A level's gem (ui/stone.tsx, .hr-stone.gem): Stone, Bronze, Silver, Gold or Diamond, drawn from its colours in
-// engine/tiers.dart. Level 0 is a dashed outline; an overdue item's gem fades until its next good review.
+// A level's gem (ui/stone.tsx, .hr-stone.gem): Stone, Bronze, Silver, Gold or Diamond, a photo of the real material over
+// its colours from engine/tiers.dart. Level 0 is a dashed outline; an overdue item's gem fades until its next good review.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -35,27 +35,9 @@ class KStone extends StatelessWidget {
       child: ClipRRect(
         borderRadius: r,
         child: Stack(fit: StackFit.expand, children: [
-          if (tier.id == 'diamond') ...[
-            // Two flat facets of light, as on the website.
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, stops: [0, 0.18, 0.18, 1],
-                    colors: [Color(0xD9FFFFFF), Color(0xD9FFFFFF), Color(0x00FFFFFF), Color(0x00FFFFFF)]),
-              ),
-            ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, stops: [0, 0.22, 0.22, 1],
-                    colors: [Color(0x59FFFFFF), Color(0x59FFFFFF), Color(0x00FFFFFF), Color(0x00FFFFFF)]),
-              ),
-            ),
-          ] else
-            // A soft highlight near the top left.
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(center: Alignment(-0.4, -0.52), radius: 0.65, colors: [Color(0xBFFFFFFF), Color(0x00FFFFFF)]),
-              ),
-            ),
+          // A close-up photo of the real material (assets/images/stones, credited on About). The drawn colours above show
+          // while it loads, and if it ever can't.
+          Image.asset('assets/images/stones/${tier.id}.jpg', fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox()),
           // The rim and a little shade at the bottom.
           DecoratedBox(
             decoration: BoxDecoration(
