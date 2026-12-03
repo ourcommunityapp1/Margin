@@ -27,10 +27,13 @@ void main() {
     }
   });
 
-  test('the background photos are credited, with their licences (the gems are drawn, so need none)', () {
+  test('the background photos and every level stone are credited, with their licences', () {
     expect(about.photos.map((p) => p.title), ['Dawn', 'Day', 'Dusk', 'Night']);
-    expect(Directory('assets/images/stones').existsSync(), isFalse);
-    for (final c in [...about.windows, ...about.photos, ...about.fonts]) {
+    // One photo per level, and each one credited.
+    final stones = Directory('assets/images/stones').listSync().whereType<File>().map((f) => f.uri.pathSegments.last).toSet();
+    expect(stones, {'stone.jpg', 'bronze.jpg', 'silver.jpg', 'gold.jpg', 'diamond.jpg'});
+    expect(about.levelPhotos.map((p) => p.title), ['Stone', 'Bronze', 'Silver', 'Gold', 'Diamond']);
+    for (final c in [...about.windows, ...about.photos, ...about.levelPhotos, ...about.fonts]) {
       expect(c.license, isNotEmpty);
       expect(c.page, startsWith('https://'));
     }
