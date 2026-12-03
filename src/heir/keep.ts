@@ -11,7 +11,7 @@ import { EXPERT, levelOf, RECALLED } from './levels.ts';
 import { itemParts, outAt, partMemories, strongUntil } from './memory.ts';
 import { itemWords } from './measures.ts';
 import { unitsFor } from './lesson.ts';
-import { keepFromLog, localDay, type Keep, type MemberProgress } from './progress.ts';
+import { DAY_STARTS_AT, keepFromLog, localDay, type Keep, type MemberProgress } from './progress.ts';
 import type { Item, Track } from './types.ts';
 
 const DAY = 86_400_000;
@@ -65,7 +65,8 @@ export function dayKeyIn(ms: number, tz?: string | null): string {
     try { f = new Intl.DateTimeFormat('en-CA', { timeZone: tz || undefined, year: 'numeric', month: '2-digit', day: '2-digit' }); } catch { f = null; }
     formats.set(zone, f);
   }
-  return f ? f.format(new Date(ms)) : localDay(new Date(ms));
+  // The learning day: it starts at 4 am in that zone, as everywhere else (progress.ts localDay).
+  return f ? f.format(new Date(ms - DAY_STARTS_AT * 3_600_000)) : localDay(new Date(ms));
 }
 
 /** Whether a missed recall (due by `deadline`, the end of the day after the miss) happened today or yesterday. */

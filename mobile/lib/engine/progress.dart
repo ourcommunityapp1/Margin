@@ -14,7 +14,7 @@ import 'models.dart';
 import 'observe.dart' show lightMark;
 import 'util.dart';
 
-export 'util.dart' show localDay;
+export 'util.dart' show localDay, dayStartsAt, dateKey, calendarWeek;
 
 /// How many answers the phone keeps (the account keeps them all).
 const logKeep = 1500;

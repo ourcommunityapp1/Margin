@@ -2,7 +2,7 @@
 // typical speed. Wraps FSRS-6 (ts-fsrs). Everything that asks "how well is this remembered?" asks here. See ADR-001.
 
 import { createEmptyCard, fsrs, generatorParameters, Rating, State, type Card, type Grade } from 'ts-fsrs';
-import { allowedMisses, type LogEntry, type SavedCard, type StepResult } from './progress.ts';
+import { allowedMisses, localDay, type LogEntry, type SavedCard, type StepResult } from './progress.ts';
 import { lightMark } from './observe.ts';
 
 /** Stamped on every answer with the chance the model gave just before it, so we can check the model is right. */
@@ -147,7 +147,7 @@ export function replayParts(entries: LogEntry[], start: Record<string, PartMem> 
     const isRecall = RECALL.has(e.kind);
     if (!isRecall && !lightMark([e])) continue;
     const key = `${e.part}|${e.at}`;
-    const s = sessions.get(key) ?? { part: e.part, at: e.at, day: e.day ?? e.at.slice(0, 10), marks: [], light: [] };
+    const s = sessions.get(key) ?? { part: e.part, at: e.at, day: e.day ?? localDay(new Date(e.at)), marks: [], light: [] };
     if (isRecall) s.marks.push(markOf(e as StepResult)); else s.light.push(e);
     sessions.set(key, s);
   }
@@ -164,7 +164,7 @@ export function replayParts(entries: LogEntry[], start: Record<string, PartMem> 
     }
     const m = mem[s.part];
     if (m && s.at <= m.last) continue;
-    if (seenDay.has(`${s.part}|${s.day}`) || (m && (m.last.slice(0, 10) === s.day))) continue;
+    if (seenDay.has(`${s.part}|${s.day}`) || (m && localDay(new Date(m.last)) === s.day)) continue;
     const at = new Date(s.at);
     const prev: Card | null = m
       ? { ...createEmptyCard(new Date(m.last)), stability: m.s, difficulty: m.d, reps: m.reps, lapses: m.lapses, state: m.state, last_review: new Date(m.last), due: new Date(Date.parse(m.last) + m.s * DAY) }

@@ -14,7 +14,7 @@
 
 import { unitsFor } from './lesson.ts';
 import { LIGHT_WEIGHT, lightPass } from './observe.ts';
-import { localDay, type LogEntry, type MemberProgress } from './progress.ts';
+import { dateKey, localDay, type LogEntry, type MemberProgress } from './progress.ts';
 import { relatedFor } from './related.ts';
 import type { Item, Track } from './types.ts';
 
@@ -202,9 +202,9 @@ export function shelf(items: Item[], p: MemberProgress): number[] {
 // counts; skipping one never breaks the run. A second skipped day in the same week does.
 
 const isSunday = (day: string) => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d).getDay() === 0; };
-const prevDay = (day: string) => { const [y, m, d] = day.split('-').map(Number); return localDay(new Date(y, m - 1, d - 1)); };
+const prevDay = (day: string) => { const [y, m, d] = day.split('-').map(Number); return dateKey(new Date(y, m - 1, d - 1)); };
 // The Monday that starts the week a day is in.
-const weekOf = (day: string) => { const [y, m, d] = day.split('-').map(Number); const w = new Date(y, m - 1, d); return localDay(new Date(y, m - 1, d - ((w.getDay() + 6) % 7))); };
+const weekOf = (day: string) => { const [y, m, d] = day.split('-').map(Number); const w = new Date(y, m - 1, d); return dateKey(new Date(y, m - 1, d - ((w.getDay() + 6) % 7))); };
 
 export function daysKept(days: string[], today: string): number {
   const set = new Set(days);

@@ -175,11 +175,11 @@ List<String> bedtimePicks(MemberProgress p, Set<String> itemIds, DateTime now) {
   return [...fresh.take(4), ...edge].take(5).toList();
 }
 
-String _eveningOf(DateTime d) => localDay(fromMs(d.millisecondsSinceEpoch - 3 * 3600000));
+String _eveningOf(DateTime d) => localDay(d);
 
 List<String>? nightOffer(MemberProgress p, Set<String> itemIds, DateTime now) {
   final h = now.toLocal().hour;
-  if (h < eveningFrom && h >= 3) return null;
+  if (h < eveningFrom && h >= dayStartsAt) return null;
   if (p.night != null && _eveningOf(DateTime.parse(p.night!.at)) == _eveningOf(now)) return null;
   final picks = bedtimePicks(p, itemIds, now);
   return picks.isNotEmpty ? picks : null;

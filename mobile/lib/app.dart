@@ -151,7 +151,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/you', pageBuilder: (_, s) => _fade(s, const YouScreen())),
       GoRoute(
         path: '/window/:id',
-        pageBuilder: (_, s) => _fade(s, WindowViewScreen(courseId: s.pathParameters['id']!, part: int.tryParse(s.uri.queryParameters['part'] ?? ''))),
+        pageBuilder: (_, s) => _fade(s, WindowViewScreen(courseId: s.pathParameters['id']!, part: int.tryParse(s.uri.queryParameters['part'] ?? ''), fromCourse: s.uri.queryParameters['from'] == 'course')),
       ),
       GoRoute(path: '/plan', pageBuilder: (_, s) => _fade(s, const PlanScreen())),
       GoRoute(path: '/profile', pageBuilder: (_, s) => _fade(s, ProfileScreen(next: s.uri.queryParameters['next']))),

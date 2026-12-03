@@ -23,7 +23,7 @@ import { bestDaysKept, daysKept, levelShown } from '@/heir/levels';
 import { TIERS, tierIndex } from '@/heir/tiers';
 import { MILESTONES, milestones, wordsIn } from '@/heir/measures';
 import { wordsHistory, type WordsPoint } from '@/heir/memory-history';
-import { localDay, memberProgress } from '@/heir/progress';
+import { calendarWeek, localDay, memberProgress } from '@/heir/progress';
 
 export default function Progress() {
   const { ready, household, progress, now } = useHeir();
@@ -68,11 +68,13 @@ export default function Progress() {
   const learnedUnits = new Set(mine.units);
   const isLearned = (i: (typeof startedItems)[number]) => unitsFor(i, me.track).every((u) => learnedUnits.has(u.key));
   const verseItems = startedItems.filter((i) => isVerse(i)), answerItems = startedItems.filter((i) => !isVerse(i));
-  const sinceWeek = now.getTime() - 7 * 86_400_000;
+  // This calendar week, Sunday to Saturday (the learning day starts at 4 am).
+  const week = calendarWeek(localDay(now));
+  const inWeek = (at: string) => { const d = localDay(new Date(at)); return d >= week.from && d <= week.to; };
   const glance = {
     verses: { learned: verseItems.filter(isLearned).length, total: verseItems.length },
     answers: { learned: answerItems.filter(isLearned).length, total: answerItems.length },
-    minutes: Math.round(mine.log.filter((e) => Date.parse(e.at) > sinceWeek).reduce((n, e) => n + Math.min(e.ms, 120_000), 0) / 60_000),
+    minutes: Math.round(mine.log.filter((e) => inWeek(e.at)).reduce((n, e) => n + Math.min(e.ms, 120_000), 0) / 60_000),
     goalMinutes: (household.plan?.minutes ?? DEFAULT_GOAL) * 6,
   };
   return (
@@ -83,7 +85,7 @@ export default function Progress() {
         <div className="hr-pg-chips" role="list" aria-label="At a glance">
           <RingChip frac={glance.verses.total ? glance.verses.learned / glance.verses.total : 0} value={String(glance.verses.learned)} label="Verses" color="#F3D8B6" />
           <RingChip frac={glance.answers.total ? glance.answers.learned / glance.answers.total : 0} value={String(glance.answers.learned)} label="Catechism" color="#9fb8e8" />
-          <RingChip frac={glance.goalMinutes ? Math.min(1, glance.minutes / glance.goalMinutes) : 0} value={String(glance.minutes)} label="Min this week" color="#b9e3b0" />
+          <RingChip frac={glance.goalMinutes ? Math.min(1, glance.minutes / glance.goalMinutes) : 0} value={String(glance.minutes)} label="Min this week" sub={week.label} color="#b9e3b0" />
           <RingChip frac={best ? Math.min(1, kept / best) : 0} value={String(kept)} label="Day streak" color="#e5b66a" />
         </div>
 
@@ -150,7 +152,7 @@ export default function Progress() {
 }
 
 // A small ring with a number inside, for the row at the top.
-function RingChip({ frac, value, label, color }: { frac: number; value: string; label: string; color: string }) {
+function RingChip({ frac, value, label, sub, color }: { frac: number; value: string; label: string; sub?: string; color: string }) {
   const r = 26, C = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
   return (
     <div className="hr-pg-chip" role="listitem">
@@ -159,6 +161,7 @@ function RingChip({ frac, value, label, color }: { frac: number; value: string; 
         <b>{value}</b>
       </span>
       {label}
+      {sub && <small style={{ display: 'block', fontSize: 10.5, opacity: 0.8 }}>{sub}</small>}
     </div>
   );
 }

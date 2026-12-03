@@ -170,3 +170,10 @@ The owner found windows lighting "in odd places". The old rule gave each verse i
 Please mirror it in `glass/light-motion.ts` (`sweepOrder`) and the places that call it.
 
 Other app fixes from the same report, in case the website has them: the light-up now plays **every time** a window comes into view (it used to play once per tab, and a page still sliding in could miss it); pushed pages paint their own background so the page behind no longer shows through on swipe-back; Learn's card rows centre every card; the lesson's done screen puts the buttons above the notes so a long note can't push them off the screen.
+
+## Update (2026-12-03, Mac): the day starts at 4 am; one-review-a-day bug; calendar week; Perfect is green
+Done on **both** sides (website files edited by the Mac session, all 203 website tests and the parity fixtures pass):
+- `localDay` (progress.ts / util.dart) is now the **learning day**: the local date of the moment less 4 hours (`DAY_STARTS_AT`). New `dateKey` for plain calendar arithmetic (the day before, the Monday of a week); `levels.ts` and `days-kept.tsx` use it. `keep.ts dayKeyIn` shifts by 4 hours in a named zone too, so "put it right by" deadlines end at 3:59:59 am.
+- **Bug fixed:** `replayParts` compared the last review's UTC date with the local day, so after an evening session (after about 6 pm in the U.S.) the next morning's first review was dropped. Both now compare learning days.
+- `calendarWeek(day)` (Sunday to Saturday, with a "Nov 29 – Dec 5" label). Progress's "Min this week" uses it and shows the dates.
+- "Perfect" feedback is bright green `#6FD69A` (heir.css), no longer gold. The window's gold arc is unchanged.

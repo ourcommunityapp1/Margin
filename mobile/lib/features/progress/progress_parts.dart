@@ -21,16 +21,19 @@ String fmtWords(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?
 
 /// A small ring with a number inside and a label under it (58 px, 3 px stroke, from 12 o'clock clockwise).
 class RingChip extends StatelessWidget {
-  const RingChip({super.key, required this.frac, required this.value, required this.label, required this.color});
+  const RingChip({super.key, required this.frac, required this.value, required this.label, this.sub, required this.color});
   final double frac;
   final String value, label;
+
+  /// A second, smaller line under the label (the week's dates).
+  final String? sub;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     final k = context.k;
     return Semantics(
-      label: '$label: $value',
+      label: '$label${sub == null ? '' : ', $sub'}: $value',
       excludeSemantics: true,
       child: Column(
         children: [
@@ -44,6 +47,7 @@ class RingChip extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(label, textAlign: TextAlign.center, style: sans(12, color: k.muted)),
+          if (sub != null) Text(sub!, textAlign: TextAlign.center, style: sans(10.5, color: k.muted.withValues(alpha: 0.8))),
         ],
       ),
     );

@@ -174,7 +174,7 @@ Map<String, PartMem> replayParts(List<LogEntry> entries, [Map<String, PartMem> s
     final isRecall = recallKinds.contains(e.kind);
     if (!isRecall && lightMark([e]) == null) continue;
     final key = '${e.part}|${e.at}';
-    final s = sessions[key] ?? _Sess(e.part!, e.at, e.day ?? e.at.substring(0, 10));
+    final s = sessions[key] ?? _Sess(e.part!, e.at, e.day ?? localDay(DateTime.parse(e.at)));
     if (isRecall) {
       s.marks.add(markOf(e));
     } else {
@@ -199,7 +199,7 @@ Map<String, PartMem> replayParts(List<LogEntry> entries, [Map<String, PartMem> s
     }
     final m = mem[s.part];
     if (m != null && s.at.compareTo(m.last) <= 0) continue;
-    if (seenDay.contains('${s.part}|${s.day}') || (m != null && m.last.substring(0, 10) == s.day)) continue;
+    if (seenDay.contains('${s.part}|${s.day}') || (m != null && localDay(DateTime.parse(m.last)) == s.day)) continue;
     final at = DateTime.parse(s.at);
     final prev = m != null
         ? FsrsCard(

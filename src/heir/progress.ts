@@ -114,8 +114,28 @@ export interface StepResult {
   p?: number;
 }
 
-export function localDay(d: Date): string {
+// A day of learning starts at 4 am, not midnight: a session at 1 am still counts for the evening before. Every day key in
+// the app comes from here (Today, days kept, the plan, one review a day, the week), so they all agree.
+export const DAY_STARTS_AT = 4;
+
+/** The learning day (YYYY-MM-DD) a moment belongs to: the phone's local date of that moment less 4 hours. */
+/** The plain calendar date (YYYY-MM-DD) of a local date, for counting days ("the day before", "the Monday of that week"). */
+export function dateKey(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** The calendar week (Sunday to Saturday) a learning day is in, as day keys, and its dates for showing ("Nov 30 – Dec 6"). */
+export function calendarWeek(day: string): { from: string; to: string; label: string } {
+  const [y, m, d] = day.split('-').map(Number);
+  const sun = new Date(y, m - 1, d - new Date(y, m - 1, d).getDay()), sat = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() + 6);
+  const f = (t: Date) => `${SHORT_MONTHS[t.getMonth()]} ${t.getDate()}`;
+  return { from: dateKey(sun), to: dateKey(sat), label: `${f(sun)} – ${f(sat)}` };
+}
+
+export function localDay(at: Date): string {
+  return dateKey(new Date(at.getTime() - DAY_STARTS_AT * 3_600_000));
 }
 
 const toCard = (s: SavedCard): Card => ({ ...s, due: new Date(s.due), last_review: s.last_review ? new Date(s.last_review) : undefined });

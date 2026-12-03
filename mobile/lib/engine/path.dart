@@ -66,7 +66,7 @@ int streak(List<String> days, String today) {
   final set = days.toSet();
   String step(String d) {
     final x = d.split('-').map(int.parse).toList();
-    return localDay(DateTime(x[0], x[1], x[2] - 1));
+    return dateKey(DateTime(x[0], x[1], x[2] - 1));
   }
 
   var d = set.contains(today) ? today : step(today);

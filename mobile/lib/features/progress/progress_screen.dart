@@ -82,8 +82,14 @@ class ProgressScreen extends ConsumerWidget {
     bool isLearned(Item i) => unitsFor(i, track).every((u) => learnedUnits.contains(u.key));
     final verseItems = startedItems.where(isVerse).toList(), answerItems = startedItems.where((i) => !isVerse(i)).toList();
     final versesLearned = verseItems.where(isLearned).length, answersLearned = answerItems.where(isLearned).length;
-    final sinceWeek = now.millisecondsSinceEpoch - 7 * 86400000;
-    final weekMinutes = (mine.log.where((e) => DateTime.parse(e.at).millisecondsSinceEpoch > sinceWeek).fold(0, (n, e) => n + math.min(e.ms, 120000).toInt()) / 60000).round();
+    // This calendar week, Sunday to Saturday (the learning day starts at 4 am).
+    final week = calendarWeek(localDay(now));
+    bool inWeek(String at) {
+      final d = localDay(DateTime.parse(at));
+      return d.compareTo(week.from) >= 0 && d.compareTo(week.to) <= 0;
+    }
+
+    final weekMinutes = (mine.log.where((e) => inWeek(e.at)).fold(0, (n, e) => n + math.min(e.ms, 120000).toInt()) / 60000).round();
     final goalMinutes = (plan?.minutes ?? defaultGoal) * 6;
 
     return KPage(
@@ -97,7 +103,7 @@ class ProgressScreen extends ConsumerWidget {
             children: [
               Expanded(child: RingChip(frac: verseItems.isEmpty ? 0 : versesLearned / verseItems.length, value: '$versesLearned', label: 'Verses', color: const Color(0xFFF3D8B6))),
               Expanded(child: RingChip(frac: answerItems.isEmpty ? 0 : answersLearned / answerItems.length, value: '$answersLearned', label: 'Catechism', color: const Color(0xFF9FB8E8))),
-              Expanded(child: RingChip(frac: goalMinutes > 0 ? math.min(1, weekMinutes / goalMinutes) : 0, value: '$weekMinutes', label: 'Min this week', color: const Color(0xFFB9E3B0))),
+              Expanded(child: RingChip(frac: goalMinutes > 0 ? math.min(1, weekMinutes / goalMinutes) : 0, value: '$weekMinutes', label: 'Min this week', sub: week.label, color: const Color(0xFFB9E3B0))),
               Expanded(child: RingChip(frac: best > 0 ? (kept / best).clamp(0, 1).toDouble() : 0, value: '$kept', label: 'Day streak', color: const Color(0xFFE5B66A))),
             ],
           ),

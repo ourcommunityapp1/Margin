@@ -7,7 +7,7 @@
 // Practice picks the questions most likely to have slipped first, weighted toward ones you've missed.
 
 import { groupsOf, lockInsWaiting, nextActivity, unitsFor, unitText, type Group, type Unit } from './lesson.ts';
-import { localDay, waitingForSleep, type MemberProgress } from './progress.ts';
+import { DAY_STARTS_AT, localDay, waitingForSleep, type MemberProgress } from './progress.ts';
 import type { Item, Track } from './types.ts';
 
 const DAY = 86_400_000;
@@ -155,10 +155,10 @@ export function bedtimePicks(p: MemberProgress, itemIds: Set<string>, now: Date)
   return [...fresh.slice(0, 4), ...edge].slice(0, 5);
 }
 // The evening the night belongs to: before 3 am counts as the evening before.
-const eveningOf = (d: Date) => localDay(new Date(d.getTime() - 3 * 3_600_000));
+const eveningOf = (d: Date) => localDay(d);
 export function nightOffer(p: MemberProgress, itemIds: Set<string>, now: Date): string[] | null {
   const h = now.getHours();
-  if (h < EVENING_FROM && h >= 3) return null;
+  if (h < EVENING_FROM && h >= DAY_STARTS_AT) return null;
   if (p.night && eveningOf(new Date(p.night.at)) === eveningOf(now)) return null;
   const picks = bedtimePicks(p, itemIds, now);
   return picks.length ? picks : null;

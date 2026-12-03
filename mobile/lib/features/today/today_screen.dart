@@ -3,6 +3,8 @@
 // today". The rest of the day is quiet rows (not tappable): what's up next, then what follows, then "This evening", then Done.
 // The plan is made once a day (engine/dayplan.dart). See docs/memory/ADR-002.
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -68,7 +70,37 @@ class TodayScreen extends ConsumerStatefulWidget {
   ConsumerState<TodayScreen> createState() => _TodayScreenState();
 }
 
-class _TodayScreenState extends ConsumerState<TodayScreen> {
+class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingObserver {
+  // The day changes at 4 am. Today redraws (and so plans the new day) when it does, with the app open, and when the app comes
+  // back after the day has changed.
+  Timer? _tick;
+  String? _shownDay;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _tick = Timer.periodic(const Duration(minutes: 1), (_) => _checkDay());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkDay();
+  }
+
+  void _checkDay() {
+    if (!mounted) return;
+    final day = localDay(ref.read(clockProvider)());
+    if (_shownDay != null && day != _shownDay) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
   /// Makes the day's plan once, the first time Today opens on a new day; adds a fix found later in the day at the end.
   void _ensurePlan() {
     final me = ref.read(meProvider);
@@ -112,6 +144,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final mine = ref.watch(myProgressProvider);
     final keep = ref.watch(keepProvider);
     final now = ref.watch(clockProvider)();
+    _shownDay = localDay(now);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _ensurePlan();
     });
@@ -148,8 +181,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         ? planner.morningPicks(mine, focusIds, now)
         : const <String>[];
     final rise = riseItems.isNotEmpty ? riseItems : null;
-    final nightOpen = hour >= planner.eveningFrom || hour < 3;
-    String eveningOf(DateTime d) => localDay(d.subtract(const Duration(hours: 3)));
+    final nightOpen = hour >= planner.eveningFrom || hour < dayStartsAt;
+    String eveningOf(DateTime d) => localDay(d);
     final nightDone = mine.night != null && eveningOf(DateTime.parse(mine.night!.at)) == eveningOf(now);
     List<String>? nightFallback() {
       final m = planner.morningPicks(mine, focusIds, now);

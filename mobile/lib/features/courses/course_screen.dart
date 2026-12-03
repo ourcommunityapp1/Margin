@@ -36,10 +36,15 @@ class CourseScreen extends ConsumerWidget {
     final k = context.k;
     final course = getCourse(id);
     if (course == null) {
-      return KPage(children: [
-        Align(alignment: Alignment.centerLeft, child: KBack(label: 'Courses', onPressed: () => context.go('/courses'))),
-        const KComingCard('We couldn’t find that course.'),
-      ]);
+      return KPage(
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: KBack(label: 'Courses', onPressed: () => context.go('/courses')),
+          ),
+          const KComingCard('We couldn’t find that course.'),
+        ],
+      );
     }
     final items = courseItems(course);
     final parts = courseParts(course);
@@ -52,10 +57,11 @@ class CourseScreen extends ConsumerWidget {
     // Strength of each learned question or verse (always shown, practised today or not), and the course's four numbers.
     final learnedUnits = mine.units.toSet();
     final mems = partMemories(mine.log, mine.partSnap);
-    final learnedItems = [for (final i in items) if (unitsFor(i, track).every((u) => learnedUnits.contains(u.key))) i];
-    final strengthOf = <String, double?>{
-      for (final i in learnedItems) i.id: itemStrength(mine, i.id, now, mems),
-    };
+    final learnedItems = [
+      for (final i in items)
+        if (unitsFor(i, track).every((u) => learnedUnits.contains(u.key))) i,
+    ];
+    final strengthOf = <String, double?>{for (final i in learnedItems) i.id: itemStrength(mine, i.id, now, mems)};
     final nums = strengthOf.values.whereType<double>().toList();
     final average = nums.isEmpty ? null : (nums.reduce((a, b) => a + b) / nums.length * 100).round();
 
@@ -74,28 +80,48 @@ class CourseScreen extends ConsumerWidget {
         KCard.column(
           gap: 8,
           children: [
-            if (parts.length <= 1) ...[
-              // Opening a course you have begun: its window lights up pane by pane to where you are.
+            ...[
+              // Opening a course you have begun: its window (in a course of several windows, the one you're working on) lights
+              // up pane by pane to where you are. Tapping it opens the window on its own, as from Progress.
               Center(
-                child: AppearWindow(
-                  base: w.base,
-                  lit: w.lit,
-                  dusty: w.dusty,
-                  share: w.share,
-                  size: 168,
-                  feel: true,
-                  started: started,
-                  beam: const CircleMotion(),
-                  label: '${course.title} window, ${stats.learned} of ${stats.total} learned',
+                child: GestureDetector(
+                  onTap: () => context.push('/window/${course.id}?from=course${parts.length > 1 ? '&part=${w.index}' : ''}'),
+                  child: AppearWindow(
+                    base: w.base,
+                    lit: w.lit,
+                    dusty: w.dusty,
+                    share: w.share,
+                    size: 168,
+                    feel: true,
+                    started: started,
+                    beam: const CircleMotion(),
+                    label: parts.length > 1
+                        ? '${course.title}, ${parts[w.index].title} window, the one you are on. Opens the window.'
+                        : '${course.title} window, ${stats.learned} of ${stats.total} learned. Opens the window.',
+                  ),
                 ),
               ),
+              if (parts.length > 1)
+                Text(
+                  parts[w.index].title,
+                  textAlign: TextAlign.center,
+                  style: sans(13, weight: FontWeight.w600, color: k.muted),
+                ),
               const SizedBox(height: 8),
             ],
             Semantics(
               header: true,
-              child: Text(course.title, textAlign: TextAlign.center, style: serif(30, weight: FontWeight.w500, color: k.ink, height: 1.15)),
+              child: Text(
+                course.title,
+                textAlign: TextAlign.center,
+                style: serif(30, weight: FontWeight.w500, color: k.ink, height: 1.15),
+              ),
             ),
-            Text(course.blurb, textAlign: TextAlign.center, style: sans(16, color: k.muted, height: 1.45)),
+            Text(
+              course.blurb,
+              textAlign: TextAlign.center,
+              style: sans(16, color: k.muted, height: 1.45),
+            ),
             Text(
               '${items.length} ${itemNoun(items.isEmpty ? null : items.first, items.length)}${stats.learned > 0 ? ' · ${stats.learned} learned' : ''}',
               textAlign: TextAlign.center,
@@ -131,18 +157,38 @@ class CourseScreen extends ConsumerWidget {
               children: [
                 for (final (i, p) in parts.indexed)
                   Expanded(
-                    child: Builder(builder: (context) {
-                      final pw = partWindow(course, track, mine, now, i);
-                      final done = pw.lit.where((f) => f >= 1).length;
-                      return Column(
-                        children: [
-                          AppearWindow(mini: true, base: pw.base, lit: pw.lit, dusty: pw.dusty, share: pw.share, size: 78, started: started, beam: CircleMotion(delay: i * 0.35), label: '${p.title} window, $done of ${pw.items.length} learned'),
-                          const SizedBox(height: 8),
-                          Text(p.title, textAlign: TextAlign.center, style: sans(14, weight: FontWeight.w600, color: k.ink, height: 1.25)),
-                          Text('$done of ${pw.items.length}', style: sans(12, color: k.muted)),
-                        ],
-                      );
-                    }),
+                    child: Builder(
+                      builder: (context) {
+                        final pw = partWindow(course, track, mine, now, i);
+                        final done = pw.lit.where((f) => f >= 1).length;
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => context.push('/window/${course.id}?from=course&part=$i'),
+                          child: Column(
+                            children: [
+                              AppearWindow(
+                                mini: true,
+                                base: pw.base,
+                                lit: pw.lit,
+                                dusty: pw.dusty,
+                                share: pw.share,
+                                size: 78,
+                                started: started,
+                                beam: CircleMotion(delay: i * 0.35),
+                                label: '${p.title} window, $done of ${pw.items.length} learned. Opens the window.',
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                p.title,
+                                textAlign: TextAlign.center,
+                                style: sans(14, weight: FontWeight.w600, color: k.ink, height: 1.25),
+                              ),
+                              Text('$done of ${pw.items.length}', style: sans(12, color: k.muted)),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                   ),
               ],
             ),
@@ -159,7 +205,15 @@ class CourseScreen extends ConsumerWidget {
                     child: Semantics(header: true, child: KLabel(p.title)),
                   ),
                 for (final (n, item) in p.items.indexed)
-                  _ItemRow(item: item, first: n == 0 && parts.length <= 1, mine: mine, track: track, now: now, strength: strengthOf[item.id], learned: strengthOf.containsKey(item.id)),
+                  _ItemRow(
+                    item: item,
+                    first: n == 0 && parts.length <= 1,
+                    mine: mine,
+                    track: track,
+                    now: now,
+                    strength: strengthOf[item.id],
+                    learned: strengthOf.containsKey(item.id),
+                  ),
               ],
             ),
           ),
@@ -187,9 +241,16 @@ class _Stat extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(value, style: serif(21, weight: FontWeight.w500, color: k.ink, height: 1.1)),
+            Text(
+              value,
+              style: serif(21, weight: FontWeight.w500, color: k.ink, height: 1.1),
+            ),
             const SizedBox(height: 2),
-            Text(label, textAlign: TextAlign.center, style: sans(11, color: k.muted)),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: sans(11, color: k.muted),
+            ),
           ],
         ),
       ),
@@ -198,7 +259,15 @@ class _Stat extends StatelessWidget {
 }
 
 class _ItemRow extends StatelessWidget {
-  const _ItemRow({required this.item, required this.first, required this.mine, required this.track, required this.now, required this.strength, required this.learned});
+  const _ItemRow({
+    required this.item,
+    required this.first,
+    required this.mine,
+    required this.track,
+    required this.now,
+    required this.strength,
+    required this.learned,
+  });
   final Item item;
   final bool first, learned;
   final MemberProgress mine;
@@ -224,7 +293,9 @@ class _ItemRow extends StatelessWidget {
         onTap: () => context.push('/item/${Uri.encodeComponent(item.id)}'),
         child: Container(
           constraints: const BoxConstraints(minHeight: 80),
-          decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: k.line))),
+          decoration: BoxDecoration(
+            border: first ? null : Border(top: BorderSide(color: k.line)),
+          ),
           padding: const EdgeInsets.symmetric(vertical: 16),
           child: Row(
             children: [
@@ -235,14 +306,25 @@ class _ItemRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(itemLabel(item), style: sans(16, weight: FontWeight.w600, color: k.ink)),
+                    Text(
+                      itemLabel(item),
+                      style: sans(16, weight: FontWeight.w600, color: k.ink),
+                    ),
                     const SizedBox(height: 3),
-                    Text(itemSubtitle(item), maxLines: 2, overflow: TextOverflow.ellipsis, style: sans(14, color: k.muted, height: 1.35)),
+                    Text(
+                      itemSubtitle(item),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: sans(14, color: k.muted, height: 1.35),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(width: 12),
-              Text(pct, style: sans(20, weight: FontWeight.w700, color: pctColour)),
+              Text(
+                pct,
+                style: sans(20, weight: FontWeight.w700, color: pctColour),
+              ),
               const SizedBox(width: 6),
               KIcon('<path d="M9 6l6 6-6 6"/>', size: 16, color: k.muted, strokeWidth: 2.2),
             ],
@@ -268,7 +350,13 @@ class _ShareCourseState extends ConsumerState<_ShareCourse> {
 
   Future<void> _share() async {
     final c = widget.course;
-    final note = await shareOrCopy(ref, title: c.title, text: 'Learn ${c.title} with me on Katekize:', url: '$siteOrigin/heir/courses/${c.id}', copiedNote: 'Link copied');
+    final note = await shareOrCopy(
+      ref,
+      title: c.title,
+      text: 'Learn ${c.title} with me on Katekize:',
+      url: '$siteOrigin/heir/courses/${c.id}',
+      copiedNote: 'Link copied',
+    );
     if (mounted && note != null) setState(() => _copied = true);
   }
 
@@ -290,7 +378,9 @@ class _ShareCourseState extends ConsumerState<_ShareCourse> {
             height: 44,
             child: Center(
               child: KIcon(
-                _copied ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+                _copied
+                    ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+                    : '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
                 size: 18,
                 color: k.ink,
                 strokeWidth: 2,

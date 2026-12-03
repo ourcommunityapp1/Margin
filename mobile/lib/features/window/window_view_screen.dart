@@ -17,9 +17,12 @@ import 'glass_window.dart';
 import 'light.dart';
 
 class WindowViewScreen extends ConsumerWidget {
-  const WindowViewScreen({super.key, required this.courseId, this.part});
+  const WindowViewScreen({super.key, required this.courseId, this.part, this.fromCourse = false});
   final String courseId;
   final int? part;
+
+  /// Opened from the course page: "Go to course" goes back to it rather than opening it again.
+  final bool fromCourse;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,7 +65,7 @@ class WindowViewScreen extends ConsumerWidget {
                           style: sans(14, color: const Color(0xFFC9C1B3)),
                         ),
                         const SizedBox(height: 18),
-                        SizedBox(width: 260, child: KButton('Go to course', onPressed: () => context.pushReplacement('/courses/${course.id}'))),
+                        SizedBox(width: 260, child: KButton('Go to course', onPressed: () => fromCourse && context.canPop() ? context.pop() : context.pushReplacement('/courses/${course.id}'))),
                       ],
                     ),
                   ),

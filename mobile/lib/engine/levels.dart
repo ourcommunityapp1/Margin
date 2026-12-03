@@ -219,14 +219,14 @@ bool _isSunday(String day) {
 
 String _prevDay(String day) {
   final (y, m, d) = _ymd(day);
-  return localDay(DateTime(y, m, d - 1));
+  return dateKey(DateTime(y, m, d - 1));
 }
 
 String _weekOf(String day) {
   final (y, m, d) = _ymd(day);
   final w = DateTime(y, m, d);
   final jsDay = w.weekday % 7; // Sunday 0 … Saturday 6
-  return localDay(DateTime(y, m, d - ((jsDay + 6) % 7)));
+  return dateKey(DateTime(y, m, d - ((jsDay + 6) % 7)));
 }
 
 int daysKept(List<String> days, String today) {

@@ -92,7 +92,8 @@ String dayKeyIn(int ms, [String? zone]) {
     }
   });
   if (loc == null) return localDay(fromMs(ms));
-  final t = tz.TZDateTime.fromMillisecondsSinceEpoch(loc, ms);
+  // The learning day: it starts at 4 am in that zone, as everywhere else (util.dart localDay).
+  final t = tz.TZDateTime.fromMillisecondsSinceEpoch(loc, ms - dayStartsAt * 3600000);
   return '${t.year.toString().padLeft(4, '0')}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}';
 }
 

@@ -26,14 +26,33 @@ List<T> stableSorted<T>(Iterable<T> list, int Function(T a, T b) compare) {
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
-/// The phone's local date (YYYY-MM-DD) of a moment.
+/// The plain calendar date (YYYY-MM-DD) of a local date, for counting days ("the day before", "the Monday of that week").
+String dateKey(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${_two(d.month)}-${_two(d.day)}';
+
+/// A day of learning starts at 4 am, not midnight: a session at 1 am still counts for the evening before.
+const dayStartsAt = 4;
+
+/// The learning day (YYYY-MM-DD) a moment belongs to: the phone's local date of that moment less 4 hours. Every day key
+/// (Today, days kept, the plan, one review a day, the week) comes from here, so they all agree (progress.ts localDay).
 String localDay(DateTime d) {
-  final l = d.toLocal();
+  final l = d.toLocal().subtract(const Duration(hours: dayStartsAt));
   return '${l.year.toString().padLeft(4, '0')}-${_two(l.month)}-${_two(l.day)}';
 }
 
 /// JavaScript's `new Date(y, m, d, h)` in local time (m from 0, overflow rolls over).
 DateTime localDate(int y, int m, int d, [int h = 0]) => DateTime(y, m + 1, d, h);
+
+const _shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/// The calendar week (Sunday to Saturday) that a learning day (YYYY-MM-DD) is in, as day keys, and its dates for showing
+/// ("Nov 30 – Dec 6"). "This week" everywhere means this week (progress.ts calendarWeek).
+({String from, String to, String label}) calendarWeek(String day) {
+  final x = day.split('-').map(int.parse).toList();
+  final d = DateTime(x[0], x[1], x[2]);
+  final sun = DateTime(x[0], x[1], x[2] - d.weekday % 7), sat = DateTime(sun.year, sun.month, sun.day + 6);
+  String f(DateTime t) => '${_shortMonths[t.month - 1]} ${t.day}';
+  return (from: dateKey(sun), to: dateKey(sat), label: '${f(sun)} – ${f(sat)}');
+}
 
 int minInt(Iterable<int> xs) => xs.reduce((a, b) => a < b ? a : b);
 int maxInt(Iterable<int> xs) => xs.reduce((a, b) => a > b ? a : b);

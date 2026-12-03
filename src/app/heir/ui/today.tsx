@@ -19,7 +19,7 @@ import { partOf, partWindow, type PartWindow } from './glass/light';
 import { courseFor, courseItems, getCollection, getItem, isVerse, itemLabel, type Course } from '@/heir/content';
 import { dailyCourse } from '@/heir/household';
 import { cardStates, extraSessions, minutesToday, nextLine, planDay, startedCourses, withFix, withPlan, type CardState, type DayCard, type DaySession } from '@/heir/dayplan';
-import { dueCards, localDay, memberProgress, waitingForSleep, type MemberProgress } from '@/heir/progress';
+import { DAY_STARTS_AT, dueCards, localDay, memberProgress, waitingForSleep, type MemberProgress } from '@/heir/progress';
 import { recalledRecently } from '@/heir/memory';
 import { bedtimePicks, EVENING_FROM, MORNING_FROM, morningPicks, nightOffer, planNext, riskOrder } from '@/heir/planner';
 import type { Item, Track } from '@/heir/types';
@@ -105,9 +105,9 @@ export function TodayCards() {
   const doneToday = (k: 'rise' | 'night') => (today?.day === day ? today.sessions : []).some((x) => x.kind === k);
   const riseItems = focusCourse && hour >= MORNING_FROM && hour < EVENING_FROM && !doneToday('rise') ? morningPicks(mine, focusIds, now) : [];
   const rise = riseItems.length ? riseItems : null;
-  const nightOpen = hour >= EVENING_FROM || hour < 3;
+  const nightOpen = hour >= EVENING_FROM || hour < DAY_STARTS_AT;
   const nightPreview = focusCourse && !nightOpen && hour >= MORNING_FROM && !doneToday('night') ? bedtimePicks(mine, focusIds, now) : [];
-  const evening = (d: Date) => localDay(new Date(d.getTime() - 3 * 3_600_000));
+  const evening = (d: Date) => localDay(d);
   const nightDone = !!mine.night && evening(new Date(mine.night.at)) === evening(now);
   // With nothing new today and nothing on the edge, the evening recall still comes: the ones most worth recalling.
   const nightFallback = () => { const m = morningPicks(mine, focusIds, now); return m.length ? m : null; };

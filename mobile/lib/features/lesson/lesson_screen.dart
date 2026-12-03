@@ -567,13 +567,14 @@ class _Feedback extends StatelessWidget {
 
   // The website's colours (heir.css .hr-fb-pill, .hr-fb-go); in light mode the pill's words use a deeper shade to stay readable.
   static const _fill = {
-    FeedbackBand.perfect: Color(0xFFF1C46B),
+    // Perfect: a brighter, fuller green than "good", so a whole answer right reads as done, and never as the Gold level.
+    FeedbackBand.perfect: Color(0xFF6FD69A),
     FeedbackBand.good: Color(0xFFB9E3B0),
     FeedbackBand.growing: Color(0xFFE9C48A),
     FeedbackBand.learning: Color(0xFF9FB8E8),
   };
   static const _deep = {
-    FeedbackBand.perfect: Color(0xFF8A6510),
+    FeedbackBand.perfect: Color(0xFF1E6B3E),
     FeedbackBand.good: Color(0xFF3B6E35),
     FeedbackBand.growing: Color(0xFF85581A),
     FeedbackBand.learning: Color(0xFF3E5E9E),
@@ -601,7 +602,7 @@ class _Feedback extends StatelessWidget {
       decoration: BoxDecoration(
         color: wash,
         borderRadius: BorderRadius.circular(999),
-        boxShadow: celebrate ? const [BoxShadow(color: Color(0x73F1C46B), blurRadius: 28)] : null,
+        boxShadow: celebrate ? const [BoxShadow(color: Color(0x736FD69A), blurRadius: 28)] : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

@@ -36,9 +36,10 @@ test('rule 2: a miss keeps the words until the end of the next day; right by the
   const keep = { good: '2026-11-01T00:00:00Z', miss: '2026-11-10T15:00:00Z' };
   const day0 = keepState(2, keep, d('2026-11-10T18:00:00Z'), opts);
   assert.equal(day0.state, 'try-again');
-  assert.equal((day0 as { deadline: Date }).deadline.toISOString(), '2026-11-11T23:59:59.999Z');
+  assert.equal((day0 as { deadline: Date }).deadline.toISOString(), '2026-11-12T03:59:59.999Z', 'the next learning day ends at 4 am');
   assert.equal(keepState(2, keep, d('2026-11-11T23:00:00Z'), opts).state, 'try-again');
-  assert.equal(keepState(2, keep, d('2026-11-12T00:30:00Z'), opts).state, 'out');
+  assert.equal(keepState(2, keep, d('2026-11-12T03:30:00Z'), opts).state, 'try-again', '3:30 am is still the next day');
+  assert.equal(keepState(2, keep, d('2026-11-12T04:30:00Z'), opts).state, 'out');
   // Put right in time: a later right recall clears it.
   assert.equal(keepState(2, { good: '2026-11-11T09:00:00Z', miss: '2026-11-10T15:00:00Z' }, d('2026-11-12T10:00:00Z'), opts).state, 'kept');
 });
@@ -74,12 +75,12 @@ test('whole-item mode counts only a recall of every part (reviews will ask for t
 });
 
 test('the end of the next day follows the person’s time zone', () => {
-  // 10pm Chicago on Nov 10 is 04:00 UTC Nov 11. End of the next local day is the end of Nov 11 Chicago = 06:00 UTC Nov 12.
-  assert.equal(endOfNextDay(d('2026-11-11T04:00:00Z'), 'America/Chicago').toISOString(), '2026-11-12T05:59:59.999Z');
+  // 10pm Chicago on Nov 10 is 04:00 UTC Nov 11. The next learning day is Nov 11, which ends at 4 am Nov 12 Chicago = 10:00 UTC.
+  assert.equal(endOfNextDay(d('2026-11-11T04:00:00Z'), 'America/Chicago').toISOString(), '2026-11-12T09:59:59.999Z');
   // Across a daylight saving change (US clocks went back Nov 1, 2026): 11pm Oct 31 Chicago, the next day is Nov 1.
-  assert.equal(endOfNextDay(d('2026-11-01T04:00:00Z'), 'America/Chicago').toISOString(), '2026-11-02T05:59:59.999Z');
-  assert.equal(endOfNextDay(d('2026-11-10T15:00:00Z'), 'Asia/Kathmandu').toISOString(), '2026-11-11T18:14:59.999Z');
-  assert.equal(endOfNextDay(d('2026-11-10T15:00:00Z'), 'UTC').toISOString(), '2026-11-11T23:59:59.999Z');
+  assert.equal(endOfNextDay(d('2026-11-01T04:00:00Z'), 'America/Chicago').toISOString(), '2026-11-02T09:59:59.999Z');
+  assert.equal(endOfNextDay(d('2026-11-10T15:00:00Z'), 'Asia/Kathmandu').toISOString(), '2026-11-11T22:14:59.999Z');
+  assert.equal(endOfNextDay(d('2026-11-10T15:00:00Z'), 'UTC').toISOString(), '2026-11-12T03:59:59.999Z');
 });
 
 test('the summary counts kept words, lists what to try again and review, and counts what is out', () => {
@@ -97,7 +98,7 @@ test('the scheduler never sets a review past two weeks before the window ends, o
   const far = d('2027-06-01T00:00:00Z');
   assert.equal(clampDue(far, 2, { good: '2026-11-15T00:00:00Z' }, now, 'UTC', 'any-part').toISOString(), '2027-01-30T00:00:00.000Z', 'recalled Nov 15 + 76 days');
   assert.equal(clampDue(d('2026-12-01T00:00:00Z'), 2, { good: '2026-11-15T00:00:00Z' }, now, 'UTC', 'any-part').toISOString(), '2026-12-01T00:00:00.000Z', 'earlier than the limit: unchanged');
-  assert.equal(clampDue(far, 2, { good: '2026-11-01T00:00:00Z', miss: '2026-11-19T20:00:00Z' }, now, 'UTC', 'any-part').toISOString(), '2026-11-20T23:59:59.999Z', 'after a miss: tomorrow');
+  assert.equal(clampDue(far, 2, { good: '2026-11-01T00:00:00Z', miss: '2026-11-19T20:00:00Z' }, now, 'UTC', 'any-part').toISOString(), '2026-11-21T03:59:59.999Z', 'after a miss: tomorrow (the learning day ends at 4 am)');
   assert.equal(clampDue(far, 5, { good: '2026-11-15T00:00:00Z' }, now, 'UTC', 'any-part').toISOString(), '2027-06-01T00:00:00.000Z', 'Expert: 226 days is later than this due date, so unchanged');
   assert.equal(clampDue(far, 2, undefined, now, 'UTC', 'any-part').toISOString(), far.toISOString());
 });
@@ -120,6 +121,7 @@ test('a missed recall says whether it happened today or yesterday', () => {
 
 test('day keys follow the zone, and an unknown zone falls back instead of throwing', () => {
   assert.equal(dayKeyIn(d('2026-11-11T03:00:00Z').getTime(), 'America/Chicago'), '2026-11-10');
-  assert.equal(dayKeyIn(d('2026-11-11T03:00:00Z').getTime(), 'UTC'), '2026-11-11');
+  assert.equal(dayKeyIn(d('2026-11-11T03:00:00Z').getTime(), 'UTC'), '2026-11-10', 'before 4 am: still the day before');
+  assert.equal(dayKeyIn(d('2026-11-11T04:00:00Z').getTime(), 'UTC'), '2026-11-11', 'from 4 am: the new day');
   assert.equal(typeof dayKeyIn(d('2026-11-11T03:00:00Z').getTime(), 'Not/AZone'), 'string');
 });
