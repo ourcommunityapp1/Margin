@@ -77,6 +77,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   /// One meaning note beside a right answer, once a session (ADR-007): not in lock-in checkpoints or the night and morning
   /// recalls.
   ({Note note, bool verse})? _noteNow;
+
+  /// The note chosen for this lesson, on its own screen after the answer it came with (owner, 2026-12-03): at most one a
+  /// lesson, always about the verse or answer just practised.
+  ({Note note, bool verse, String itemId})? _thinkOn;
   bool _noteUsed = false;
   NoteKind? _lastNoteKind;
 
@@ -166,7 +170,11 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       _noteUsed = true;
       _lastNoteKind = note.note.kind;
       _noteNow = null;
+      // Show it on its own screen first; its Continue moves on.
+      setState(() => _thinkOn = (note: note.note, verse: note.verse, itemId: note.note.itemId));
+      return;
     }
+    _thinkOn = null;
     _activeMs += DateTime.now().difference(_stepStart).inMilliseconds.clamp(0, 120000);
     _stepStart = DateTime.now();
     final n = _pos + 1;
@@ -359,6 +367,11 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                         ),
                       ),
                     const SizedBox(height: 8),
+                    if (_thinkOn case final t?) ...[
+                      Expanded(child: _ThinkOn(note: t.note, verse: t.verse, itemId: t.itemId)),
+                      const SizedBox(height: 10),
+                      KButton('Continue', onPressed: _advance),
+                    ] else
                     Expanded(
                       child: StepChrome(
                         locked: feedback != null,
@@ -369,7 +382,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                         child: KeyedSubtree(key: ValueKey('${step.id}-$_pos'), child: _stepWidget(step, item)),
                       ),
                     ),
-                    if (feedback != null) ...[const SizedBox(height: 10), _Feedback(feedback: feedback, band: band!, celebrate: celebrate, retryLater: !feedback.ok && !retry && step.kind != 'quiz', note: _noteNow, onContinue: _advance)],
+                    if (feedback != null && _thinkOn == null) ...[const SizedBox(height: 10), _Feedback(feedback: feedback, band: band!, celebrate: celebrate, retryLater: !feedback.ok && !retry && step.kind != 'quiz', onContinue: _advance)],
                   ],
                 ),
               ),
@@ -558,9 +571,8 @@ class _Done extends ConsumerWidget {
 /// Continue, which takes the band's colour. Never red: a miss says "you're still learning". A perfect whole answer is
 /// celebrated with a bigger, glowing pill.
 class _Feedback extends StatelessWidget {
-  const _Feedback({required this.feedback, required this.band, required this.celebrate, required this.retryLater, required this.onContinue, this.note});
+  const _Feedback({required this.feedback, required this.band, required this.celebrate, required this.retryLater, required this.onContinue});
   final Outcome feedback;
-  final ({Note note, bool verse})? note;
   final FeedbackBand band;
   final bool celebrate, retryLater;
   final VoidCallback onContinue;
@@ -594,7 +606,6 @@ class _Feedback extends StatelessWidget {
     final details = [
       if (feedback.note != null) Text(feedback.note!, style: sans(16, weight: FontWeight.w500, color: k.ink, height: 1.45)),
       ?feedback.reveal,
-      if (note case final n?) NoteCard(note: n.note, verse: n.verse, onFeedback: true),
       if (retryLater) Text('It’ll come back once more at the end.', style: sans(14, color: k.muted)),
     ];
     Widget pill = Container(
@@ -684,6 +695,47 @@ class _DoneNotesState extends ConsumerState<_DoneNotes> {
         children: [
           const KLabel('Something to think on'),
           for (final n in _notes) NoteCard(note: n.note, verse: n.verse),
+        ],
+      ),
+    );
+  }
+}
+
+
+/// "Something to think on": one note (a quote, a definition or a passage) on its own screen between steps, about the verse
+/// or answer just practised. Headed with the word a definition of it defines ("Justification"), else with its reference.
+class _ThinkOn extends StatelessWidget {
+  const _ThinkOn({required this.note, required this.verse, required this.itemId});
+  final Note note;
+  final bool verse;
+  final String itemId;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = context.k;
+    final item = getItem(itemId);
+    final theme = allNotes.where((n) => n.itemId == itemId && n.kind == NoteKind.definition && (n.headword ?? '').isNotEmpty).firstOrNull?.headword;
+    final about = theme ?? (item == null ? null : itemLabel(item));
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 8),
+          Semantics(header: true, child: KLabel('Something to think on${about == null ? '' : ' · $about'}')),
+          const SizedBox(height: 12),
+          NoteCard(note: note, verse: verse),
+          if (item != null) ...[
+            const SizedBox(height: 14),
+            KCard.column(
+              gap: 8,
+              children: [
+                KLabel(isVerse(item) ? 'Scripture' : itemLabel(item)),
+                if (!isVerse(item)) Text(item.prompt, style: sans(15, weight: FontWeight.w600, color: k.ink, height: 1.4)),
+                Text(item.text, style: serif(17, color: k.ink, height: 1.5)),
+                if (isVerse(item)) Text(item.prompt, style: sans(13, color: k.muted)),
+              ],
+            ),
+          ],
         ],
       ),
     );

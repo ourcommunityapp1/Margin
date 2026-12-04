@@ -74,6 +74,11 @@ Future<void> _tap(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text(text).first);
   await tester.pumpAndSettle();
+  // A lesson's one note shows on its own screen after the answer it came with; its Continue moves on to the next step.
+  if (text == 'Continue' && find.textContaining('Something to think on').evaluate().isNotEmpty && find.text('Continue').evaluate().isNotEmpty) {
+    await tester.tap(find.text('Continue').first);
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {
@@ -99,8 +104,14 @@ void main() {
     }
     await _tap(tester, 'Check');
     expect(find.text('Perfect!'), findsOneWidget);
-    expect(find.byType(NoteCard), findsOneWidget, reason: 'one meaning note beside the first right answer');
-    await _tap(tester, 'Continue');
+    expect(find.byType(NoteCard), findsNothing, reason: 'the note is no longer squeezed beside the answer');
+    // Continue: the lesson's one note, on its own screen, about the verse just practised; its Continue moves on.
+    await tester.tap(find.text('Continue').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Something to think on'), findsOneWidget);
+    expect(find.byType(NoteCard), findsOneWidget);
+    await tester.tap(find.text('Continue').first);
+    await tester.pumpAndSettle();
 
     // Fill in the missing words.
     expect(find.text('Fill in the missing words'), findsOneWidget);
