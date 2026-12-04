@@ -208,3 +208,10 @@ Written without Flutter, so run `flutter analyze` and `flutter test`, then try i
 
 ### Dec 1 (Mac): build 1.0.0 (1) uploaded to App Store Connect
 Signed by Xcode (Apple Distribution, team DC2FVWP6BW) and uploaded with `xcodebuild -exportArchive … destination upload`; Apple reported "Upload succeeded". `pubspec.yaml` is now `1.0.0+2` for the next upload. To build again: `scripts/build-ios-release.sh` (builds only; uploads nothing). Screenshots: `docs/app/store/screens/`.
+
+### Dec 4: Android closed test (owner has a Google Play Console account and wants testers started)
+Please, in this order (details in `docs/app/ANDROID_SETUP.md` steps 3 and 4):
+1. Make the upload key once (`keytool -genkey -v -keystore ~/katekize-upload.jks -keyalias upload -keyalg RSA -keysize 2048 -validity 10000`). The owner types and keeps the passwords (password manager); do not put them in the repo or in chat. Create `mobile/android/key.properties` (git-ignored).
+2. `cd mobile && flutter analyze && flutter test`, then `flutter build appbundle --release`. Send the owner `build/app/outputs/bundle/release/app-release.aab` (it is about 70 MB; AirDrop or a shared folder, not git). Raise the number after `+` in `pubspec.yaml` for every later upload.
+3. The voice consent (item 1b) is shared code, so it is in the Android build too. Check the microphone and speech permission flow on an Android emulator or phone.
+The owner then does the Play Console steps (create the app, app content, closed test, 12 testers for 14 days).
