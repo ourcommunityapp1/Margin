@@ -1,23 +1,21 @@
-// Community (src/app/heir/ui/social.tsx FriendsScreen): search, then two small boxes (Requests, and Friends, which opens
-// your list), then the leaderboard; and an invite for someone who isn't on Katekize yet. The database decides what each person may see; this only shows what it returns.
-
-import 'dart:async';
+// Community (Dec 3 redesign, src/app/heir/ui/social.tsx FriendsScreen): the leaderboard first, right on the tab. A friend
+// request shows only when one is waiting, as one line you answer in place. Under the board: your friends, requests (when
+// there are any) and an invite. The + opens "Add a friend" (search and invite in one sheet). The database decides what
+// each person may see; this only shows what it returns.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../progress/community_preview.dart';
-
 import '../../data/social.dart';
-import '../../platform/share.dart';
-import '../../engine/util.dart' show localDay;
-import '../../state/clock.dart';
 import '../../state/social.dart';
 import '../../ui/screen_parts.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import 'add_friend_sheet.dart';
 import 'avatar.dart';
+import 'board_rows.dart' show boardGold;
+import 'community_screen.dart';
 
 class FriendsScreen extends ConsumerStatefulWidget {
   const FriendsScreen({super.key});
@@ -27,20 +25,11 @@ class FriendsScreen extends ConsumerStatefulWidget {
 }
 
 class _FriendsScreenState extends ConsumerState<FriendsScreen> {
-  final _q = TextEditingController();
-  Timer? _timer;
-  List<Person>? _results;
   List<FriendRow>? _friends;
-  int _incoming = 0;
-  String _error = '', _link = '', _inviteNote = '';
-  bool _busy = false, _invite = false, _inviteBusy = false, _loadedFor = false, _showFriends = false;
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _q.dispose();
-    super.dispose();
-  }
+  List<RequestRow> _incoming = const [], _outgoing = const [];
+  String _error = '';
+  bool _loadedFor = false, _answering = false;
+  int _boardKey = 0;
 
   Future<void> _load() async {
     final api = ref.read(socialApiProvider);
@@ -58,92 +47,55 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
     }
     try {
       final r = await api.listRequests();
-      if (mounted) setState(() => _incoming = r.incoming.length);
-    } catch (_) {/* the count is a convenience */}
-  }
-
-  void _search(String text) {
-    _timer?.cancel();
-    final term = text.trim();
-    if (term.length < 2) {
-      setState(() => _results = null);
-      return;
-    }
-    _timer = Timer(const Duration(milliseconds: 350), () async {
-      try {
-        final r = await ref.read(socialApiProvider)!.search(term);
-        if (mounted) {
-          setState(() {
-            _results = r;
-            _error = '';
-          });
-        }
-      } catch (e) {
-        if (mounted) setState(() => _error = e is SocialFailure ? e.message : 'Couldn’t search. Check your connection.');
+      if (mounted) {
+        setState(() {
+          _incoming = r.incoming;
+          _outgoing = r.outgoing;
+        });
       }
-    });
+    } catch (_) {/* requests are a convenience here; their own page says if they fail */}
   }
 
-  Future<void> _act(Person p) async {
+  /// After a change that may add someone to the board: friends, requests, and the board again.
+  Future<void> _refresh() async {
+    await _load();
+    if (mounted) setState(() => _boardKey++);
+  }
+
+  Future<void> _answer(RequestRow r, bool yes) async {
     final api = ref.read(socialApiProvider);
     if (api == null) return;
-    setState(() {
-      _busy = true;
-      _error = '';
-    });
+    setState(() => _answering = true);
     try {
-      Relation next;
-      if (p.relation == Relation.incoming) {
-        final r = await api.listRequests();
-        final req = r.incoming.where((x) => x.username == p.username).firstOrNull;
-        if (req != null) await api.answerRequest(req.id, true);
-        next = Relation.friend;
-      } else {
-        next = (await api.sendRequest(p.username)) == 'friends' ? Relation.friend : Relation.requested;
-      }
-      if (mounted) {
-        setState(() => _results = _results?.map((x) => x.username == p.username ? x.withRelation(next) : x).toList());
-      }
-      if (next == Relation.friend) await _load();
+      await api.answerRequest(r.id, yes);
+      await (yes ? _refresh() : _load());
     } catch (e) {
       if (mounted) setState(() => _error = e is SocialFailure ? e.message : 'Something went wrong. Try again.');
     }
-    if (mounted) setState(() => _busy = false);
+    if (mounted) setState(() => _answering = false);
   }
 
-  Future<void> _makeInvite() async {
-    final api = ref.read(socialApiProvider);
-    if (api == null) return;
-    setState(() {
-      _inviteBusy = true;
-      _inviteNote = '';
-    });
-    try {
-      final url = _link.isNotEmpty ? _link : '$siteOrigin/heir/invite?code=${await api.createFriendInvite()}';
-      final note = await shareOrCopy(ref, title: 'Memorize with me on Katekize', text: 'Memorize with me on Katekize:', url: url);
-      if (mounted) {
-        setState(() {
-          _link = url;
-          _inviteNote = note ?? '';
-        });
-      }
-    } catch (e) {
-      if (mounted) setState(() => _inviteNote = e is SocialFailure && e.message.isNotEmpty ? e.message : 'Couldn’t make an invite. Try again.');
-    }
-    if (mounted) setState(() => _inviteBusy = false);
+  Future<void> _add() async {
+    await showAddFriend(context);
+    if (mounted) await _refresh();
+  }
+
+  Future<void> _open(String path) async {
+    await context.push(path);
+    if (mounted) await _load();
   }
 
   @override
   Widget build(BuildContext context) {
     final k = context.k;
     final profile = ref.watch(myProfileProvider);
-    final today = localDay(ref.watch(clockProvider)());
     final has = profile.value != null;
     if (has && !_loadedFor) {
       _loadedFor = true;
       Future.microtask(_load);
     }
     if (!has) _loadedFor = false;
+    final requests = _incoming.length + _outgoing.length;
 
     return KPage(
       children: [
@@ -155,44 +107,21 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
               if (has)
                 Semantics(
                   button: true,
-                  expanded: _invite,
-                  label: 'Share Katekize with someone',
+                  label: 'Add a friend',
                   excludeSemantics: true,
                   child: Material(
                     color: k.button,
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
-                      onTap: () => setState(() => _invite = !_invite),
-                      child: SizedBox(
-                        width: 44,
-                        height: 44,
-                        child: Center(
-                          child: KIcon(
-                            '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/>',
-                            size: 22,
-                            color: k.buttonInk,
-                            strokeWidth: 2.2,
-                          ),
-                        ),
-                      ),
+                      onTap: _add,
+                      child: SizedBox(width: 44, height: 44, child: Center(child: KIcon('<path d="M12 5v14M5 12h14"/>', size: 22, color: k.buttonInk, strokeWidth: 2.4))),
                     ),
                   ),
                 ),
             ],
           ),
         ),
-        if (has && _invite)
-          KCard.column(
-            gap: 12,
-            children: [
-              Text('Invite someone who isn’t on Katekize yet.', style: serif(22, color: k.ink, height: 1.2)),
-              Text('They get a link that works once, for a week. When they make a profile and accept, you’re friends.', style: sans(15, color: k.muted, height: 1.5)),
-              KButton(_link.isNotEmpty ? 'Send it again' : 'Send an invite', busy: _inviteBusy, busyLabel: 'Making your link…', onPressed: _makeInvite),
-              if (_inviteNote.isNotEmpty) Text(_inviteNote, style: sans(15, color: k.muted)),
-              if (_link.isNotEmpty) SelectableText(_link, style: sans(13, color: k.muted)),
-            ],
-          ),
         if (profile.isLoading && !profile.hasValue)
           Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text('Loading…', style: sans(16, color: k.muted)))
         else if (profile.hasError)
@@ -207,126 +136,74 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
             ],
           )
         else ...[
-          KTextField(controller: _q, hint: 'Search by name or username', label: 'Search by name or username', onChanged: _search),
           if (_error.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(_error, style: sans(15, color: k.miss))),
-          if (_results != null)
-            Semantics(
-              label: 'Search results',
-              child: KCard(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-                child: _results!.isEmpty
-                    ? Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text('No one found. They may not have turned on “Let people find me”.', style: sans(16, color: k.muted)))
-                    : Column(
-                        children: [
-                          for (final (i, p) in _results!.indexed)
-                            KRow(
-                              first: i == 0,
-                              onTap: () => context.push('/u/${Uri.encodeComponent(p.username)}'),
-                              trailing: _RelationButton(p, _busy, () => _act(p)),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                child: Row(
-                                  children: [
-                                    KAvatar(p.name),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(p.name, style: sans(16, weight: FontWeight.w700, color: k.ink)),
-                                          Text('@${p.username}${place(p.city, p.region).isEmpty ? '' : ' · ${place(p.city, p.region)}'}', style: sans(13, color: k.muted)),
-                                          Text('${friendsCount(p.friendsCount)}${p.mutual > 0 ? ' · ${p.mutual} in common' : ''}', style: sans(13, color: k.muted)),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-              ),
-            )
-          else ...[
-            // Two small boxes under the search: Requests (with a dot when one is waiting) and Friends (opens the list).
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: _MiniBox(
-                      label: 'Requests',
-                      value: '$_incoming',
-                      dot: _incoming > 0,
-                      semantics: 'Friend requests${_incoming > 0 ? ', $_incoming waiting' : ''}',
-                      onTap: () => context.push('/friends/requests'),
-                    ),
+          if (_incoming.isNotEmpty) _RequestLine(r: _incoming.first, busy: _answering, onAnswer: (yes) => _answer(_incoming.first, yes)),
+          CommunityBoard(key: ValueKey(_boardKey), onAddFriend: _add),
+          KCard(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
+            child: Column(
+              children: [
+                _LinkRow(first: true, label: 'Your friends', value: _friends == null ? '' : '${_friends!.length}', semantics: 'Your friends${_friends == null ? '' : ', ${_friends!.length}'}', onTap: () => _open('/friends/list')),
+                if (requests > 0)
+                  _LinkRow(
+                    label: 'Requests',
+                    value: '$requests',
+                    dot: _incoming.isNotEmpty,
+                    semantics: 'Friend requests${_incoming.isNotEmpty ? ', ${_incoming.length} waiting' : ''}',
+                    onTap: () => _open('/friends/requests'),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _MiniBox(
-                      label: 'Friends',
-                      value: _friends == null ? '–' : '${_friends!.length}',
-                      expanded: _showFriends,
-                      onTap: () => setState(() => _showFriends = !_showFriends),
-                    ),
-                  ),
-                ],
-              ),
+                _LinkRow(label: 'Invite someone to Katekize', onTap: _add),
+              ],
             ),
-            if (_showFriends)
-              Semantics(
-              label: 'Your friends',
-              child: KCard.column(
-                gap: 4,
-                children: [
-                  KLabel(_friends == null ? 'Friends' : friendsCount(_friends!.length)),
-                  if (_friends != null && _friends!.isEmpty)
-                    Padding(padding: const EdgeInsets.only(top: 10, bottom: 4), child: Text('No friends yet. Search for someone above to send a request.', style: sans(16, color: k.muted, height: 1.5))),
-                  for (final (i, f) in (_friends ?? const <FriendRow>[]).indexed)
-                    KRow(
-                      first: i == 0,
-                      onTap: () => context.push('/u/${Uri.encodeComponent(f.username)}'),
-                      trailing: Text(_fmt(f.wordsInMemory), style: sans(16, weight: FontWeight.w700, color: k.ink)),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Row(
-                          children: [
-                            KAvatar(f.name, size: 36),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(f.name, style: sans(16, weight: FontWeight.w700, color: k.ink)),
-                                  Text(streakLine(f.streak, f.lastDay, today), style: sans(13, color: k.muted)),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  if (_friends != null && _friends!.isNotEmpty) Align(alignment: Alignment.centerRight, child: Text('words in memory', style: sans(12, color: k.muted))),
-                ],
-              ),
-            ),
-            // The leaderboard, unchanged, below the boxes; not while searching.
-            const CommunityPreview(),
-          ],
+          ),
         ],
       ],
     );
   }
 }
 
-/// One of the two small boxes (`.hr-mini2`): a word on the left, a number on the right.
-class _MiniBox extends StatelessWidget {
-  const _MiniBox({required this.label, required this.value, required this.onTap, this.dot = false, this.expanded, this.semantics});
+/// A waiting friend request as one line: who, then Not now and Accept.
+class _RequestLine extends StatelessWidget {
+  const _RequestLine({required this.r, required this.busy, required this.onAnswer});
+  final RequestRow r;
+  final bool busy;
+  final ValueChanged<bool> onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = context.k;
+    return Semantics(
+      container: true,
+      label: 'Friend request from ${r.name}',
+      explicitChildNodes: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+        decoration: BoxDecoration(color: k.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: boardGold.withValues(alpha: 0.55))),
+        child: Row(
+          children: [
+            KAvatar(r.name, size: 36),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text.rich(
+                TextSpan(children: [TextSpan(text: r.name, style: sans(15, weight: FontWeight.w700, color: k.ink)), const TextSpan(text: ' wants to be friends')]),
+                style: sans(15, color: k.ink, height: 1.3),
+              ),
+            ),
+            TextButton(onPressed: busy ? null : () => onAnswer(false), child: Text('Not now', style: sans(14, weight: FontWeight.w600, color: k.muted))),
+            SmallButton('Accept', onPressed: busy ? null : () => onAnswer(true)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One row under the board: a label, an optional count, and a chevron.
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({required this.label, required this.onTap, this.value = '', this.first = false, this.dot = false, this.semantics});
   final String label, value;
   final VoidCallback onTap;
-  final bool dot;
-  final bool? expanded;
+  final bool first, dot;
   final String? semantics;
 
   @override
@@ -334,59 +211,21 @@ class _MiniBox extends StatelessWidget {
     final k = context.k;
     return Semantics(
       button: true,
-      expanded: expanded,
-      label: semantics ?? '$label, $value',
+      label: semantics ?? label,
       excludeSemantics: true,
-      child: Material(
-        color: k.card,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                children: [
-                  if (dot) Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 7), decoration: const BoxDecoration(color: Color(0xFFE8B867), shape: BoxShape.circle)),
-                  Expanded(child: Text(label, style: sans(15, weight: FontWeight.w500, color: k.muted))),
-                  const SizedBox(width: 10),
-                  Text(value, style: serif(20, weight: FontWeight.w600, color: k.ink)),
-                ],
-              ),
-            ),
-          ),
+      child: KRow(
+        first: first,
+        onTap: onTap,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (dot) Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 8), decoration: const BoxDecoration(color: boardGold, shape: BoxShape.circle)),
+            if (value.isNotEmpty) Text(value, style: sans(16, weight: FontWeight.w600, color: k.muted)),
+            const SizedBox(width: 6),
+            KIcon('<path d="M9 6l6 6-6 6"/>', size: 16, color: k.muted, strokeWidth: 2.2),
+          ],
         ),
-      ),
-    );
-  }
-}
-
-String _fmt(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
-
-class _RelationButton extends StatelessWidget {
-  const _RelationButton(this.p, this.busy, this.onTap);
-  final Person p;
-  final bool busy;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final k = context.k;
-    if (p.relation == Relation.friend) return const KTag('Friends');
-    if (p.relation == Relation.requested) return const KTag('Sent');
-    if (p.relation == Relation.me) return const KTag('You');
-    return Material(
-      color: k.button,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: busy ? null : onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: Text(p.relation == Relation.incoming ? 'Accept' : 'Add', style: sans(14, weight: FontWeight.w600, color: k.buttonInk)),
-        ),
+        child: Text(label, style: sans(16, weight: FontWeight.w600, color: k.ink)),
       ),
     );
   }

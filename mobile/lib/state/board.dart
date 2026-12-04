@@ -35,14 +35,3 @@ class BoardController extends Notifier<BoardStatus?> {
 }
 
 final boardProvider = NotifierProvider<BoardController, BoardStatus?>(BoardController.new);
-
-/// The "all time" board for the Progress preview. Null when there is no profile or the board can't be read.
-final previewBoardProvider = FutureProvider.autoDispose<Board?>((ref) async {
-  final api = ref.watch(socialApiProvider);
-  if (api == null) return null;
-  try {
-    return await api.getBoard(Period.all);
-  } catch (_) {
-    return null;
-  }
-});

@@ -183,3 +183,11 @@ A passage is consecutive verses already in Katekize, in one collection and chapt
 - **Engine (done on both sides, tested):** `content/index.ts` `getItem` resolves passage ids (`verseRange`, `chapterRun`, `runVerseCount`, `passageId`, `isPassageId`, `PASSAGE_MAX`, `baseItemId`, `homeCourse`); `allItems()` includes known passages; `knowItems()` is called from `parseProgress` and `parseHousehold` so the passages someone has are counted. `dayplan.ts` uses `homeCourse` for plan verses and `baseItemId` in `courseOfItem`. Tests: `src/heir/test/passages.test.ts`.
 - **App screens (built):** "Make it a passage" on a verse's page (tap verses or − / +, up to 8 verses, "Open Psalm 23:1–3"); the passage's own page with "Add to My verses" and "Learn it"; **My verses** at the top of Learn (the plan's own verses, each with gem and strength); search finds a typed range ("Psalm 23:1-3").
 - **Website screens: not built yet.** The website already shows a passage's page and plans it correctly (engine), but has no picker or My verses list. Please mirror the app.
+
+## Community redesign (app, 2026-12-03): the website still needs it
+Approved mockup: `docs/app/mockups/2026-12-03-community-look.png`. The data and rules do not change.
+- **Community tab = the leaderboard**: This month / All time segmented control, the rows as before, "Words in memory · N people · How it's counted" under it. No second "leaderboard" screen; `/community` redirects to `/friends`. Old Progress preview card is removed.
+- **A waiting friend request** shows as one line above the board ("Name wants to be friends", Not now, Accept), answered in place. Further requests stay on `/friends/requests`.
+- **+ (top right)** opens "Add a friend": search plus "Send an invite" in one sheet (replaces the share icon, the search field, the Requests/Friends boxes and the hidden invite card). The sheet sits above the tab bar.
+- **Under the board**, one card of rows: Your friends (count; opens `/friends/list`, the old friends list as its own page), Requests (only when there are some, gold dot for incoming), Invite someone to Katekize.
+- **Just you so far**: your row, "Memorize alongside friends.", and an Add a friend button.

@@ -10,11 +10,11 @@ import 'features/discover/discover_screen.dart';
 import 'features/about/about_screen.dart';
 import 'features/courses/course_screen.dart';
 import 'features/courses/courses_screen.dart';
-import 'features/friends/community_screen.dart';
 import 'features/friends/friends_screen.dart';
 import 'features/friends/invite_screen.dart';
 import 'features/friends/join_screen.dart';
 import 'features/friends/person_screen.dart';
+import 'features/friends/friends_list_screen.dart';
 import 'features/friends/requests_screen.dart';
 import 'features/item/item_screen.dart';
 import 'features/lesson/session_screen.dart';
@@ -159,7 +159,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/u/:username', pageBuilder: (_, s) => _fade(s, PersonScreen(username: s.pathParameters['username']!))),
       GoRoute(path: '/invite', pageBuilder: (_, s) => _fade(s, InviteScreen(code: s.uri.queryParameters['code'] ?? ''))),
       GoRoute(path: '/join', pageBuilder: (_, s) => _fade(s, JoinScreen(code: s.uri.queryParameters['code'] ?? ''))),
-      GoRoute(path: '/community', pageBuilder: (_, s) => _fade(s, const CommunityScreen())),
+      // The board now lives on the Community tab (Dec 3); old links to /community land there.
+      GoRoute(path: '/community', redirect: (_, _) => '/friends'),
+      GoRoute(path: '/friends/list', pageBuilder: (_, s) => _fade(s, const FriendsListScreen())),
       GoRoute(path: '/delete-account', pageBuilder: (_, s) => _fade(s, const DeleteAccountScreen())),
       GoRoute(path: '/reminders', pageBuilder: (_, s) => _fade(s, const RemindersScreen())),
       GoRoute(path: '/linked', pageBuilder: (_, s) => _fade(s, const LinkedScreen())),

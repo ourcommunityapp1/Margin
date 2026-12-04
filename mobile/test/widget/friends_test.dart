@@ -43,6 +43,19 @@ Future<void> _tap(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _tapLabel(WidgetTester tester, Pattern label) async {
+  final f = find.bySemanticsLabel(label).first;
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openSheet(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel('Add a friend').first);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _pump(WidgetTester tester, FakeSocial social) => pumpApp(tester, store: _phone(), auth: FakeAuth(email: 'ann@example.com'), social: social);
 
 void main() {
@@ -61,7 +74,7 @@ void main() {
     await _openFriends(tester);
     expect(social.autoCalls, greaterThan(0));
     expect(find.text('Make my profile'), findsNothing);
-    expect(find.text('Search by name or username'), findsWidgets);
+    expect(find.bySemanticsLabel('Add a friend'), findsWidgets);
     expect(social.profile?.discoverable, true);
     expect(social.profile?.fofVisible, true);
   });
@@ -72,10 +85,10 @@ void main() {
       ..incoming = [const RequestRow(id: 'r1', username: 'bea', name: 'Bea Jones')];
     await _pump(tester, social);
     await _openFriends(tester);
-    // One request waiting: the Requests box says so; the Friends box opens the list.
+    // One request waiting: it shows as a line to answer, and the Requests row says so; Your friends opens the list.
+    expect(find.text('Bea Jones wants to be friends', findRichText: true), findsOneWidget);
     expect(find.bySemanticsLabel('Friend requests, 1 waiting'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Friends, 1'));
-    await tester.pumpAndSettle();
+    await _tapLabel(tester, 'Your friends, 1');
     expect(find.text('1 friend'), findsOneWidget);
     expect(find.text('Cal Wright'), findsOneWidget);
     expect(find.text('5-day streak'), findsOneWidget);
@@ -86,6 +99,7 @@ void main() {
     final social = FakeSocial(profile: _me)..people = [_bea];
     await _pump(tester, social);
     await _openFriends(tester);
+    await _openSheet(tester);
     await tester.enterText(find.byType(TextField).first, 'bea');
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
@@ -101,6 +115,7 @@ void main() {
     final social = FakeSocial(profile: _me);
     await _pump(tester, social);
     await _openFriends(tester);
+    await _openSheet(tester);
     await tester.enterText(find.byType(TextField).first, 'zzz');
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
@@ -113,8 +128,7 @@ void main() {
       ..outgoing = [const RequestRow(id: 'r3', username: 'eve', name: 'Eve Hall')];
     await _pump(tester, social);
     await _openFriends(tester);
-    await tester.tap(find.bySemanticsLabel(RegExp('^Friend requests')));
-    await tester.pumpAndSettle();
+    await _tapLabel(tester, RegExp('^Friend requests'));
     expect(find.text('For you · 2'), findsOneWidget);
     expect(find.text('You sent · 1'), findsOneWidget);
     await _tap(tester, 'Accept');
@@ -132,8 +146,7 @@ void main() {
       ..friends = [const FriendRow(username: 'cal', name: 'Cal Wright', wordsInMemory: 1234, streak: 5)];
     await _pump(tester, social);
     await _openFriends(tester);
-    await tester.tap(find.bySemanticsLabel('Friends, 1'));
-    await tester.pumpAndSettle();
+    await _tapLabel(tester, 'Your friends, 1');
     await _tap(tester, 'Cal Wright');
     expect(find.text('Friends since Mar 2026'), findsOneWidget);
     expect(find.text('1,234'), findsOneWidget);
@@ -149,13 +162,14 @@ void main() {
     await _tap(tester, 'Remove friend');
     await _tap(tester, 'Remove');
     expect(social.removed, ['cal']);
-    expect(find.bySemanticsLabel(RegExp('^Friend requests')), findsOneWidget); // back on Community
+    expect(find.text('Your friends'), findsWidgets); // back on the list
   });
 
   testWidgets('a stranger shows no numbers; block asks first; report sends a note', (tester) async {
     final social = FakeSocial(profile: _me)..people = [_bea];
     await _pump(tester, social);
     await _openFriends(tester);
+    await _openSheet(tester);
     await tester.enterText(find.byType(TextField).first, 'bea');
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
@@ -184,8 +198,7 @@ void main() {
     final social = FakeSocial(profile: _me);
     await _pump(tester, social);
     await _openFriends(tester);
-    await tester.tap(find.bySemanticsLabel('Share Katekize with someone'));
-    await tester.pumpAndSettle();
+    await _openSheet(tester);
     await _tap(tester, 'Send an invite');
     expect(social.friendInvites, 1);
     expect(copied, ['Memorize with me on Katekize: https://katekize.com/heir/invite?code=f00dfeedf00dfeedf00dfeedf00dfeed']);

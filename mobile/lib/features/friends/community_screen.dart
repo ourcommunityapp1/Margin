@@ -1,6 +1,7 @@
-// The community leaderboard (src/app/heir/ui/community.tsx CommunityScreen): you, your friends and their friends, by words
-// in memory, this month or all time. Your move since you last looked is shown as it happens. The database decides who is
-// on the board and in what order. Children's progress is never on it.
+// The community leaderboard (src/app/heir/ui/community.tsx): you, your friends and their friends, by words in memory, this
+// month or all time. It sits on the Community tab itself (Dec 3 redesign), so there is no second screen to open. Your move
+// since you last looked is shown as it happens. The database decides who is on the board and in what order. Children's
+// progress is never on it.
 
 import 'dart:async';
 
@@ -9,7 +10,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/board.dart';
-import '../../state/auth.dart';
 import '../../state/board.dart';
 import '../../state/social.dart';
 import '../../ui/theme.dart';
@@ -18,20 +18,29 @@ import 'board_rows.dart';
 
 const _rowH = 58.0, _gapH = 22.0;
 
-class CommunityScreen extends ConsumerStatefulWidget {
-  const CommunityScreen({super.key});
+/// The board in one card: This month / All time, the rows, and how it's counted. With only you on it, it says so and
+/// offers [onAddFriend].
+class CommunityBoard extends ConsumerStatefulWidget {
+  const CommunityBoard({super.key, required this.onAddFriend});
+  final VoidCallback onAddFriend;
 
   @override
-  ConsumerState<CommunityScreen> createState() => _CommunityScreenState();
+  ConsumerState<CommunityBoard> createState() => _CommunityBoardState();
 }
 
-class _CommunityScreenState extends ConsumerState<CommunityScreen> {
+class _CommunityBoardState extends ConsumerState<CommunityBoard> {
   Period _period = Period.all;
   Board? _board;
   BoardStatus? _status;
   String _error = '';
-  bool _animate = true, _loadedFor = false;
+  bool _animate = true;
   int _mark = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => _load(_period));
+  }
 
   Future<void> _load(Period p) async {
     final api = ref.read(socialApiProvider);
@@ -67,6 +76,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     final k = context.k;
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true, // above the tab bar
       backgroundColor: k.card,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
@@ -104,55 +114,66 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   @override
   Widget build(BuildContext context) {
     final k = context.k;
-    final signedIn = ref.watch(emailProvider).value != null && ref.watch(accountsProvider);
-    final profile = ref.watch(myProfileProvider);
-    final noProfile = signedIn && profile.hasValue && profile.value == null;
-    if (signedIn && profile.hasValue && profile.value != null && !_loadedFor) {
-      _loadedFor = true;
-      Future.microtask(() => _load(_period));
-    }
     final board = _board;
     final note = _status == null ? '' : _status!.topTenNote;
-
-    return KPage(
-      bare: true,
-      children: [
-        Padding(padding: const EdgeInsets.only(top: 8), child: Align(alignment: Alignment.centerLeft, child: KBack(onPressed: () => context.canPop() ? context.pop() : context.go('/progress')))),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Semantics(header: true, child: Text('Community', style: serif(32, weight: FontWeight.w500, color: k.ink)))),
-        if (!signedIn)
-          KCard.column(gap: 12, children: [Text('Sign in to see your community.', style: serif(24, color: k.ink)), KButton('Sign in', onPressed: () => context.push('/signin?next=/community'))])
-        else if (noProfile)
-          KCard.column(gap: 12, children: [Text('Make a profile to join your community’s board.', style: serif(22, color: k.ink, height: 1.2)), KButton('Make my profile', onPressed: () => context.push('/profile'))])
-        else ...[
-          KSegmented<Period>(options: const {Period.month: 'This month', Period.all: 'All time'}, value: _period, onChanged: _pick),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text('${_period == Period.all ? 'Words in memory' : 'Words added to memory this month'}${board != null ? ' · ${board.total} ${board.total == 1 ? 'person' : 'people'} in your community' : ''} · ', style: sans(13, color: k.muted)),
-                GestureDetector(
-                  onTap: _explain,
-                  child: Text('How it’s counted', style: sans(13, color: k.muted).copyWith(decoration: TextDecoration.underline)),
+    final alone = board != null && board.total <= 1;
+    final me = board?.rows.where((r) => r.isMe).firstOrNull;
+    return Semantics(
+      container: true,
+      label: 'Leaderboard',
+      explicitChildNodes: true,
+      child: KCard(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KSegmented<Period>(options: const {Period.month: 'This month', Period.all: 'All time'}, value: _period, onChanged: _pick),
+            const SizedBox(height: 12),
+            if (_error.isNotEmpty)
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), child: Text(_error, style: sans(15, color: k.miss)))
+            else if (board == null)
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), child: Text('Loading…', style: sans(16, color: k.muted)))
+            else if (alone) ...[
+              BoardRowView(
+                me ?? const BoardRow(place: 1, idx: 1, username: 'me', relation: 'me', words: 0, name: 'You', isMe: true),
+                note: 'Just you so far',
+                height: 58,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 18, 8, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Memorize alongside friends.', style: serif(22, color: k.ink, height: 1.25)),
+                    const SizedBox(height: 8),
+                    Text('Friends see your streak, words in memory, stones and courses. Never your answers. Their friends join your board too.', style: sans(15, color: k.muted, height: 1.5)),
+                    const SizedBox(height: 16),
+                    KButton('Add a friend', onPressed: widget.onAddFriend),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          if (_error.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(_error, style: sans(15, color: k.miss))),
-          if (board != null && board.total <= 1)
-            KCard.column(gap: 12, children: [
-              Text('It’s just you so far. Add friends to see how you compare. Their friends join your board too.', style: sans(16, color: k.ink, height: 1.5)),
-              KButton('Find friends', onPressed: () => context.go('/friends')),
-            ])
-          else if (board != null)
-            KCard(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: _Rows(key: ValueKey(board.period), rows: board.rows, animate: _animate, note: note, onOpen: (u) => context.push('/u/${Uri.encodeComponent(u)}')),
-            )
-          else if (_error.isEmpty)
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text('Loading…', style: sans(16, color: k.muted))),
-        ],
-      ],
+              ),
+            ] else
+              _Rows(key: ValueKey(board.period), rows: board.rows, animate: _animate, note: note, onOpen: (u) => context.push('/u/${Uri.encodeComponent(u)}')),
+            if (board != null && !alone)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text('${_period == Period.all ? 'Words in memory' : 'Words added to memory this month'} · ${board.total} ${board.total == 1 ? 'person' : 'people'} · ', style: sans(13, color: k.muted)),
+                    Semantics(
+                      button: true,
+                      child: GestureDetector(
+                        onTap: _explain,
+                        child: Text('How it’s counted', style: sans(13, color: k.muted).copyWith(decoration: TextDecoration.underline)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

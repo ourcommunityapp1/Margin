@@ -5,6 +5,7 @@ import 'package:katekize/data/household.dart';
 import 'package:katekize/data/social.dart';
 import 'package:katekize/data/store.dart';
 import 'package:katekize/engine/types.dart';
+import 'package:katekize/features/friends/community_screen.dart' show CommunityBoard;
 import 'package:katekize/state/household.dart';
 import 'package:katekize/ui/widgets.dart' show KPage;
 
@@ -54,48 +55,18 @@ void main() {
     expect(find.bySemanticsLabel('Community. Your place on the leaderboard changed'), findsNothing);
   });
 
-  testWidgets('the preview on Friends: top three, a gap, then you, with your move', (tester) async {
-    await _pump(tester, _social());
+  testWidgets('the board sits on Community: rows, your move, marks it seen, switches to this month, explains', (tester) async {
+    final s = _social();
+    await _pump(tester, s);
     await _openFriends(tester);
     expect(find.text('Community'), findsWidgets, reason: 'the page title and its tab');
     expect(find.text('Bea'), findsOneWidget);
     expect(find.text('Cal'), findsOneWidget);
     expect(find.text('Dan'), findsOneWidget);
     expect(find.text('You'), findsOneWidget);
-    expect(find.textContaining('5th of 6'), findsOneWidget);
-    expect(find.text('▲ 2'), findsOneWidget); // the pill
-    expect(find.text('···'), findsOneWidget);
     expect(find.text('5,000'), findsOneWidget);
     expect(find.text('Bea’s friend'), findsOneWidget);
-  });
-
-  testWidgets('just you so far: the preview asks to find friends', (tester) async {
-    final s = FakeSocial(profile: _me)..board = Board(period: Period.all, total: 1, rows: [_r(1, 'ann', me: true)]);
-    await _pump(tester, s);
-    await _openFriends(tester);
-    expect(find.text('Just you so far'), findsOneWidget);
-    await _tap(tester, 'Find friends');
-    expect(find.bySemanticsLabel(RegExp('^Friend requests')), findsOneWidget);
-  });
-
-  testWidgets('with no profile, Friends and the board ask to make one', (tester) async {
-    await _pump(tester, FakeSocial());
-    await _openFriends(tester);
-    // Friends asks for a profile itself, so the preview stays away (as on the website).
-    expect(find.text('Make my profile'), findsOneWidget);
-    expect(find.text('Memorize alongside friends. Make a profile to see how you compare.'), findsNothing);
-    GoRouter.of(tester.element(find.byType(KPage).first)).go('/community');
-    await tester.pumpAndSettle();
-    expect(find.text('Make a profile to join your community’s board.'), findsOneWidget);
-  });
-
-  testWidgets('the full board: rows, marks it seen, switches to this month, explains', (tester) async {
-    final s = _social();
-    await _pump(tester, s);
-    await _openFriends(tester);
-    await _tap(tester, 'View leaderboard');
-    expect(find.text('Community'), findsWidgets);
-    expect(find.text('Words in memory · 6 people in your community · '), findsOneWidget);
+    expect(find.text('Words in memory · 6 people · '), findsOneWidget);
     expect(s.seenPeriods, ['all']);
     // Seen: the dot is gone.
     expect(find.bySemanticsLabel('Community. Your place on the leaderboard changed'), findsNothing);
@@ -108,11 +79,29 @@ void main() {
     expect(find.textContaining('A word counts once you’ve typed or said'), findsNothing);
   });
 
+  testWidgets('just you so far: the board asks you to add a friend', (tester) async {
+    final s = FakeSocial(profile: _me)..board = Board(period: Period.all, total: 1, rows: [_r(1, 'ann', me: true)]);
+    await _pump(tester, s);
+    await _openFriends(tester);
+    expect(find.text('Just you so far'), findsOneWidget);
+    await _tap(tester, 'Add a friend');
+    expect(find.text('Not on Katekize yet?'), findsOneWidget);
+  });
+
+  testWidgets('with no profile, Community asks to make one; an old link to the board lands there', (tester) async {
+    await _pump(tester, FakeSocial());
+    await _openFriends(tester);
+    expect(find.text('Make my profile'), findsOneWidget);
+    expect(find.byType(CommunityBoard), findsNothing);
+    GoRouter.of(tester.element(find.byType(KPage).first)).go('/community');
+    await tester.pumpAndSettle();
+    expect(find.text('Make my profile'), findsOneWidget);
+  });
+
   testWidgets('tapping a friend on the board opens their page', (tester) async {
     final s = _social()..people = [const Person(username: 'bea', name: 'Bea Jones')];
     await _pump(tester, s);
     await _openFriends(tester);
-    await _tap(tester, 'View leaderboard');
     await tester.tap(find.text('Bea').first);
     await tester.pumpAndSettle();
     expect(find.text('Bea Jones'), findsOneWidget);
