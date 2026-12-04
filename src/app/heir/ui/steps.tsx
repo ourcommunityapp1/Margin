@@ -83,7 +83,7 @@ export function Intro({ item, track, step, onNext }: { item: Item; track: Track;
         {after && <span style={{ color: 'var(--muted)', opacity: 0.6 }}> {after}</span>}
       </p>
       <p style={{ margin: 0, fontSize: 15, color: 'var(--muted)' }}>
-        {u.of > 1 ? 'This lesson covers the darker words. ' : ''}Read it aloud once, slowly.
+        {u.of > 1 ? 'This part is the bright words; the dim ones come in another part. ' : ''}Read it aloud once, slowly.
       </p>
       <Dock><button type="button" className="hr-btn" onClick={onNext}>Continue</button></Dock>
     </>

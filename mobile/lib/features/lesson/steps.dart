@@ -81,7 +81,7 @@ class IntroStep extends StatelessWidget {
           style: serif(22, color: k.ink, height: 1.45),
         ),
         Text(
-          '${u.of > 1 ? 'This lesson covers the darker words. ' : ''}Read it aloud once, slowly.',
+          '${u.of > 1 ? 'This part is the bright words; the dim ones come in another part. ' : ''}Read it aloud once, slowly.',
           style: sans(15, color: k.muted),
         ),
       ],
