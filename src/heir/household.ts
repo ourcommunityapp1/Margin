@@ -2,6 +2,7 @@
 // Pure functions, so the same rules apply whether the household lives on the phone or, later, in the database.
 
 import type { Household, Member, Plan, Track } from './types.ts';
+import { knowItems } from './content/index.ts';
 
 export const emptyHousehold = (): Household => ({ members: [], activeMemberId: null, plan: null });
 
@@ -72,6 +73,8 @@ export function parseHousehold(raw: string | null): Household {
     // Fields a newer app saves on the plan are kept as they are, so a save here never erases them.
     const extra = v.plan && typeof v.plan === 'object' ? Object.fromEntries(Object.entries(v.plan).filter(([k]) => !['course', 'collection', 'minutes', 'removed', 'verses', 'through'].includes(k))) : {};
     const plan = named ? { ...extra, course: named === 'apostles-creed' ? 'creeds' : named, ...(minutes ? { minutes } : {}), ...(removed.length ? { removed } : {}), ...(verses.length ? { verses } : {}) } : null;
+    // Passages in the plan become items the engine can count (content/index.ts knowItems).
+    knowItems(verses);
     return { members, activeMemberId, plan };
   } catch {
     return emptyHousehold();

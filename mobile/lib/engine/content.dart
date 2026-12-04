@@ -127,6 +127,103 @@ String itemNoun(Item? item, [int n = 2]) {
   return n == 1 ? one : '${one}s';
 }
 
-Item? getItem(String id) => _byId[id];
+Item? getItem(String id) => _byId[id] ?? _passageItem(id);
 
-List<Item> allItems() => _byId.values.toList();
+/// Every item: the content's own, and the passages someone has chosen that are known so far (see [knowItems]).
+List<Item> allItems() => [..._byId.values, ..._passages.values];
+
+// ---- Passages (content/index.ts): a run of consecutive verses chosen by the person, memorized as one item (still learned
+// line by line). Made from verses already in Katekize, in one collection, one chapter, in order, at most [passageMax]
+// verses. Its id is `psg.<first verse's id>.<how many items>`, e.g. psg.ps23-1.3 for Psalm 23:1–3, so it needs no storage
+// of its own and fits the plan's id rule. It belongs to no course and lights no window.
+
+const passageMax = 8;
+final _passages = <String, Item>{};
+final _verseRe = RegExp(r'^(.+?) (\d+):(\d+)(?:[–-](\d+))?$');
+final _passageRe = RegExp(r'^psg\.(.+)\.(\d+)$');
+
+/// Book, chapter and verse range of a Scripture item's reference ("Psalm 23:1", "Proverbs 3:5–6"); null for anything else.
+({String book, int chapter, int from, int to})? verseRange(Item item) {
+  if (!isVerse(item)) return null;
+  final m = _verseRe.firstMatch(item.prompt.trim());
+  if (m == null) return null;
+  final from = int.parse(m[3]!), to = m[4] != null ? int.parse(m[4]!) : from;
+  return (book: m[1]!, chapter: int.parse(m[2]!), from: from, to: to);
+}
+
+/// The verses around [item] that a passage can be made from: its collection's items in the same chapter, in an unbroken run.
+List<Item> chapterRun(Item item) {
+  final at = verseRange(item);
+  final list = getCollection(item.collection)?.items ?? const <Item>[];
+  final i = list.indexWhere((x) => x.id == item.id);
+  if (at == null || i < 0) return [item];
+  bool joins(Item a, Item b) {
+    final x = verseRange(a), y = verseRange(b);
+    return x != null && y != null && x.book == y.book && x.chapter == y.chapter && y.from == x.to + 1;
+  }
+
+  var lo = i, hi = i;
+  while (lo > 0 && joins(list[lo - 1], list[lo])) {
+    lo--;
+  }
+  while (hi < list.length - 1 && joins(list[hi], list[hi + 1])) {
+    hi++;
+  }
+  return list.sublist(lo, hi + 1);
+}
+
+/// How many verses a run of items covers.
+int runVerseCount(List<Item> items) => items.fold(0, (n, i) {
+      final r = verseRange(i);
+      return n + (r == null ? 1 : r.to - r.from + 1);
+    });
+
+/// The id of the passage made of these consecutive items (one item alone is just that item).
+String passageId(List<Item> items) => items.length == 1 ? items.first.id : 'psg.${items.first.id}.${items.length}';
+
+bool isPassageId(String id) => id.startsWith('psg.');
+
+Item? _passageItem(String id) {
+  final hit = _passages[id];
+  if (hit != null) return hit;
+  final m = _passageRe.firstMatch(id);
+  if (m == null) return null;
+  final first = _byId[m[1]!];
+  final count = int.parse(m[2]!);
+  if (first == null || count < 2) return null;
+  final run = chapterRun(first);
+  final at = run.indexWhere((x) => x.id == first.id);
+  if (at + count > run.length) return null;
+  final items = run.sublist(at, at + count);
+  if (runVerseCount(items) > passageMax) return null;
+  final a = verseRange(items.first)!, b = verseRange(items.last)!;
+  final item = Item(
+    id: id,
+    collection: first.collection,
+    number: first.number,
+    prompt: '${a.book} ${a.chapter}:${a.from}–${b.to}',
+    text: items.map((i) => i.text).join(' '),
+    chunks: {for (final t in Track.values) t: [for (final i in items) ...i.chunks[t]!]},
+    meaning: [for (final i in items) ...i.meaning],
+    connected: {for (final i in items) ...i.connected}.toList(),
+    reviewed: items.every((i) => i.reviewed),
+  );
+  _passages[id] = item;
+  return item;
+}
+
+/// Makes the passages among these ids known, so [allItems] counts them (a plan's verses, a log's item ids).
+void knowItems(Iterable<String> ids) {
+  for (final id in ids) {
+    if (isPassageId(id)) _passageItem(id);
+  }
+}
+
+/// The content item an id stands on: a passage's first verse, or the item itself.
+String baseItemId(String id) => _passageRe.firstMatch(id)?[1] ?? id;
+
+/// The course a verse or passage comes from (a passage's first verse decides).
+Course? homeCourse(String id) {
+  final key = baseItemId(id);
+  return courses.where((c) => courseItems(c).any((i) => i.id == key)).firstOrNull;
+}

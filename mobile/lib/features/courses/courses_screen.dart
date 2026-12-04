@@ -18,7 +18,10 @@ import '../../engine/path.dart';
 import '../../engine/types.dart';
 import '../../state/clock.dart';
 import '../../state/household.dart';
+import '../../engine/memory.dart' show partMemories;
+import '../../state/item_stats.dart' show itemStrength;
 import '../../state/learn_shelves.dart';
+import 'course_screen.dart' show ItemRow;
 import '../window/appear_window.dart';
 import '../window/glass_window.dart';
 import '../window/light.dart';
@@ -39,6 +42,8 @@ class CoursesScreen extends ConsumerWidget {
     final daily = courseFor(dailyCourse(plan));
     final mineCourses = startedCourses(mine, track, daily?.id, plan?.removed ?? const [], plan?.verses ?? const []);
     final s = learnShelves(mineCourses: mineCourses, planVerses: plan?.verses ?? const [], mine: mine, track: track);
+    final myVerses = [for (final id in plan?.verses ?? const <String>[]) ?getItem(id)];
+    final mems = partMemories(mine.log, mine.partSnap);
     var n = 0; // keeps neighbouring windows' lights out of step
 
     Widget courseCard(Course c) {
@@ -118,6 +123,32 @@ class CoursesScreen extends ConsumerWidget {
             ),
           ),
         ),
+        // The verses and passages chosen one by one (the plan's own verses), each with its level and strength. They come up
+        // in Today's plan and reviews like any course verse, and light no window.
+        if (myVerses.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Semantics(header: true, child: Text('My verses', style: serif(20, weight: FontWeight.w600, color: k.ink, height: 1.2))),
+          ),
+          KCard(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, item) in myVerses.indexed)
+                  ItemRow(
+                    item: item,
+                    first: i == 0,
+                    mine: mine,
+                    track: track,
+                    now: now,
+                    strength: unitsFor(item, track).every((u) => mine.units.contains(u.key)) ? itemStrength(mine, item.id, now, mems) : null,
+                    learned: unitsFor(item, track).every((u) => mine.units.contains(u.key)),
+                  ),
+              ],
+            ),
+          ),
+        ],
         if (s.upNext.isNotEmpty)
           row('Up next', [
             for (final (:item, :course) in s.upNext)

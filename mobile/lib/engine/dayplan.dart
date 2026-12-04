@@ -66,7 +66,7 @@ List<Course> startedCourses(MemberProgress p, Track track, String? focus, [List<
   return stableSorted(started, (a, b) => a.id == focus ? -1 : b.id == focus ? 1 : 0);
 }
 
-String? courseOfItem(List<Course> started, String itemId) => started.where((c) => courseItems(c).any((i) => i.id == itemId)).firstOrNull?.id;
+String? courseOfItem(List<Course> started, String itemId) => started.where((c) => courseItems(c).any((i) => i.id == baseItemId(itemId))).firstOrNull?.id;
 
 int _dueIn(MemberProgress p, DateTime now, Course c) => dueCards(p, now, courseItems(c).map((i) => i.id).toSet()).length;
 
@@ -121,7 +121,7 @@ List<DayCard> planDay({
   final planned = [
     for (final id in verses)
       if (getItem(id) case final item?)
-        if (courses.where((c) => courseItems(c).any((i) => i.id == id)).firstOrNull case final course?) (item: item, course: course),
+        if (homeCourse(id) case final course?) (item: item, course: course),
   ];
   final learnedSet = p.units.toSet();
   bool isLearned(Item i) => unitsFor(i, track).every((u) => learnedSet.contains(u.key));

@@ -177,3 +177,9 @@ Done on **both** sides (website files edited by the Mac session, all 203 website
 - **Bug fixed:** `replayParts` compared the last review's UTC date with the local day, so after an evening session (after about 6 pm in the U.S.) the next morning's first review was dropped. Both now compare learning days.
 - `calendarWeek(day)` (Sunday to Saturday, with a "Nov 29 – Dec 5" label). Progress's "Min this week" uses it and shows the dates.
 - "Perfect" feedback is bright green `#6FD69A` (heir.css), no longer gold. The window's gold arc is unchanged.
+
+## Update (2026-12-03, Mac): passages (owner-approved)
+A passage is consecutive verses already in Katekize, in one collection and chapter, at most 8 verses, memorized as **one item** and learned in parts like any long item. Id: `psg.<first item id>.<item count>` (e.g. `psg.ps23-1.3`), which fits the plan's id rule, so plans and progress need no new fields.
+- **Engine (done on both sides, tested):** `content/index.ts` `getItem` resolves passage ids (`verseRange`, `chapterRun`, `runVerseCount`, `passageId`, `isPassageId`, `PASSAGE_MAX`, `baseItemId`, `homeCourse`); `allItems()` includes known passages; `knowItems()` is called from `parseProgress` and `parseHousehold` so the passages someone has are counted. `dayplan.ts` uses `homeCourse` for plan verses and `baseItemId` in `courseOfItem`. Tests: `src/heir/test/passages.test.ts`.
+- **App screens (built):** "Make it a passage" on a verse's page (tap verses or − / +, up to 8 verses, "Open Psalm 23:1–3"); the passage's own page with "Add to My verses" and "Learn it"; **My verses** at the top of Learn (the plan's own verses, each with gem and strength); search finds a typed range ("Psalm 23:1-3").
+- **Website screens: not built yet.** The website already shows a passage's page and plans it correctly (engine), but has no picker or My verses list. Please mirror the app.

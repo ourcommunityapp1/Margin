@@ -241,7 +241,8 @@ class _ItemPlanButtonState extends ConsumerState<ItemPlanButton> {
     final c = planStateOf(ref, widget.course);
     final plan = ref.watch(householdProvider).plan;
     final own = plan?.verses.contains(widget.item.id) ?? false;
-    final through = c.isIn;
+    // A passage is never learned through its course: it is only ever in the plan on its own.
+    final through = c.isIn && !isPassageId(widget.item.id);
     final note = own && through
         ? 'In your plan, and through ${widget.course.title}'
         : own
@@ -254,7 +255,7 @@ class _ItemPlanButtonState extends ConsumerState<ItemPlanButton> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!own && !through)
-          KButton('Add to plan', outline: true, onPressed: () => notifier.update((h) => addVerse(h, widget.item.id, widget.course.id)))
+          KButton(isPassageId(widget.item.id) ? 'Add to My verses' : 'Add to plan', outline: true, onPressed: () => notifier.update((h) => addVerse(h, widget.item.id, widget.course.id)))
         else ...[
           KButton('Added to plan ${_open ? '▴' : '▾'}', outline: true, onPressed: () => setState(() => _open = !_open)),
           if (_open && own) ...[

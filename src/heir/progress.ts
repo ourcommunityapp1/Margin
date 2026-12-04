@@ -11,6 +11,7 @@ import { dampedStep, daysToChance, foldTrimmed, gradeRecall, mergeSnapshot, MODE
 // How many answers the phone keeps (the account keeps them all).
 export const LOG_KEEP = 1500;
 import { mergeToday, parseToday, type Today } from './dayplan.ts';
+import { knowItems } from './content/index.ts';
 
 // Day-sized intervals: same-day repetition happens inside the lesson itself.
 // Fuzz spreads reviews by a day or so, so questions learned together don't all come due together.
@@ -376,6 +377,8 @@ export function parseProgress(raw: string | null): Progress {
         ...(parseSnapshot(m.partSnap) ? { partSnap: parseSnapshot(m.partSnap) } : {}),
       };
     }
+    // Passages someone has practised become items the engine can count (content/index.ts knowItems).
+    knowItems(Object.values(out).flatMap((m) => m.log.map((e) => e.itemId)));
     return out;
   } catch {
     return {};

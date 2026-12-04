@@ -205,7 +205,7 @@ class CourseScreen extends ConsumerWidget {
                     child: Semantics(header: true, child: KLabel(p.title)),
                   ),
                 for (final (n, item) in p.items.indexed)
-                  _ItemRow(
+                  ItemRow(
                     item: item,
                     first: n == 0 && parts.length <= 1,
                     mine: mine,
@@ -258,8 +258,10 @@ class _Stat extends StatelessWidget {
   }
 }
 
-class _ItemRow extends StatelessWidget {
-  const _ItemRow({
+/// One verse or answer in a list: its gem, label, opening words and strength. Opens its page. (Learn's My verses too.)
+class ItemRow extends StatelessWidget {
+  const ItemRow({
+    super.key,
     required this.item,
     required this.first,
     required this.mine,

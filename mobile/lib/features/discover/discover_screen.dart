@@ -18,10 +18,35 @@ String _norm(String t) => t.toLowerCase().replaceAll(_strip, ' ').replaceAll(_sp
   if (term.length < 2) return (courses: const [], items: const []);
   final words = term.split(' ');
   bool all(String hay) => words.every(hay.contains);
+  final passage = passageFor(q);
   return (
     courses: courses.where((c) => all(_norm('${c.title} ${c.blurb}'))).take(6).toList(),
-    items: allItems().where((i) => all(_norm('${i.prompt} ${i.text} ${itemLabel(i)}'))).take(30).toList(),
+    items: [
+      ?passage,
+      ...allItems().where((i) => i.id != passage?.id && all(_norm('${i.prompt} ${i.text} ${itemLabel(i)}'))).take(30),
+    ],
   );
+}
+
+final _rangeRe = RegExp(r'^\s*(.+?)\s+(\d+)\s*:\s*(\d+)\s*[-–—]\s*(\d+)\s*$');
+
+/// A typed range ("Psalm 23:1-3") as a passage, when those verses are all in Katekize, in order, and no more than eight.
+Item? passageFor(String q) {
+  final m = _rangeRe.firstMatch(q);
+  if (m == null) return null;
+  final book = m[1]!.toLowerCase(), chapter = int.parse(m[2]!), from = int.parse(m[3]!), to = int.parse(m[4]!);
+  if (to <= from) return null;
+  for (final start in allItems()) {
+    if (isPassageId(start.id)) continue;
+    final r = verseRange(start);
+    if (r == null || r.book.toLowerCase() != book || r.chapter != chapter || r.from != from) continue;
+    final run = chapterRun(start);
+    final at = run.indexWhere((i) => i.id == start.id);
+    for (var end = at + 1; end < run.length; end++) {
+      if (verseRange(run[end])!.to == to) return getItem(passageId(run.sublist(at, end + 1)));
+    }
+  }
+  return null;
 }
 
 class DiscoverScreen extends StatefulWidget {

@@ -6,7 +6,7 @@
 // Order: things to fix first (a recall missed, to put right by the end of tomorrow), then any course whose reviews are
 // piling up, then the focus course's next lesson, then other courses' reviews while time allows. See ADR-002.
 
-import { courseItems, courses, getItem, type Course } from './content/index.ts';
+import { baseItemId, courseItems, courses, getItem, homeCourse, type Course } from './content/index.ts';
 import { unitsFor } from './lesson.ts';
 import { lessonsDone, planNext } from './planner.ts';
 import { dueCards, localDay, type MemberProgress } from './progress.ts';
@@ -38,7 +38,7 @@ export function startedCourses(p: MemberProgress, track: Track, focus: string | 
 }
 
 /** Which course an item belongs to, among the started ones (the focus course first). */
-export const courseOfItem = (started: Course[], itemId: string) => started.find((c) => courseItems(c).some((i) => i.id === itemId))?.id ?? null;
+export const courseOfItem = (started: Course[], itemId: string) => started.find((c) => courseItems(c).some((i) => i.id === baseItemId(itemId)))?.id ?? null;
 
 export function planDay(o: { p: MemberProgress; track: Track; started: Course[]; focus: string | null; goal: number; now: Date; fix?: string[]; verses?: string[] }): DayCard[] {
   const day = localDay(o.now);
@@ -78,7 +78,7 @@ export function planDay(o: { p: MemberProgress; track: Track; started: Course[];
   if (lesson && fixCourses.includes(lesson.course) && lesson.kind === 'review') lesson = null;
   // Single verses added to the plan on their own: one lesson a day for the first one not yet learned (when there is no other
   // new lesson today and the brake is off), and reviews for the ones learned, in courses not otherwise in the plan.
-  const planned = (o.verses ?? []).flatMap((id) => { const item = getItem(id); const course = courses.find((c) => courseItems(c).some((i) => i.id === id)); return item && course ? [{ item, course }] : []; });
+  const planned = (o.verses ?? []).flatMap((id) => { const item = getItem(id); const course = homeCourse(id); return item && course ? [{ item, course }] : []; });
   const learnedSet = new Set(o.p.units);
   const isLearned = (i: Item) => unitsFor(i, o.track).every((u) => learnedSet.has(u.key));
   const nextVerse = lesson?.kind === 'lesson' || braked ? null : planned.find((x) => !isLearned(x.item));

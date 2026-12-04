@@ -4,6 +4,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'content.dart' show knowItems;
 import 'dayplan.dart';
 import 'fsrs.dart';
 import 'keep.dart';
@@ -401,6 +402,8 @@ Progress parseProgress(String? raw) {
         partSnap: parseSnapshot(m['partSnap']),
       );
     }
+    // Passages someone has practised become items the engine can count (content.dart knowItems).
+    knowItems([for (final m in out.values) for (final e in m.log) e.itemId]);
     return out;
   } catch (_) {
     return {};

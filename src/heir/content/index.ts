@@ -118,9 +118,97 @@ export function itemNoun(item: Item | undefined, n = 2): string {
 }
 
 export function getItem(id: string): Item | undefined {
-  return byId.get(id);
+  return byId.get(id) ?? passageItem(id);
 }
 
+// Every item: the content's own, and the passages someone has chosen that are known so far (see knowItems).
 export function allItems(): Item[] {
-  return [...byId.values()];
+  return [...byId.values(), ...passages.values()];
+}
+
+// ---- Passages: a run of consecutive verses chosen by the person, memorized as one item (still learned line by line).
+// A passage is made from verses already in Katekize, in one collection, one chapter, in order, at most PASSAGE_MAX verses.
+// Its id is `psg.<first verse's id>.<how many items>`, e.g. psg.ps23-1.3 for Psalm 23:1–3, so it needs no storage of its
+// own and fits the plan's id rule. It belongs to no course and lights no window.
+
+export const PASSAGE_MAX = 8;
+const passages = new Map<string, Item>();
+
+/** Book, chapter and verse range of a Scripture item's reference ("Psalm 23:1", "Proverbs 3:5–6"); null for anything else. */
+export function verseRange(item: Item): { book: string; chapter: number; from: number; to: number } | null {
+  if (!isVerse(item)) return null;
+  const m = /^(.+?) (\d+):(\d+)(?:[–-](\d+))?$/.exec(item.prompt.trim());
+  if (!m) return null;
+  const from = Number(m[3]), to = m[4] ? Number(m[4]) : from;
+  return { book: m[1], chapter: Number(m[2]), from, to };
+}
+
+/** The verses around `item` that a passage can be made from: its collection's items in the same chapter, in an unbroken run. */
+export function chapterRun(item: Item): Item[] {
+  const at = verseRange(item);
+  const list = getCollection(item.collection)?.items ?? [];
+  const i = list.findIndex((x) => x.id === item.id);
+  if (!at || i < 0) return [item];
+  const joins = (a: Item, b: Item) => { const x = verseRange(a), y = verseRange(b); return !!x && !!y && x.book === y.book && x.chapter === y.chapter && y.from === x.to + 1; };
+  let lo = i, hi = i;
+  while (lo > 0 && joins(list[lo - 1], list[lo])) lo--;
+  while (hi < list.length - 1 && joins(list[hi], list[hi + 1])) hi++;
+  return list.slice(lo, hi + 1);
+}
+
+/** How many verses a run of items covers. */
+export function runVerseCount(items: Item[]): number {
+  return items.reduce((n, i) => { const r = verseRange(i); return n + (r ? r.to - r.from + 1 : 1); }, 0);
+}
+
+/** The id of the passage made of these consecutive items (one item alone is just that item). */
+export function passageId(items: Item[]): string {
+  return items.length === 1 ? items[0].id : `psg.${items[0].id}.${items.length}`;
+}
+
+/** Whether an id names a passage. */
+export const isPassageId = (id: string) => id.startsWith('psg.');
+
+function passageItem(id: string): Item | undefined {
+  const hit = passages.get(id);
+  if (hit) return hit;
+  const m = /^psg\.(.+)\.(\d+)$/.exec(id);
+  if (!m) return undefined;
+  const first = byId.get(m[1]), count = Number(m[2]);
+  if (!first || count < 2) return undefined;
+  const run = chapterRun(first);
+  const at = run.findIndex((x) => x.id === first.id);
+  const items = run.slice(at, at + count);
+  if (items.length !== count || runVerseCount(items) > PASSAGE_MAX) return undefined;
+  const a = verseRange(items[0])!, b = verseRange(items[items.length - 1])!;
+  const item: Item = {
+    id,
+    collection: first.collection,
+    number: first.number,
+    prompt: `${a.book} ${a.chapter}:${a.from}–${b.to}`,
+    text: items.map((i) => i.text).join(' '),
+    chunks: { adult: items.flatMap((i) => i.chunks.adult), child: items.flatMap((i) => i.chunks.child) },
+    meaning: items.flatMap((i) => i.meaning),
+    connected: [...new Set(items.flatMap((i) => i.connected))],
+    reviewed: items.every((i) => i.reviewed),
+  };
+  passages.set(id, item);
+  return item;
+}
+
+/** Makes the passages among these ids known, so allItems() counts them (call with a plan's verses and a log's item ids). */
+export function knowItems(ids: Iterable<string>): void {
+  for (const id of ids) if (isPassageId(id)) passageItem(id);
+}
+
+/** The content item an id stands on: a passage's first verse, or the item itself. */
+export function baseItemId(id: string): string {
+  const m = /^psg\.(.+)\.\d+$/.exec(id);
+  return m ? m[1] : id;
+}
+
+/** The course a verse or passage comes from (a passage's first verse decides). */
+export function homeCourse(id: string): Course | undefined {
+  const key = baseItemId(id);
+  return courses.find((c) => courseItems(c).some((i) => i.id === key));
 }

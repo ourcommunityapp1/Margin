@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import '../engine/models.dart' show iso;
+import '../engine/content.dart' show knowItems;
 import '../engine/types.dart';
 
 class Member {
@@ -195,6 +196,8 @@ Plan? parsePlan(Object? p) {
       : const <String>[];
   const known = {'course', 'collection', 'minutes', 'removed', 'verses'};
   final extra = {for (final e in p.entries) if (e.key is String && !known.contains(e.key)) e.key as String: e.value};
+  // Passages in the plan become items the engine can count (content.dart knowItems).
+  knowItems(verses);
   return Plan(course: named == 'apostles-creed' ? 'creeds' : named, minutes: minutes, removed: removed, verses: verses, extra: extra);
 }
 

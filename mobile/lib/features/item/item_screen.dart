@@ -55,7 +55,12 @@ class ItemScreen extends ConsumerWidget {
     final mine = ref.watch(myProgressProvider);
     final now = ref.watch(clockProvider)();
     final learned = unitsFor(item, track).every((u) => mine.units.contains(u.key));
-    final owner = courses.where((c) => courseItems(c).any((i) => i.id == item.id)).firstOrNull;
+    // The course it comes from (a passage: its first verse's).
+    final owner = homeCourse(item.id);
+    // The verses around a single verse that it can be widened into a passage with.
+    // A verse can be in more than one course (Psalm 23:1 is in First Verses too): use the copy with the most verses around it.
+    final runs = verse && !isPassageId(item.id) ? [for (final i in allItems()) if (!isPassageId(i.id) && i.prompt == item.prompt) chapterRun(i)] : <List<Item>>[];
+    final run = runs.isEmpty ? const <Item>[] : runs.reduce((a, b) => b.length > a.length ? b : a);
 
     return KPage(
       top: 8,
@@ -99,7 +104,9 @@ class ItemScreen extends ConsumerWidget {
               'Practice this ${unit == 'Question' ? 'question' : unit == 'Verse' ? 'verse' : 'now'}',
               onPressed: () => context.push('/lesson?mode=item&item=${Uri.encodeQueryComponent(item.id)}'),
             ),
-        ] else ...[
+        ],
+        if (run.length > 1) _PassagePicker(item: run.firstWhere((i) => i.prompt == item.prompt), run: run),
+        if (learned) ...[
           const SizedBox(height: 10),
           _Status(item: item, track: track, now: now),
           Row(
@@ -510,4 +517,133 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) => old.value != value || old.colour != colour || old.track != track;
+}
+
+
+/// Widen a verse into a passage: the verses next to it in its chapter, the chosen ones highlighted. Tapping a verse stretches
+/// the passage to reach it (or shortens it back); − and + move its end. At most [passageMax] verses. The passage opens on its
+/// own page, where it can be learned and added to My verses as one item.
+class _PassagePicker extends StatefulWidget {
+  const _PassagePicker({required this.item, required this.run});
+  final Item item;
+  final List<Item> run;
+
+  @override
+  State<_PassagePicker> createState() => _PassagePickerState();
+}
+
+class _PassagePickerState extends State<_PassagePicker> {
+  late final int _at = widget.run.indexWhere((i) => i.id == widget.item.id);
+  late int _from = _at, _to = _at;
+
+  List<Item> get _chosen => widget.run.sublist(_from, _to + 1);
+  bool _fits(int from, int to) => runVerseCount(widget.run.sublist(from, to + 1)) <= passageMax;
+
+  void _tap(int i) {
+    setState(() {
+      if (i < _from) {
+        if (_fits(i, _to)) _from = i;
+      } else if (i > _to) {
+        if (_fits(_from, i)) _to = i;
+      } else if (i == _from && i < _at) {
+        _from = i + 1; // shorten from the start, never past the verse this page is about
+      } else if (i == _to && i > _at) {
+        _to = i - 1;
+      }
+    });
+  }
+
+  String _ref(List<Item> items) {
+    if (items.length == 1) return items.first.prompt;
+    final a = verseRange(items.first)!, b = verseRange(items.last)!;
+    return '${a.book} ${a.chapter}:${a.from}–${b.to}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final k = context.k;
+    final n = runVerseCount(_chosen);
+    final canMore = _to < widget.run.length - 1 && _fits(_from, _to + 1);
+    final canLess = _to > _at;
+    return KCard.column(
+      gap: 10,
+      children: [
+        const KLabel('Make it a passage'),
+        for (final (i, v) in widget.run.indexed)
+          Semantics(
+            button: true,
+            selected: i >= _from && i <= _to,
+            label: '${v.prompt}${i >= _from && i <= _to ? ', in the passage' : ''}',
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => _tap(i),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: i >= _from && i <= _to ? const Color(0x1AF3D8B6) : null,
+                  border: Border(left: BorderSide(color: i >= _from && i <= _to ? const Color(0xFFF3D8B6) : Colors.transparent, width: 3)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(width: 26, child: Text('${verseRange(v)?.from ?? ''}', style: sans(12.5, weight: FontWeight.w700, color: k.muted))),
+                    Expanded(
+                      child: Text(v.text, style: serif(16.5, color: i >= _from && i <= _to ? k.ink : k.muted, height: 1.45)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(color: k.well, borderRadius: BorderRadius.circular(16)),
+          child: Row(
+            children: [
+              _StepBtn('−', canLess ? () => setState(() => _to--) : null, 'One verse fewer'),
+              Expanded(
+                child: Text('${_ref(_chosen)} · $n ${n == 1 ? 'verse' : 'verses'}',
+                    textAlign: TextAlign.center, style: sans(15, weight: FontWeight.w700, color: k.ink)),
+              ),
+              _StepBtn('+', canMore ? () => setState(() => _to++) : null, 'One verse more'),
+            ],
+          ),
+        ),
+        Text(
+          n >= passageMax ? 'A passage can be up to $passageMax verses.' : 'Tap a verse to start or end there.',
+          textAlign: TextAlign.center,
+          style: sans(13, color: k.muted),
+        ),
+        if (_chosen.length > 1) KButton('Open ${_ref(_chosen)}', onPressed: () => context.push('/item/${Uri.encodeComponent(passageId(_chosen))}')),
+      ],
+    );
+  }
+}
+
+class _StepBtn extends StatelessWidget {
+  const _StepBtn(this.sign, this.onTap, this.label);
+  final String sign, label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = context.k;
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: label,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: k.card, borderRadius: BorderRadius.circular(12)),
+          child: Text(sign, style: sans(22, color: onTap == null ? k.muted.withValues(alpha: 0.4) : k.ink)),
+        ),
+      ),
+    );
+  }
 }
