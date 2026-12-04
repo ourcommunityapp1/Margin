@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import 'config.dart';
 import 'social.dart' show siteOrigin;
 
 class NasbVerse {
@@ -45,7 +46,8 @@ class SiteVerseApi implements VerseApi {
   Future<({String ref, String usfm, String text})> lookup(String query) async {
     http.Response res;
     try {
-      res = await http.get(Uri.parse('$siteOrigin/api/heir/verse?lookup=${Uri.encodeQueryComponent(query)}')).timeout(const Duration(seconds: 10));
+      // The Supabase function verse-lookup (supabase/functions/verse-lookup), which holds the YouVersion key.
+      res = await http.get(Uri.parse('${Config.supabaseUrl}/functions/v1/verse-lookup?q=${Uri.encodeQueryComponent(query)}')).timeout(const Duration(seconds: 10));
     } catch (_) {
       throw const LookupFailure('Couldn’t reach the verse. Check your connection.');
     }
