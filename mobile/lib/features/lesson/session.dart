@@ -101,10 +101,12 @@ Session buildLessonSession({
   String mode = 'lesson',
   String? cardId,
   String? learnItemId,
+  List<String> extraIds = const [],
 }) {
   final r = rng ?? _random.nextDouble;
   final items = courseItems(course);
-  final ids = items.map((i) => i.id).toSet();
+  // The course's own items, and the plan's own verses planned with it (dayplan.dart versesHomedAt), for its reviews.
+  final ids = {...items.map((i) => i.id), ...extraIds.where((id) => getItem(id) != null)};
   final pool = allItems();
   final parts = partMemories(mine.log, mine.partSnap);
   final weak = weakPartsNow(mine.log, parts, now);

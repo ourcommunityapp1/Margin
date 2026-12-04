@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../engine/content.dart';
-import '../../engine/dayplan.dart' show withStarted;
+import '../../engine/dayplan.dart' show startedCourses, versesHomedAt, withStarted;
 import '../../engine/progress.dart';
 import '../../state/clock.dart';
 import '../../state/household.dart';
@@ -49,6 +49,10 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     final mine = ref.read(myProgressProvider);
     final plan = ref.read(householdProvider).plan;
     final course = courseFor(widget.courseId ?? plan?.course) ?? courses.first;
+    // The plan's own verses planned with this course, so its reviews include them (as Today counts them).
+    final verses = plan?.verses ?? const <String>[];
+    final focus = dailyCourse(plan);
+    final extra = versesHomedAt(course.id, verses, focus, startedCourses(mine, me.track, focus, plan?.removed ?? const [], verses));
     switch (widget.mode) {
       case 'item':
         final item = widget.itemId == null ? null : getItem(widget.itemId!);
@@ -67,7 +71,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
           _session = buildItemSession(item: item, dayCourse: course.id, track: me.track, mine: mine, memberId: me.id, now: now);
           break;
         }
-        _session = buildLessonSession(course: course, track: me.track, mine: mine, memberId: me.id, now: now, mode: 'learn', cardId: widget.cardId, learnItemId: widget.itemId);
+        _session = buildLessonSession(course: course, track: me.track, mine: mine, memberId: me.id, now: now, mode: 'learn', cardId: widget.cardId, learnItemId: widget.itemId, extraIds: extra);
       case 'extra':
         _session = buildExtraSession(
           focus: dailyCourse(plan),
@@ -79,7 +83,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
           verses: plan?.verses ?? const [],
         );
       default:
-        _session = buildLessonSession(course: course, track: me.track, mine: mine, memberId: me.id, now: now, mode: widget.mode, cardId: widget.cardId);
+        _session = buildLessonSession(course: course, track: me.track, mine: mine, memberId: me.id, now: now, mode: widget.mode, cardId: widget.cardId, extraIds: extra);
     }
     // The window as it is now, so the done screen can show the new light arriving.
     _session = _session?.withBefore(windowLight(courseItems(course), me.track, mine, now));

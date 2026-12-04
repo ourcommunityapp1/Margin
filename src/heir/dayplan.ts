@@ -40,9 +40,18 @@ export function startedCourses(p: MemberProgress, track: Track, focus: string | 
 /** Which course an item belongs to, among the started ones (the focus course first). */
 export const courseOfItem = (started: Course[], itemId: string) => started.find((c) => courseItems(c).some((i) => i.id === baseItemId(itemId)))?.id ?? null;
 
+/** The course a verse added on its own is planned and reviewed with: its own course, else the daily course, else the first
+ * course begun (a looked-up verse has no course of its own). */
+export const verseHome = (id: string, focus: string | null, started: Course[]): string | null => homeCourse(id)?.id ?? focus ?? started[0]?.id ?? courses[0]?.id ?? null;
+
+/** The plan's own verses planned and reviewed with this course (see verseHome). */
+export const versesHomedAt = (courseId: string, verses: string[], focus: string | null, started: Course[]) => verses.filter((id) => verseHome(id, focus, started) === courseId);
+
 export function planDay(o: { p: MemberProgress; track: Track; started: Course[]; focus: string | null; goal: number; now: Date; fix?: string[]; verses?: string[] }): DayCard[] {
   const day = localDay(o.now);
   const card = (kind: CardKind, course: string, est: number): DayCard => ({ id: `${day}:${kind}:${course}`, kind, course, est });
+  // What a course's review covers: its own items, and the plan's own verses planned with it.
+  const dueIn = (c: Course) => dueCards(o.p, o.now, new Set([...courseItems(c).map((i) => i.id), ...versesHomedAt(c.id, o.verses ?? [], o.focus, o.started)])).length;
 
   const fixCourses = [...new Set((o.fix ?? []).map((id) => courseOfItem(o.started, id)).filter((c): c is string => !!c))];
   const fixes = fixCourses.map((c) => card('fix', c, FIX_EST));
@@ -53,12 +62,14 @@ export function planDay(o: { p: MemberProgress; track: Track; started: Course[];
   if (focus) {
     const plan = planNext({ courseId: focus.id, items: courseItems(focus), track: o.track, p: o.p, now: o.now });
     if (plan) lesson = plan.kind === 'practice' || plan.kind === 'welcome-back' ? card('review', focus.id, reviewEst(plan.picks.length)) : card('lesson', focus.id, LESSON_EST);
+    // Nothing left in the course itself, but a verse planned with it is due: review that.
+    if (!lesson && dueIn(focus) > 0) lesson = card('review', focus.id, reviewEst(dueIn(focus)));
   }
 
   // Reviews in every other started course with anything due, most due first. A course being fixed is reviewed by its fix.
   const reviews = o.started
     .filter((c) => c.id !== o.focus && !fixCourses.includes(c.id))
-    .map((c) => ({ c, due: dueCards(o.p, o.now, new Set(courseItems(c).map((i) => i.id))).length }))
+    .map((c) => ({ c, due: dueIn(c) }))
     .filter((x) => x.due > 0)
     .sort((a, b) => b.due - a.due)
     .map((x) => ({ card: card('review', x.c.id, reviewEst(x.due)), piling: x.due >= PILE }));
@@ -66,19 +77,19 @@ export function planDay(o: { p: MemberProgress; track: Track; started: Course[];
   // The brake on new material: when reviews already fill most of the day, or five new lessons came in the last week, today is
   // for keeping what you know, not adding.
   // Something new still comes at least every third day, so learning never stalls.
-  const load = o.started.reduce((n, c) => { const due = dueCards(o.p, o.now, new Set(courseItems(c).map((i) => i.id))).length; return n + (due ? reviewEst(due) : 0); }, 0);
+  const load = o.started.reduce((n, c) => { const due = dueIn(c); return n + (due ? reviewEst(due) : 0); }, 0);
   const lastNew = o.p.log.reduce((m, e) => (e.kind === 'intro' && e.at > m ? e.at : m), '');
   const daysSinceNew = lastNew ? (o.now.getTime() - Date.parse(lastNew)) / 86_400_000 : Infinity;
   const lessonsThisWeek = new Set(o.p.log.filter((e) => e.kind === 'intro' && Date.parse(e.at) > o.now.getTime() - 7 * 86_400_000).map((e) => e.at)).size;
   const braked = (load > 0.7 * o.goal && daysSinceNew < 3) || lessonsThisWeek >= NEW_PER_WEEK;
   if (lesson?.kind === 'lesson' && focus && braked) {
-    const focusDue = dueCards(o.p, o.now, new Set(courseItems(focus).map((i) => i.id))).length;
+    const focusDue = dueIn(focus);
     lesson = focusDue ? card('review', focus.id, reviewEst(focusDue)) : null;
   }
   if (lesson && fixCourses.includes(lesson.course) && lesson.kind === 'review') lesson = null;
   // Single verses added to the plan on their own: one lesson a day for the first one not yet learned (when there is no other
   // new lesson today and the brake is off), and reviews for the ones learned, in courses not otherwise in the plan.
-  const planned = (o.verses ?? []).flatMap((id) => { const item = getItem(id); const course = homeCourse(id); return item && course ? [{ item, course }] : []; });
+  const planned = (o.verses ?? []).flatMap((id) => { const item = getItem(id); const home = verseHome(id, o.focus, o.started); const course = courses.find((c) => c.id === home); return item && course ? [{ item, course }] : []; });
   const learnedSet = new Set(o.p.units);
   const isLearned = (i: Item) => unitsFor(i, o.track).every((u) => learnedSet.has(u.key));
   const nextVerse = lesson?.kind === 'lesson' || braked ? null : planned.find((x) => !isLearned(x.item));

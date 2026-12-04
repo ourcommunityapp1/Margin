@@ -68,7 +68,13 @@ List<Course> startedCourses(MemberProgress p, Track track, String? focus, [List<
 
 String? courseOfItem(List<Course> started, String itemId) => started.where((c) => courseItems(c).any((i) => i.id == baseItemId(itemId))).firstOrNull?.id;
 
-int _dueIn(MemberProgress p, DateTime now, Course c) => dueCards(p, now, courseItems(c).map((i) => i.id).toSet()).length;
+/// The course a verse added on its own is planned and reviewed with: its own course, else the daily course, else the
+/// first course begun (a looked-up verse has no course of its own).
+String? verseHome(String id, String? focus, List<Course> started) => homeCourse(id)?.id ?? focus ?? started.firstOrNull?.id ?? courses.firstOrNull?.id;
+
+/// The plan's own verses that are planned and reviewed with [courseId] (see [verseHome]).
+List<String> versesHomedAt(String courseId, List<String> verses, String? focus, List<Course> started) =>
+    [for (final id in verses) if (verseHome(id, focus, started) == courseId) id];
 
 List<DayCard> planDay({
   required MemberProgress p,
@@ -82,6 +88,8 @@ List<DayCard> planDay({
 }) {
   final day = localDay(now);
   DayCard card(String kind, String course, num est) => DayCard('$day:$kind:$course', kind, course, est);
+  // What a course's review covers: its own items, and the plan's own verses planned with it.
+  int dueIn(Course c) => dueCards(p, now, {...courseItems(c).map((i) => i.id), ...versesHomedAt(c.id, verses, focus, started)}).length;
 
   final fixCourses = {for (final id in fix) courseOfItem(started, id)}.whereType<String>().toList();
   final fixes = fixCourses.map((c) => card('fix', c, fixEst)).toList();
@@ -91,12 +99,14 @@ List<DayCard> planDay({
   if (focusCourse != null) {
     final plan = planNext(courseId: focusCourse.id, items: courseItems(focusCourse), track: track, p: p, now: now);
     if (plan != null) lesson = plan.kind == 'practice' || plan.kind == 'welcome-back' ? card('review', focusCourse.id, reviewEst(plan.picks.length)) : card('lesson', focusCourse.id, lessonEst);
+    // Nothing left in the course itself, but a verse planned with it is due: review that.
+    if (lesson == null && dueIn(focusCourse) > 0) lesson = card('review', focusCourse.id, reviewEst(dueIn(focusCourse)));
   }
 
   final reviews = stableSorted(
     [
       for (final c in started)
-        if (c.id != focus && !fixCourses.contains(c.id)) (c: c, due: _dueIn(p, now, c)),
+        if (c.id != focus && !fixCourses.contains(c.id)) (c: c, due: dueIn(c)),
     ].where((x) => x.due > 0),
     (a, b) => b.due.compareTo(a.due),
   ).map((x) => (card: card('review', x.c.id, reviewEst(x.due)), piling: x.due >= pile)).toList();
@@ -104,7 +114,7 @@ List<DayCard> planDay({
   // The brake on new material: when reviews already fill most of the day, or five new lessons came in the last week, today
   // is for keeping what you know, not adding. Something new still comes at least every third day.
   final load = started.fold<int>(0, (n, c) {
-    final due = _dueIn(p, now, c);
+    final due = dueIn(c);
     return n + (due > 0 ? reviewEst(due) : 0);
   });
   final lastNew = p.log.fold<String>('', (m, e) => e.kind == 'intro' && e.at.compareTo(m) > 0 ? e.at : m);
@@ -112,7 +122,7 @@ List<DayCard> planDay({
   final lessonsThisWeek = {for (final e in p.log) if (e.kind == 'intro' && parseMs(e.at) > now.millisecondsSinceEpoch - 7 * dayMillis) e.at}.length;
   final braked = (load > 0.7 * goal && daysSinceNew < 3) || lessonsThisWeek >= newPerWeek;
   if (lesson?.kind == 'lesson' && focusCourse != null && braked) {
-    final focusDue = _dueIn(p, now, focusCourse);
+    final focusDue = dueIn(focusCourse);
     lesson = focusDue > 0 ? card('review', focusCourse.id, reviewEst(focusDue)) : null;
   }
   if (lesson != null && fixCourses.contains(lesson.course) && lesson.kind == 'review') lesson = null;
@@ -121,7 +131,7 @@ List<DayCard> planDay({
   final planned = [
     for (final id in verses)
       if (getItem(id) case final item?)
-        if (homeCourse(id) case final course?) (item: item, course: course),
+        if (getCourse(verseHome(id, focus, started) ?? '') case final course?) (item: item, course: course),
   ];
   final learnedSet = p.units.toSet();
   bool isLearned(Item i) => unitsFor(i, track).every((u) => learnedSet.contains(u.key));

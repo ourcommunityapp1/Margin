@@ -1,10 +1,13 @@
 // Discover (src/app/heir/discover/page.tsx): search every verse, answer and course by words, a reference or a title.
+// A reference that isn't in Katekize ("Romans 8:28", "Romans 8:28-30") can be looked up in the NASB and learned.
 // Later: by topic.
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../engine/content.dart';
+import '../../data/verses.dart';
 import '../../engine/types.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
@@ -49,15 +52,44 @@ Item? passageFor(String q) {
   return null;
 }
 
-class DiscoverScreen extends StatefulWidget {
+/// A typed reference ("Romans 8:28", "1 john 4:7-8"), or null.
+final _refRe = RegExp(r'^\s*((?:[1-3]\s*)?[A-Za-z][A-Za-z ]*?)\s+(\d+)\s*:\s*(\d+)(?:\s*[-–—]\s*(\d+))?\s*$');
+bool looksLikeReference(String q) => _refRe.hasMatch(q);
+
+class DiscoverScreen extends ConsumerStatefulWidget {
   const DiscoverScreen({super.key});
 
   @override
-  State<DiscoverScreen> createState() => _DiscoverScreenState();
+  ConsumerState<DiscoverScreen> createState() => _DiscoverScreenState();
 }
 
-class _DiscoverScreenState extends State<DiscoverScreen> {
-  String _q = '';
+class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
+  String _q = '', _lookupError = '';
+  bool _looking = false;
+
+  /// Looks the typed reference up in the NASB and opens it (the Katekize copy, if it turns out to be one we have).
+  Future<void> _lookUp() async {
+    final query = _q.trim();
+    setState(() {
+      _looking = true;
+      _lookupError = '';
+    });
+    try {
+      final r = await ref.read(verseApiProvider).lookup(query);
+      if (!mounted) return;
+      final ours = allItems().where((i) => !isOwnId(i.id) && i.prompt == r.ref).firstOrNull;
+      final item = ours ?? ownItem('nasb.${r.usfm}', r.ref, r.text);
+      setState(() => _looking = false);
+      context.push('/item/${Uri.encodeComponent(item.id)}');
+    } on LookupFailure catch (e) {
+      if (mounted) {
+        setState(() {
+          _looking = false;
+          _lookupError = e.message;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +135,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             autocorrect: false,
             enableSuggestions: false,
             textCapitalization: TextCapitalization.none,
-            onChanged: (v) => setState(() => _q = v),
+            onChanged: (v) => setState(() {
+              _q = v;
+              _lookupError = '';
+            }),
             style: sans(16, color: k.ink),
             decoration: InputDecoration(
               hintText: 'A word, a reference, a title',
@@ -120,9 +155,20 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         if (term.length < 2)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text('Try “shepherd”, “John 3”, “peace” or “Lord’s Prayer”. Searching by topic is coming.', style: sans(15, color: k.muted, height: 1.5)),
+            child: Text('Try “shepherd”, “peace”, “Lord’s Prayer”, or any verse by reference, like “Romans 8:28”.', style: sans(15, color: k.muted, height: 1.5)),
           ),
-        if (term.length >= 2 && hits.courses.isEmpty && hits.items.isEmpty)
+        // A reference not already among the results: look it up in the Bible.
+        if (looksLikeReference(_q) && !hits.items.any((i) => _norm(i.prompt) == term))
+          KCard.column(
+            gap: 10,
+            children: [
+              Text(_q.trim(), style: serif(22, color: k.ink)),
+              Text('Not in Katekize yet. Look it up in the NASB to learn it.', style: sans(15, color: k.muted, height: 1.45)),
+              KButton('Look it up', busy: _looking, busyLabel: 'Looking it up…', onPressed: _lookUp),
+              if (_lookupError.isNotEmpty) Text(_lookupError, style: sans(15, color: k.miss)),
+            ],
+          )
+        else if (term.length >= 2 && hits.courses.isEmpty && hits.items.isEmpty)
           Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text('Nothing found for “${_q.trim()}”.', style: sans(15, color: k.muted))),
         if (hits.courses.isNotEmpty)
           KCard.column(

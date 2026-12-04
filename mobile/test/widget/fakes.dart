@@ -65,7 +65,7 @@ class FakeAuth implements Auth {
 }
 
 /// The whole app at a fixed time (a Tuesday afternoon), on an iPhone-sized screen, with a fake sign-in.
-Future<void> pumpApp(WidgetTester tester, {FakeAuth? auth, Store? store, SocialApi? social, Sharer? sharer, ReminderScheduler? reminders, List<Override> overrides = const [], DateTime? now}) async {
+Future<void> pumpApp(WidgetTester tester, {FakeAuth? auth, Store? store, SocialApi? social, Sharer? sharer, ReminderScheduler? reminders, VerseApi? verses, List<Override> overrides = const [], DateTime? now}) async {
   final at = now ?? DateTime(2026, 11, 24, 14);
   await tester.runAsync(loadBundledContent);
   tester.view.physicalSize = const Size(1206, 2622);
@@ -84,7 +84,7 @@ Future<void> pumpApp(WidgetTester tester, {FakeAuth? auth, Store? store, SocialA
         socialApiProvider.overrideWithValue(social),
         // No share sheet in tests: links are copied instead (tests that want one pass their own).
         sharerProvider.overrideWithValue(sharer ?? const _NoShare()),
-        verseApiProvider.overrideWithValue(FakeVerses()),
+        verseApiProvider.overrideWithValue(verses ?? FakeVerses()),
         // Never touch the phone's real notifications in tests.
         reminderSchedulerProvider.overrideWithValue(reminders ?? FakeScheduler()),
         clockProvider.overrideWithValue(() => at),
@@ -331,9 +331,20 @@ class FakeSpeech implements SpeechService {
 
 /// The NASB from a map of item id to text; anything not in it can't be fetched.
 class FakeVerses implements VerseApi {
-  FakeVerses([this.texts = const {}]);
+  FakeVerses([this.texts = const {}, this.lookups = const {}]);
   final Map<String, String> texts;
+
+  /// Looked-up passages by the query typed: (reference, USFM, text).
+  final Map<String, ({String ref, String usfm, String text})> lookups;
   final asked = <String>[];
+
+  @override
+  Future<({String ref, String usfm, String text})> lookup(String query) async {
+    asked.add('lookup:$query');
+    final hit = lookups[query];
+    if (hit == null) throw const LookupFailure('We couldn’t find that reference.');
+    return hit;
+  }
 
   @override
   Future<NasbVerse?> nasb(String itemId) async {

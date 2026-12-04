@@ -6,7 +6,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import '../engine/models.dart' show iso;
-import '../engine/content.dart' show knowItems;
+import '../engine/content.dart' show getItem, isOwnId, knowItems, ownItem;
 import '../engine/types.dart';
 
 class Member {
@@ -132,8 +132,30 @@ Household addVerse(Household h, String itemId, String courseId) {
   return Household(
     members: h.members,
     activeMemberId: h.activeMemberId,
-    plan: Plan(course: base.course, minutes: base.minutes, removed: base.removed, verses: verses, extra: base.extra),
+    plan: Plan(course: base.course, minutes: base.minutes, removed: base.removed, verses: verses, extra: _keepOwn(base.extra, itemId)),
   );
+}
+
+/// A looked-up verse's reference and text, kept with the plan (`own`), so it can be learned offline and on another phone.
+/// Kept even after the verse leaves the plan, since its progress stays.
+Map<String, Object?> _keepOwn(Map<String, Object?> extra, String itemId) {
+  if (!isOwnId(itemId)) return extra;
+  final item = getItem(itemId);
+  if (item == null) return extra;
+  final own = <String, Object?>{...?(extra['own'] as Map?)?.cast<String, Object?>()};
+  own[itemId] = {'ref': item.prompt, 'text': item.text};
+  return {...extra, 'own': own};
+}
+
+/// Makes the looked-up verses kept in a plan known to the content (see [ownItem]).
+void _knowOwn(Object? own) {
+  if (own is! Map) return;
+  for (final e in own.entries) {
+    final v = e.value;
+    if (e.key is String && isOwnId(e.key as String) && v is Map && v['ref'] is String && v['text'] is String) {
+      ownItem(e.key as String, v['ref'] as String, v['text'] as String);
+    }
+  }
 }
 
 /// Takes one verse or answer out of the plan. (If its course is in the plan it stays in it through the course.)
@@ -196,7 +218,8 @@ Plan? parsePlan(Object? p) {
       : const <String>[];
   const known = {'course', 'collection', 'minutes', 'removed', 'verses'};
   final extra = {for (final e in p.entries) if (e.key is String && !known.contains(e.key)) e.key as String: e.value};
-  // Passages in the plan become items the engine can count (content.dart knowItems).
+  // Passages and looked-up verses in the plan become items the engine can count (content.dart).
+  _knowOwn(p['own']);
   knowItems(verses);
   return Plan(course: named == 'apostles-creed' ? 'creeds' : named, minutes: minutes, removed: removed, verses: verses, extra: extra);
 }

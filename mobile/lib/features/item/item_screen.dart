@@ -95,10 +95,10 @@ class ItemScreen extends ConsumerWidget {
           ),
         ),
         // In the plan or not, right under the verse.
-        if (owner != null) ItemPlanButton(item: item, course: owner),
+        if (owner != null || isOwnId(item.id)) ItemPlanButton(item: item, course: owner),
         if (!learned) ...[
-          if (owner != null)
-            KButton('Learn it · 2 min', onPressed: () => context.push('/lesson?mode=learn&item=${Uri.encodeQueryComponent(item.id)}&course=${owner.id}'))
+          if (owner != null || isOwnId(item.id))
+            KButton('Learn it · 2 min', onPressed: () => context.push('/lesson?mode=learn&item=${Uri.encodeQueryComponent(item.id)}${owner == null ? '' : '&course=${owner.id}'}'))
           else
             KButton(
               'Practice this ${unit == 'Question' ? 'question' : unit == 'Verse' ? 'verse' : 'now'}',
@@ -522,7 +522,7 @@ class _RingPainter extends CustomPainter {
 
 /// Widen a verse into a passage: the verses next to it in its chapter, the chosen ones highlighted. Tapping a verse stretches
 /// the passage to reach it (or shortens it back); − and + move its end. At most [passageMax] verses. The passage opens on its
-/// own page, where it can be learned and added to My verses as one item.
+/// own page, where it can be learned and added to the plan as one item.
 class _PassagePicker extends StatefulWidget {
   const _PassagePicker({required this.item, required this.run});
   final Item item;

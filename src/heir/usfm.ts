@@ -22,6 +22,27 @@ export function toUsfm(ref: string): string | null {
   return `${book}.${m[2]}.${m[3]}${m[4] ? `-${m[4]}` : ''}`;
 }
 
+/** Most verses a looked-up passage may have (as a passage made in Katekize, content/index.ts PASSAGE_MAX). */
+export const LOOKUP_MAX = 8;
+
+/**
+ * A reference someone typed ("romans 8:28", "1 john 4:7-8", "Psalms 23:1–3"), as the Bible writes it ("Romans 8:28",
+ * "1 John 4:7–8", "Psalm 23:1–3") with its USFM, or null when it isn't one: an unknown book, a range that runs backwards,
+ * or more than LOOKUP_MAX verses. One chapter only.
+ */
+export function lookupRef(q: string): { ref: string; usfm: string } | null {
+  const m = /^\s*((?:[1-3]\s*)?[a-z][a-z ]*?)\s+(\d{1,3})\s*:\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\s*$/i.exec(q);
+  if (!m) return null;
+  const want = m[1].replace(/\s+/g, ' ').replace(/^([1-3])(?=[a-z])/i, '$1 ').toLowerCase();
+  const name = Object.keys(BOOKS).find((b) => b.toLowerCase() === want);
+  if (!name) return null;
+  const chapter = Number(m[2]), from = Number(m[3]), to = m[4] ? Number(m[4]) : from;
+  if (chapter < 1 || from < 1 || to < from || to - from + 1 > LOOKUP_MAX) return null;
+  const book = name === 'Psalms' ? 'Psalm' : name === 'Song of Songs' ? 'Song of Solomon' : name;
+  const ref = `${book} ${chapter}:${from}${to > from ? `–${to}` : ''}`;
+  return { ref, usfm: `${BOOKS[book]}.${chapter}.${from}${to > from ? `-${to}` : ''}` };
+}
+
 const NEW_TESTAMENT = new Set(['MAT', 'MRK', 'LUK', 'JHN', 'ACT', 'ROM', '1CO', '2CO', 'GAL', 'EPH', 'PHP', 'COL', '1TH', '2TH',
   '1TI', '2TI', 'TIT', 'PHM', 'HEB', 'JAS', '1PE', '2PE', '1JN', '2JN', '3JN', 'JUD', 'REV']);
 

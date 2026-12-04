@@ -191,3 +191,10 @@ Approved mockup: `docs/app/mockups/2026-12-03-community-look.png`. The data and 
 - **+ (top right)** opens "Add a friend": search plus "Send an invite" in one sheet (replaces the share icon, the search field, the Requests/Friends boxes and the hidden invite card). The sheet sits above the tab bar.
 - **Under the board**, one card of rows: Your friends (count; opens `/friends/list`, the old friends list as its own page), Requests (only when there are some, gold dot for incoming), Invite someone to Katekize.
 - **Just you so far**: your row, "Memorize alongside friends.", and an Add a friend button.
+
+## Look up any verse (app, 2026-12-03): deploy the endpoint
+The owner asked for looking up any verse by reference, "very simple", and removed the app's "My verses" section on Learn.
+- **Server (in this repo, needs deploying to katekize.com):** `GET /api/heir/verse?lookup=romans 8:28-30` → `{ ref: "Romans 8:28–30", usfm: "ROM.8.28-30", text, version: "NASB" }`. One chapter, at most 8 verses (`lookupRef` in `src/heir/usfm.ts`, tested in `src/heir/test/lookup.test.ts`); 404 with a plain `error` for anything that isn't a reference or isn't in the Bible. Until this is deployed, the app's "Look it up" shows the old server's "No verse for that item."
+- **App:** Discover shows "Look it up" when a typed reference isn't among the results; the verse opens on its own page with Add to plan and Learn it. Its id is `nasb.<USFM>`; its reference and text are kept in the plan as `plan.own[id] = { ref, text }` (the website keeps unknown plan fields, so nothing is lost). Lines to learn are made from the verse's punctuation (`chunkVerse`).
+- **Planning (both engines, `dayplan`):** a verse with no course of its own is planned and reviewed with the daily course (`verseHome`, `versesHomedAt`); a course's review now includes the plan's verses planned with it. This also fixes passages, which were never reviewed through their course.
+- **Website still to do:** register `plan.own` items when the household is read, a Look it up row on Discover, and the course's review session including `versesHomedAt` (as the app's `session_screen.dart` does).

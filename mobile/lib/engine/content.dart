@@ -80,6 +80,7 @@ void loadContent(Map<String, dynamic> j) {
 }
 
 Collection? getCollection(String id) {
+  if (id == ownCollection.id) return ownCollection;
   for (final c in collections) {
     if (c.id == id) return c;
   }
@@ -127,10 +128,10 @@ String itemNoun(Item? item, [int n = 2]) {
   return n == 1 ? one : '${one}s';
 }
 
-Item? getItem(String id) => _byId[id] ?? _passageItem(id);
+Item? getItem(String id) => _byId[id] ?? _own[id] ?? _passageItem(id);
 
 /// Every item: the content's own, and the passages someone has chosen that are known so far (see [knowItems]).
-List<Item> allItems() => [..._byId.values, ..._passages.values];
+List<Item> allItems() => [..._byId.values, ..._passages.values, ..._own.values];
 
 // ---- Passages (content/index.ts): a run of consecutive verses chosen by the person, memorized as one item (still learned
 // line by line). Made from verses already in Katekize, in one collection, one chapter, in order, at most [passageMax]
@@ -226,4 +227,62 @@ String baseItemId(String id) => _passageRe.firstMatch(id)?[1] ?? id;
 Course? homeCourse(String id) {
   final key = baseItemId(id);
   return courses.where((c) => courseItems(c).any((i) => i.id == key)).firstOrNull;
+}
+
+// ---- Looked-up verses (Dec 2026): any passage someone looks up by reference, one verse or up to [passageMax] in one
+// chapter. The NASB text comes from katekize.com (/api/heir/verse?lookup=), which fetches it from the YouVersion Platform.
+// It is kept with the plan on this person's device (household.dart, `plan.own`), so the verse can be learned offline. Its
+// id is `nasb.<USFM>`, e.g. nasb.ROM.8.28-30. It belongs to no course and lights no window.
+
+const ownCollection = Collection(id: 'own', title: 'Looked up', kind: 'scripture', unit: 'Verse', source: 'NASB', items: []);
+final _own = <String, Item>{};
+
+bool isOwnId(String id) => id.startsWith('nasb.');
+
+/// Registers a looked-up passage, so [getItem] and [allItems] know it. Returns the item.
+Item ownItem(String id, String ref, String text) {
+  final hit = _own[id];
+  if (hit != null && hit.text == text && hit.prompt == ref) return hit;
+  final chunks = chunkVerse(text);
+  return _own[id] = Item(
+    id: id,
+    collection: ownCollection.id,
+    number: 0,
+    prompt: ref,
+    text: text,
+    chunks: {for (final t in Track.values) t: chunks},
+    meaning: const [],
+    connected: const [],
+    reviewed: true,
+  );
+}
+
+final _phraseEnd = RegExp('[,;:.!?][’”")\\]\']*\$');
+
+/// Short words a long line may break before (never after), so a line ends where a reader would breathe.
+const _softBreak = {'and', 'but', 'for', 'to', 'that', 'so', 'who', 'which', 'when', 'in', 'with', 'because', 'or', 'nor', 'of', 'as', 'if', 'yet'};
+
+/// A verse's lines to learn, one at a time: a line ends after a comma, semicolon, colon or full stop once it has four
+/// words or more; a longer stretch breaks before a short joining word once it has eight, and after fourteen words in any
+/// case. A short tail joins the line before it. Nothing in the text changes.
+List<String> chunkVerse(String text) {
+  final words = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  final out = <String>[];
+  var cur = <String>[];
+  for (var i = 0; i < words.length; i++) {
+    cur.add(words[i]);
+    final next = i + 1 < words.length ? words[i + 1].toLowerCase() : null;
+    if ((_phraseEnd.hasMatch(words[i]) && cur.length >= 4) || (cur.length >= 8 && next != null && _softBreak.contains(next)) || cur.length >= 14) {
+      out.add(cur.join(' '));
+      cur = [];
+    }
+  }
+  if (cur.isNotEmpty) {
+    if (out.isNotEmpty && cur.length < 3) {
+      out[out.length - 1] = '${out.last} ${cur.join(' ')}';
+    } else {
+      out.add(cur.join(' '));
+    }
+  }
+  return out;
 }

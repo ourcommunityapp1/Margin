@@ -224,9 +224,11 @@ class _PlanRowState extends ConsumerState<PlanRow> {
 /// Add one verse or answer to the plan on its own. It knows when the verse is already in the plan: on its own, or through
 /// its course.
 class ItemPlanButton extends ConsumerStatefulWidget {
-  const ItemPlanButton({super.key, required this.item, required this.course});
+  const ItemPlanButton({super.key, required this.item, this.course});
   final Item item;
-  final Course course;
+
+  /// The course it comes from; none for a looked-up verse.
+  final Course? course;
 
   @override
   ConsumerState<ItemPlanButton> createState() => _ItemPlanButtonState();
@@ -238,24 +240,25 @@ class _ItemPlanButtonState extends ConsumerState<ItemPlanButton> {
   @override
   Widget build(BuildContext context) {
     final k = context.k;
-    final c = planStateOf(ref, widget.course);
+    final course = widget.course;
+    final c = course == null ? null : planStateOf(ref, course);
     final plan = ref.watch(householdProvider).plan;
     final own = plan?.verses.contains(widget.item.id) ?? false;
     // A passage is never learned through its course: it is only ever in the plan on its own.
-    final through = c.isIn && !isPassageId(widget.item.id);
+    final through = c != null && c.isIn && !isPassageId(widget.item.id);
     final note = own && through
-        ? 'In your plan, and through ${widget.course.title}'
+        ? 'In your plan, and through ${course!.title}'
         : own
         ? 'In your plan on its own'
         : through
-        ? 'In your plan through ${widget.course.title}'
+        ? 'In your plan through ${course!.title}'
         : 'Adds just this one to your plan';
     final notifier = ref.read(householdProvider.notifier);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!own && !through)
-          KButton(isPassageId(widget.item.id) ? 'Add to My verses' : 'Add to plan', outline: true, onPressed: () => notifier.update((h) => addVerse(h, widget.item.id, widget.course.id)))
+          KButton('Add to plan', outline: true, onPressed: () => notifier.update((h) => addVerse(h, widget.item.id, course?.id ?? h.plan?.course ?? courses.first.id)))
         else ...[
           KButton('Added to plan ${_open ? '▴' : '▾'}', outline: true, onPressed: () => setState(() => _open = !_open)),
           if (_open && own) ...[
@@ -267,7 +270,7 @@ class _ItemPlanButtonState extends ConsumerState<ItemPlanButton> {
           ],
           if (_open && through) ...[
             const SizedBox(height: 8),
-            KButton('Remove ${widget.course.title} from plan', outline: true, onPressed: () {
+            KButton('Remove ${course!.title} from plan', outline: true, onPressed: () {
               setState(() => _open = false);
               c.remove();
             }),
