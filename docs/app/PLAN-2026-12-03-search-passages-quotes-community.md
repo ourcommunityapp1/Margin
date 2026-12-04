@@ -1,5 +1,7 @@
 # Plan for approval (2026-12-03): My verses and passages, quote screens, Community
 
+**Owner's decisions, 2026-12-03:** no length limit on a passage; no email to Lockman or YouVersion, now or later (so verses outside Katekize's own passages stay out of reach); the Larger Catechism course waits.
+
 Mockups: `docs/app/mockups/2026-12-03-passage-and-my-verses.png`, `docs/app/mockups/2026-12-03-quote-screen.png`. Nothing here is built.
 
 ## 1. My verses and passages (TODO 25, 26)
@@ -8,7 +10,7 @@ Mockups: `docs/app/mockups/2026-12-03-passage-and-my-verses.png`, `docs/app/mock
 **Proposed:**
 - A passage is **one item** with an id like `psa-23-1-3`, its reference, and its verses as the lines. It is learned in parts, then whole, exactly like a long verse today. Its strength is the average of its lines, like any long item. Nothing new in the engine.
 - **My verses**: a shelf at the top of Learn with the single verses and passages the person chose (from `plan.verses`). They come up in Today's plan and reviews like course verses and light **no** window.
-- **Passage length limit**: 8 verses, so a lesson stays a few minutes.
+- **Passage length**: no limit (owner, 2026-12-03). A long passage is simply learned in more parts.
 - **Data**: the plan keeps the passage's reference; the text is fetched (as today), never stored in the app.
 
 **Blocked on the licence (TODO 24):** today the server only gives out verses that are already in Katekize, on purpose. Any reference in the Bible needs Lockman/YouVersion to confirm that's allowed. Until then, the passage picker works within passages already in the app (whole courses such as Psalm 23, the Lord's Prayer, the Shema). Searching words across the whole Bible is likely not possible (the text may not be stored and no search service is confirmed).
