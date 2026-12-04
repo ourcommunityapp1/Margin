@@ -1,5 +1,5 @@
 // How much of a part's window is lit (a port of src/app/heir/ui/glass/light.ts): each question owns an equal share of
-// the glass, lit in proportion to how many of its parts have been learned. Questions that need a refresh gather dust.
+// the glass, lit in proportion to how many of its parts have been learned. Overdue reviews do not dim a pane (they show on the stones).
 // Each part of a course has its own round window; the one you see is the part you're working in.
 //
 // A window is never lit more than has been earned: its lit share never exceeds the share of parts learned.
@@ -8,7 +8,6 @@ import 'dart:math' as math;
 
 import '../../engine/content.dart';
 import '../../engine/lesson.dart' show unitsFor;
-import '../../engine/levels.dart' show needsRefresh;
 import '../../engine/progress.dart';
 import '../../engine/types.dart';
 
@@ -60,7 +59,8 @@ Light windowLight(List<Item> items, Track track, MemberProgress p, DateTime now)
         return units.isEmpty ? 0.0 : units.where((u) => learned.contains(u.key)).length / units.length;
       }(),
   ];
-  final dusty = [for (final (i, item) in items.indexed) lit[i] > 0 && needsRefresh(p, item.id, now)];
+  // A learned pane stays lit: overdue reviews show on the stones (which fade), not as dimmer panes (owner, 2026-12-03).
+  final dusty = List<bool>.filled(items.length, false);
   final share = lit.fold<double>(0, (a, b) => a + b) / (items.isEmpty ? 1 : items.length);
   return Light(lit, dusty, share);
 }

@@ -4,7 +4,6 @@
 
 import { courseParts, type Course } from '@/heir/content';
 import { unitsFor } from '@/heir/lesson';
-import { needsRefresh } from '@/heir/levels';
 import type { MemberProgress } from '@/heir/progress';
 import type { Item, Track } from '@/heir/types';
 
@@ -40,7 +39,8 @@ export function windowLight(items: Item[], track: Track, p: MemberProgress, now:
     const units = unitsFor(item, track);
     return units.length ? units.filter((u) => learned.has(u.key)).length / units.length : 0;
   });
-  const dusty = items.map((item, i) => lit[i] > 0 && needsRefresh(p, item.id, now));
+  // A learned pane stays lit: overdue reviews show on the stones (which fade), not as dimmer panes (owner, 2026-12-03).
+  const dusty = items.map(() => false);
   const share = lit.reduce((a, b) => a + b, 0) / Math.max(1, items.length);
   return { lit, dusty, share };
 }
