@@ -258,7 +258,7 @@ class _Stat extends StatelessWidget {
   }
 }
 
-/// One verse or answer in a list: its gem, label, opening words and strength. Opens its page. (Learn's My verses too.)
+/// One verse or answer in a list: its gem, label, opening words and strength. Opens its page. (the passage list too.)
 class ItemRow extends StatelessWidget {
   const ItemRow({
     super.key,
