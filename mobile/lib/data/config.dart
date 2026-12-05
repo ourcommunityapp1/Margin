@@ -29,4 +29,8 @@ abstract final class Config {
   /// The one account Apple's and Google's reviewers sign in with (they can't receive an emailed code). Only this address is
   /// offered a password, and the password itself lives only in the store review notes and in Supabase, never in the app.
   static const reviewerEmail = 'appreview@katekize.com';
+
+  /// This build's version, sent with every answer and Today event so builds can be compared (analytics.answers).
+  /// Keep it equal to `version:` in pubspec.yaml, or pass it at build time: --dart-define=APP_VERSION=1.0.0+7
+  static const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0+6');
 }

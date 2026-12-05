@@ -7,12 +7,14 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../engine/dayplan.dart' show dayEvents;
 import '../engine/memory.dart' show Cal;
 import '../engine/progress.dart';
+import 'config.dart';
 import 'household.dart';
 import 'store.dart';
 import 'sync_rules.dart';
@@ -157,13 +159,19 @@ class SupabaseAccountApi implements AccountApi {
     }
   }
 
+  /// Which app and build a row came from, so the iPhone app, Android and the website can be compared (analytics.answers).
+  static final Map<String, String> _origin = {
+    'platform': kIsWeb ? 'web' : (defaultTargetPlatform == TargetPlatform.android ? 'android' : 'ios'),
+    'app_version': Config.appVersion,
+  };
+
   /// Sends answers this phone hasn't sent yet. Sending one twice is harmless (same id, ignored).
   Future<void> _sendAnswers(String householdId, Map<String, MemberProgress> progress) async {
     final sent = _readSent();
     for (final e in progress.entries) {
       final fresh = unsent(e.value.log, sent[e.key] ?? '');
       if (fresh.isEmpty) continue;
-      final rows = toAnswerRows(householdId, e.key, fresh);
+      final rows = [for (final r in toAnswerRows(householdId, e.key, fresh)) {...r, ..._origin}];
       for (var i = 0; i < rows.length; i += 400) {
         await _db.from('heir_answers').upsert(rows.sublist(i, i + 400 > rows.length ? rows.length : i + 400), onConflict: 'id', ignoreDuplicates: true);
       }
@@ -176,7 +184,7 @@ class SupabaseAccountApi implements AccountApi {
   Future<void> _sendEvents(String householdId, Map<String, MemberProgress> progress) async {
     final rows = [
       for (final e in progress.entries)
-        for (final ev in dayEvents(e.value.today)) {...ev.toJson(), 'household_id': householdId, 'member_id': e.key},
+        for (final ev in dayEvents(e.value.today)) {...ev.toJson(), 'household_id': householdId, 'member_id': e.key, ..._origin},
     ].where((r) => !_sentEvents.contains('${r['member_id']}|${r['card_id']}|${r['event']}')).toList();
     if (rows.isEmpty) return;
     await _db.from('heir_events').upsert(rows, onConflict: 'member_id,card_id,event', ignoreDuplicates: true);

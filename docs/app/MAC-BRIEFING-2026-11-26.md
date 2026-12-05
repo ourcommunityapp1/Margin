@@ -221,3 +221,28 @@ The owner then does the Play Console steps (create the app, app content, closed 
 The first-run screen asks for a first name only, but a profile needed a last name too, so those accounts never got a profile and never showed in search (2 of 6 accounts). Fixed on the server (`supabase/migrations/20261206000000_heir_profile_first_name_only.sql`, already applied): a profile can have a first name alone, shows as "Nick", and the missed accounts got their profiles.
 
 Edited from the cloud without Flutter, so please run `flutter analyze` and `flutter test`: `mobile/lib/features/you/profile_screen.dart` no longer requires a last name to save (`_ready`), labels it "Last name (optional)", and the preview line reads "Everyone sees Nick." when only a first name is given. Nothing else in the app changes; names shown to others come from the server.
+
+## Dec 5 (later): analytics foundation (please build and check)
+
+The plan is `docs/app/ANALYTICS.md`. Edited from the cloud without Flutter, so please run `flutter pub get`, `flutter analyze` and `flutter test`:
+
+- `pubspec.yaml`: adds `mixpanel_flutter: ^2.4.0`. If that version doesn't resolve, use `flutter pub add mixpanel_flutter` and check the calls in `lib/platform/analytics.dart` against its API (`Mixpanel.init`, `setUseIpAddressForGeolocation`, `registerSuperProperties`, `identify`, `reset`, `getPeople().set`, `optInTracking`, `optOutTracking`, `flush`).
+- New `lib/platform/analytics.dart`: the only place that talks to Mixpanel. It does nothing without `--dart-define=MIXPANEL_TOKEN=...`, so tests and plain builds send nothing.
+- Wired: `main.dart` (init and `app_opened` cold), `app.dart` (`app_opened` on resume; child guard through `meProvider`), `lesson_screen.dart` (`lesson_started` in initState, `lesson_completed` in `_finish`, `lesson_abandoned` in a new `dispose`), `state/auth.dart` (sign-in started, completed, failed).
+- `you_screen.dart`: new "Share usage to improve Katekize" switch (`_UsageRow`), hidden while a child is active.
+- `data/account.dart` + `data/config.dart`: answers and Today events now send `platform` and `app_version` (the columns exist on the server). Keep `Config.appVersion`'s default equal to pubspec's `version:`, or pass `--dart-define=APP_VERSION=...`.
+
+**Release build with analytics:** `flutter build ipa --dart-define=MIXPANEL_TOKEN=<token from Mixpanel, Project settings>`. The token never goes in the repo. Before submitting, the owner updates the App Store privacy label (Product Interaction + User ID, Analytics, linked, not tracking).
+
+**Still to wire** (event names and properties are fixed in `analytics.dart`'s `_plan`; anything else is dropped):
+
+| Event | Where |
+| --- | --- |
+| `setup_step_viewed`, `setup_completed` | `features/onboarding/welcome_screen.dart`, `start_screen.dart`, `choices.dart` |
+| `today_viewed`, `today_completed` | `features/today/today_screen.dart`; completed where `engine/dayplan.dart` records `finished` for the last card |
+| `speech_fell_back` | `platform/speech.dart` / `cloud_speech.dart` and `_cantSpeak` in `lesson_screen.dart` (`chose_type`) |
+| `voice_choice_made` | `features/lesson/voice_consent_sheet.dart`, `_VoiceRow` |
+| `level_reached`, `window_completed` | where `settle(...).ups` is read in `_finish`; `features/window/reveal_window.dart` |
+| `progress_viewed`, `plan_changed`, `reminder_set` | progress, plan and reminders screens |
+| `profile_saved`, `friend_request_sent`, `friend_request_answered`, `invite_shared`, `invite_accepted`, `family_member_added`, `account_deleted` | the matching calls in `data/social.dart` and the You and Friends screens |
+| `Analytics.setPeople(...)` | after sync and plan changes: `daily_minutes`, `course_count`, `family_size`, `has_children`, `friends_count`, `reminders_on`, `voice_cloud`, `signup_day` |

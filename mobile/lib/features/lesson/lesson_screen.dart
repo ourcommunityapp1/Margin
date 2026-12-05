@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/verses.dart';
 import '../../engine/content.dart';
+import '../../platform/analytics.dart';
 import '../../platform/haptics.dart';
 import '../../engine/dayplan.dart';
 import '../../engine/lesson.dart' as lesson;
@@ -90,6 +91,14 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.session.steps.isNotEmpty) {
+      Analytics.track('lesson_started', {
+        'kind': widget.session.kind,
+        'course_id': widget.session.courseId,
+        'step_count': widget.session.steps.length,
+        'from': widget.session.cardId != null ? 'today' : widget.session.mode,
+      });
+    }
     final api = ref.read(verseApiProvider);
     for (final step in widget.session.steps.where((s) => s.kind == 'verse')) {
       api.nasb(step.itemId).then((v) {
@@ -242,6 +251,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       });
     }
     final recall = recorded.where((r) => r.kind != 'intro').toList();
+    Analytics.track('lesson_completed', {
+      'kind': session.kind,
+      'course_id': session.courseId,
+      'seconds': secs,
+      'steps_wrong': recall.where((r) => !r.correct).length,
+    });
     setState(() {
       _feedback = null;
       _finished = _Finished(
@@ -253,6 +268,23 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         kept: daysKept(settled.progress.days, localDay(now)),
       );
     });
+  }
+
+  /// Left before the last step: which step, so the steps that make people quit can be found (analytics plan).
+  @override
+  void dispose() {
+    if (_finished == null && _queue.isNotEmpty) {
+      Analytics.track('lesson_abandoned', {
+        'kind': _session.kind,
+        'course_id': _session.courseId,
+        'step_index': _pos + 1,
+        'step_count': _queue.length,
+        'step_kind': _queue[_pos.clamp(0, _queue.length - 1)].kind,
+        'wrong_so_far': _results.values.where((r) => !r.correct).length,
+        'seconds': (_activeMs / 1000).round(),
+      });
+    }
+    super.dispose();
   }
 
   /// Say steps become typing; a typing step that would then repeat the same words right after is dropped.

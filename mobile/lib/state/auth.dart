@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../data/cloud.dart';
 import '../data/config.dart';
+import '../platform/analytics.dart';
 
 /// Signing in by a code sent by email. A code (rather than a link) keeps sign-in inside the app.
 abstract interface class Auth {
@@ -60,7 +61,9 @@ class SupabaseAuth implements Auth {
     if (db == null) return;
     try {
       await db.auth.signInWithOtp(email: email.trim(), shouldCreateUser: true);
+      Analytics.track('signin_started');
     } on sb.AuthException catch (e) {
+      Analytics.track('signin_failed', {'reason': _reason(e)});
       throw AuthFailure(e.message);
     }
   }
@@ -70,8 +73,11 @@ class SupabaseAuth implements Auth {
     final db = _db;
     if (db == null) return;
     try {
-      await db.auth.verifyOTP(email: email.trim(), token: code.trim(), type: sb.OtpType.email);
+      final res = await db.auth.verifyOTP(email: email.trim(), token: code.trim(), type: sb.OtpType.email);
+      final made = DateTime.tryParse(res.user?.createdAt ?? '');
+      Analytics.track('signin_completed', {'new_account': made != null && DateTime.now().toUtc().difference(made.toUtc()).inMinutes < 30});
     } on sb.AuthException catch (e) {
+      Analytics.track('signin_failed', {'reason': _reason(e)});
       throw AuthFailure(e.message);
     }
   }
@@ -89,6 +95,15 @@ class SupabaseAuth implements Auth {
 
   @override
   Future<void> signOut() async => _db?.auth.signOut();
+
+  /// A short, fixed reason for analytics (never the email or the code).
+  static String _reason(sb.AuthException e) {
+    final m = e.message.toLowerCase();
+    if (m.contains('expired')) return 'expired';
+    if (m.contains('invalid') || m.contains('token')) return 'wrong_code';
+    if (m.contains('rate') || m.contains('too many') || e.statusCode == '429') return 'rate_limited';
+    return 'other';
+  }
 }
 
 /// The sign-in service. Tests override this with a fake.

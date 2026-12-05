@@ -109,7 +109,8 @@ export async function sendAnswers(db: SupabaseClient, householdId: string, progr
   for (const [memberId, p] of Object.entries(progress)) {
     const fresh = unsent(p.log, sent[memberId] ?? '');
     if (!fresh.length) continue;
-    const rows = toAnswerRows(householdId, memberId, fresh);
+    // Tagged with the app it came from, so the website and the phone apps can be compared (analytics.answers).
+    const rows = toAnswerRows(householdId, memberId, fresh).map((r) => ({ ...r, platform: 'web' }));
     for (let i = 0; i < rows.length; i += 400) {
       const { error } = await db.from('heir_answers').upsert(rows.slice(i, i + 400), { onConflict: 'id', ignoreDuplicates: true });
       if (error) throw error;
@@ -130,7 +131,7 @@ export async function loadCalibration(db: SupabaseClient, memberId: string | nul
 // ---- Card events: what happened to each recommended card on Today (shown, opened, finished). Sent once each.
 const sentEvents = new Set<string>();
 export async function sendEvents(db: SupabaseClient, householdId: string, progress: Record<string, MemberProgress>): Promise<void> {
-  const rows = Object.entries(progress).flatMap(([memberId, p]) => dayEvents(p.today).map((e) => ({ ...e, household_id: householdId, member_id: memberId })))
+  const rows = Object.entries(progress).flatMap(([memberId, p]) => dayEvents(p.today).map((e) => ({ ...e, household_id: householdId, member_id: memberId, platform: 'web' })))
     .filter((r) => !sentEvents.has(`${r.member_id}|${r.card_id}|${r.event}`));
   if (!rows.length) return;
   const { error } = await db.from('heir_events').upsert(rows, { onConflict: 'member_id,card_id,event', ignoreDuplicates: true });

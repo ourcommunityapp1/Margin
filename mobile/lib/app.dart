@@ -32,6 +32,8 @@ import 'features/you/profile_screen.dart';
 import 'features/you/reminders_screen.dart';
 import 'features/today/today_screen.dart';
 import 'features/you/you_screen.dart';
+import 'engine/types.dart' show Track;
+import 'platform/analytics.dart';
 import 'platform/links.dart';
 import 'state/auth.dart';
 import 'state/board.dart';
@@ -70,6 +72,8 @@ class _KatekizeAppState extends ConsumerState<KatekizeApp> with WidgetsBindingOb
     ref.read(remindersProvider);
     // Vibration on or off, as the person last chose on this phone.
     ref.read(hapticsOnProvider);
+    // Analytics sends nothing while a child is the active family member.
+    ref.listenManual(meProvider, (_, me) => Analytics.childActive = me?.track == Track.child, fireImmediately: true);
   }
 
   @override
@@ -82,6 +86,7 @@ class _KatekizeAppState extends ConsumerState<KatekizeApp> with WidgetsBindingOb
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      Analytics.track('app_opened', {'from': 'background'});
       ref.read(syncProvider.notifier).refresh();
       ref.read(boardProvider.notifier).check();
       ref.read(remindersProvider.notifier).sync();

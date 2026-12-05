@@ -4,7 +4,7 @@ import { Crumbs, JsonLd, SITE, SiteFooter, SiteHeader, breadcrumbLd } from '../s
 
 const TITLE = 'Privacy: What Katekize Keeps and Who Can See It';
 const DESCRIPTION = 'What Katekize stores about you, what friends and other people can see, how to delete your profile, and which services run the app.';
-const UPDATED = 'November 26, 2026';
+const UPDATED = 'December 5, 2026';
 export const metadata: Metadata = {
   title: { absolute: TITLE }, description: DESCRIPTION, alternates: { canonical: `${SITE}/privacy` },
   openGraph: { type: 'website', url: `${SITE}/privacy`, siteName: 'Katekize', title: TITLE, description: DESCRIPTION },
@@ -30,6 +30,7 @@ export default function Privacy() {
               <li><b>Your family and progress.</b> The names you give people in your family, what each has learned, their answers and schedule, days kept and stones. This is private to your account. A linked account (a spouse) can see it, view only.</li>
               <li><b>Your profile.</b> Your first name, your last name if you give one, a username, optionally a city and state, and your friends. A new account gets a profile made for it from the first adult’s name, with “Let people find me” on. You can change both or delete the profile at any time.</li>
               <li><b>How you practice.</b> For each answer: which question and part, what kind of step it was, whether you were right, how many words were missed and where in the text (their positions, never what you typed), any hints, how long it took, and the chance of recall the app predicted before it. Also which of Today’s cards were shown, opened and finished, and for how long. It is used to schedule your reviews and to improve how well the app predicts what you remember. When that improvement is worked out across everyone, it uses the answers without names, and never shows anyone’s answers to anyone else.</li>
+              <li><b>How you use the app.</b> In the phone app: when it is opened, which screens and lessons you start, finish or leave, setup and sign-in steps, and the app’s version. It is tied to your account’s random ID, never your name, email, answers or anything you type or say, and nothing is recorded while a child in your family is using it. It is used only to find what is confusing and make the app better. Turn it off in You with “Share usage to improve Katekize”.</li>
               <li><b>The numbers friends see.</b> Words in memory, streak, stone counts and course progress, worked out from your lessons.</li>
             </ul>
           </section>
@@ -54,7 +55,7 @@ export default function Privacy() {
 
           <section aria-labelledby="who-h">
             <h2 id="who-h">Services that run Katekize</h2>
-            <p>Katekize stores its data with Supabase, is hosted on Netlify, sends sign-in codes by email through Resend, and turns spoken answers into words with ElevenLabs. These services handle your data only to run Katekize for you.</p>
+            <p>Katekize stores its data with Supabase, is hosted on Netlify, sends sign-in codes by email through Resend, turns spoken answers into words with ElevenLabs, and uses Mixpanel to understand how the app is used (without your location). These services handle your data only to run Katekize for you.</p>
           </section>
 
           <section aria-labelledby="mic-h">

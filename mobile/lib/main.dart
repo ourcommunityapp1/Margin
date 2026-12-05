@@ -5,6 +5,7 @@ import 'app.dart';
 import 'data/cloud.dart';
 import 'data/content_assets.dart';
 import 'data/store.dart';
+import 'platform/analytics.dart';
 import 'state/household.dart';
 
 Future<void> main() async {
@@ -12,5 +13,8 @@ Future<void> main() async {
   await loadBundledContent();
   await connectCloud();
   final store = await openStore();
+  // Product analytics (a no-op without a Mixpanel token, or when the person turned off Share usage).
+  await Analytics.init(store);
+  Analytics.track('app_opened', {'from': 'cold'});
   runApp(ProviderScope(overrides: [storeProvider.overrideWithValue(store)], child: const KatekizeApp()));
 }

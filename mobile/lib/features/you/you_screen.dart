@@ -8,6 +8,7 @@ import '../../data/household.dart' show dailyCourse;
 import '../../engine/content.dart';
 import '../../engine/planner.dart' show defaultGoal;
 import '../../state/auth.dart';
+import '../../platform/analytics.dart';
 import '../../platform/reminders.dart' show reminderSummary;
 import '../../state/household.dart';
 import '../../state/haptics.dart';
@@ -95,6 +96,7 @@ class _YouScreenState extends ConsumerState<YouScreen> {
                 KLinkRow(title: 'Reminders', sub: reminderSummary(ref.watch(remindersProvider)), onTap: () => context.push('/reminders')),
                 const _VibrationRow(),
                 if (signedIn && me != null && me.track.name != 'child') const _VoiceRow(),
+                if (me == null || me.track.name != 'child') const _UsageRow(),
                 KLinkRow(title: 'How it works', sub: 'Stones, grading and spaced review', onTap: () => context.push('/how')),
                 KLinkRow(title: 'About Katekize', sub: 'Sources and credits', onTap: () => context.push('/about')),
                 if (signedIn) KLinkRow(title: 'Delete my account', sub: 'Remove your account and everything in it', onTap: () => context.push('/delete-account')),
@@ -217,6 +219,55 @@ class _VoiceRow extends ConsumerWidget {
             ),
             const SizedBox(width: 12),
             Switch(value: on, onChanged: (v) => ref.read(voiceConsentProvider.notifier).set(v), activeThumbColor: k.card, activeTrackColor: k.good),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Share usage": whether this phone sends product analytics (which screens and lessons, never answers or names). On
+/// unless turned off; see the privacy page and lib/platform/analytics.dart.
+class _UsageRow extends StatefulWidget {
+  const _UsageRow();
+
+  @override
+  State<_UsageRow> createState() => _UsageRowState();
+}
+
+class _UsageRowState extends State<_UsageRow> {
+  bool _on = Analytics.sharing;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = context.k;
+    return MergeSemantics(
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 64),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: k.line))),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Share usage to improve Katekize', style: sans(16, weight: FontWeight.w600, color: k.ink)),
+                  const SizedBox(height: 2),
+                  Text(_on ? 'Which screens and lessons you use, never your answers or name' : 'Off: nothing about how you use the app is sent', style: sans(14, color: k.muted)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Switch(
+              value: _on,
+              onChanged: (v) {
+                setState(() => _on = v);
+                Analytics.setSharing(v);
+              },
+              activeThumbColor: k.card,
+              activeTrackColor: k.good,
+            ),
           ],
         ),
       ),
