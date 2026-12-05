@@ -120,7 +120,7 @@ export function ProfileScreen() {
     if (!db) return;
     try { await deleteProfile(db); router.push('/heir/you'); } catch (e) { setError((e as Error).message); setConfirmDelete(false); }
   };
-  const ready = first.trim() && last.trim() && !usernameProblem(username) && avail !== 'taken' && (!creating || ageOk);
+  const ready = first.trim() && !usernameProblem(username) && avail !== 'taken' && (!creating || ageOk);
 
   return (
     <Gate g={g}>
@@ -132,9 +132,9 @@ export function ProfileScreen() {
             <section className="hr-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span className="hr-label">First name</span><input id="p-first" type="text" autoComplete="given-name" maxLength={40} value={first} onChange={(e) => setFirst(e.target.value)} /></label>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span className="hr-label">Last name</span><input id="p-last" type="text" autoComplete="family-name" maxLength={40} value={last} onChange={(e) => setLast(e.target.value)} /></label>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span className="hr-label">Last name (optional)</span><input id="p-last" type="text" autoComplete="family-name" maxLength={40} value={last} onChange={(e) => setLast(e.target.value)} /></label>
               </div>
-              <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>Friends see {first || 'Landon'} {last || 'Whitlock'}. Everyone else sees {first || 'Landon'} {(last || 'Whitlock')[0].toUpperCase()}.</p>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>{first.trim() && !last.trim() ? <>Everyone sees {first.trim()}.</> : <>Friends see {first || 'Landon'} {last || 'Whitlock'}. Everyone else sees {first || 'Landon'} {(last || 'Whitlock')[0].toUpperCase()}.</>}</p>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <span className="hr-label">Username</span>
                 <input id="p-username" type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={20} value={username} onChange={(e) => setUsername(e.target.value.replace(/^@/, ''))} />

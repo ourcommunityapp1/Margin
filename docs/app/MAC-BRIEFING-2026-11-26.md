@@ -215,3 +215,9 @@ Please, in this order (details in `docs/app/ANDROID_SETUP.md` steps 3 and 4):
 2. `cd mobile && flutter analyze && flutter test`, then `flutter build appbundle --release`. Send the owner `build/app/outputs/bundle/release/app-release.aab` (it is about 70 MB; AirDrop or a shared folder, not git). Raise the number after `+` in `pubspec.yaml` for every later upload.
 3. The voice consent (item 1b) is shared code, so it is in the Android build too. Check the microphone and speech permission flow on an Android emulator or phone.
 The owner then does the Play Console steps (create the app, app content, closed test, 12 testers for 14 days).
+
+## Dec 5: last name is optional (people with only a first name couldn't be found)
+
+The first-run screen asks for a first name only, but a profile needed a last name too, so those accounts never got a profile and never showed in search (2 of 6 accounts). Fixed on the server (`supabase/migrations/20261206000000_heir_profile_first_name_only.sql`, already applied): a profile can have a first name alone, shows as "Nick", and the missed accounts got their profiles.
+
+Edited from the cloud without Flutter, so please run `flutter analyze` and `flutter test`: `mobile/lib/features/you/profile_screen.dart` no longer requires a last name to save (`_ready`), labels it "Last name (optional)", and the preview line reads "Everyone sees Nick." when only a first name is given. Nothing else in the app changes; names shown to others come from the server.
