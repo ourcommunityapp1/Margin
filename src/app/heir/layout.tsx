@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { APP_STORE_ID } from '../app-store';
 import { Inter, Source_Serif_4 } from 'next/font/google';
 import { HeirProvider } from './ui/provider';
 import { NavTracker } from './ui/nav-track';
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
   title: 'Katekize',
   description: 'Scripture, catechisms and creeds, learned together and kept for life.',
   manifest: '/heir/manifest.webmanifest',
+  // Safari on iPhone shows Apple's own banner to get the app (or "Open" if it is installed).
+  itunes: { appId: APP_STORE_ID },
   appleWebApp: { capable: true, title: 'Katekize', statusBarStyle: 'black-translucent' },
   icons: { icon: [{ url: '/heir/favicon-32.png', sizes: '32x32', type: 'image/png' }, { url: '/heir/icon-192.png', sizes: '192x192', type: 'image/png' }], apple: '/heir/apple-touch-icon.png' },
   robots: { index: false, follow: false },

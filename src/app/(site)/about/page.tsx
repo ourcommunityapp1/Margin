@@ -22,7 +22,7 @@ export default function About() {
           <Crumbs trail={trail} />
           <h1>About Katekize</h1>
           <p className="kz-muted">Updated <time dateTime={PUBLISHED}>{PUBLISHED_LABEL}</time></p>
-          <p className="kz-answer">Katekize is a web app that helps families memorize Scripture, the Westminster Catechisms and the creeds together, and keep them for life. It teaches by recall and spaced review, and it says plainly where every word it shows comes from.</p>
+          <p className="kz-answer">Katekize is an iPhone app and web app that helps families memorize Scripture, the Westminster Catechisms and the creeds together, and keep them for life. It teaches by recall and spaced review, and it says plainly where every word it shows comes from.</p>
 
           <section aria-labelledby="words-h">
             <h2 id="words-h">Where the words come from</h2>

@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { courseItems, courses, getItem, itemNoun } from '@/heir/content';
 import { TIERS } from '@/heir/tiers';
 import { windowBase } from '@/app/heir/ui/glass/light';
-import { JsonLd, SiteFooter, SiteHeader } from '../shell';
+import { AppStoreBadge, JsonLd, SiteFooter, SiteHeader } from '../shell';
+import { APP_STORE } from '../../app-store';
 
 // katekize.com's front door (served at / on that domain). Everything here is real content from the app's own data,
 // written to answer the questions people type and ask: what is this, how does it work, what can I memorize.
@@ -21,13 +22,13 @@ export const metadata: Metadata = {
 };
 
 const FAQ: { q: string; a: string }[] = [
-  { q: 'What is Katekize?', a: 'Katekize is a web app for memorizing Scripture, catechisms and creeds, on your own or as a family. You learn each verse or answer in short pieces, recall it from memory by typing or speaking it, and review it on a schedule so it lasts.' },
+  { q: 'What is Katekize?', a: 'Katekize is an iPhone app, and a web app, for memorizing Scripture, catechisms and creeds, on your own or as a family. You learn each verse or answer in short pieces, recall it from memory by typing or speaking it, and review it on a schedule so it lasts.' },
   { q: 'How does Katekize help me memorize?', a: 'Every question or verse is broken into short phrases. You rebuild them in order, fill in missing words, then type or say the whole thing with the words hidden. Reviews come back when you are close to forgetting, and a unit is locked in after a night’s sleep, with all of its questions recalled together from memory.' },
   { q: 'What can I memorize with Katekize?', a: 'The Westminster Shorter Catechism (107 questions), the Westminster Larger Catechism (being added), the Apostles’ Creed and the Nicene Creed, Psalm 23, the Lord’s Prayer, the Shema and the priestly blessing, the Ten Commandments, and sets of verses on the gospel, who God is, and fear and peace, plus seasonal courses for Christmas and Easter.' },
   { q: 'Can my whole family use it?', a: 'Yes. Everyone gets their own pace and progress, and the child track uses shorter pieces. Each person can have a separate account. Accounts can be linked so one person can see the other’s progress, view only: nobody can change or delete another person’s progress.' },
   { q: 'How do I know something is really memorized?', a: 'A verse or answer moves up a level only when you recall it from memory, with no hints, after time away: first a night’s sleep, then days, then weeks and months. Practicing more keeps it fresh, but never moves it up by itself.' },
   { q: 'Which Bible translation does it use?', a: 'Scripture in the app is the New American Standard Bible (NASB), used by permission of The Lockman Foundation. The Westminster Catechisms and the creeds are in the public domain.' },
-  { q: 'Do I need to install anything?', a: 'No. Katekize runs in your phone’s browser. Open it, then add it to your Home Screen to use it like an app. Sign in with a code sent to your email and your progress is kept on every phone you use.' },
+  { q: 'Is there an app?', a: 'Yes. Katekize is free on the App Store for iPhone. On Android or a computer, it runs in your browser with nothing to install. Sign in with a code sent to your email and your progress is kept on every phone you use.' },
 ];
 
 const REFS = [
@@ -43,6 +44,7 @@ export default function Home() {
   const note = wsc.reviewed ? wsc.meaning[0] : undefined;
   const ld = [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Katekize', url: URL_HOME, description: DESCRIPTION },
+    { '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'Katekize: Bible Memory', operatingSystem: 'iOS', applicationCategory: 'EducationApplication', installUrl: APP_STORE, url: URL_HOME, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   ];
 
@@ -58,10 +60,10 @@ export default function Home() {
               <h1 id="top">Memorize Scripture, catechisms and creeds together, and keep them for life.</h1>
               <p className="kz-lede">Katekize is a Bible memory and catechism app for families. Learn a verse, a catechism answer or a creed in short pieces, recall it from memory, and review it just before you would forget it.</p>
               <div className="kz-cta">
-                <Link href="/heir" className="kz-btn">Open Katekize</Link>
-                <a href="#how" className="kz-btn quiet">How it works</a>
+                <AppStoreBadge />
+                <Link href="/heir" className="kz-btn quiet">Open in your browser</Link>
               </div>
-              <p className="kz-note">Works in your phone’s browser. Add it to your Home Screen to use it like an app.</p>
+              <p className="kz-note">Free on iPhone. On Android or a computer, it runs in your browser.</p>
             </div>
             <div className="kz-window">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -157,7 +159,8 @@ export default function Home() {
               {FAQ.map((f) => <div key={f.q}><h3>{f.q}</h3><p>{f.a}</p></div>)}
             </div>
             <div className="kz-cta" style={{ marginTop: 36 }}>
-              <Link href="/heir" className="kz-btn">Open Katekize</Link>
+              <AppStoreBadge />
+              <Link href="/heir" className="kz-btn quiet">Open in your browser</Link>
             </div>
           </section>
         </main>
