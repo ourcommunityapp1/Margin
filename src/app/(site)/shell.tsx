@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { APP_STORE, APP_STORE_BADGE } from '../app-store';
+import { APP_STORE } from '../app-store';
 
 // Shared pieces of the public pages: the header, footer, breadcrumbs and structured data.
 
@@ -25,14 +25,9 @@ export function SiteHeader() {
   );
 }
 
-// Apple's official badge, linked to the App Store.
+// The main way into the iPhone app, a plain button (no image to fail to load).
 export function AppStoreBadge() {
-  return (
-    <a href={APP_STORE} className="kz-badge" aria-label="Download Katekize on the App Store">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={APP_STORE_BADGE} width={150} height={50} alt="Download on the App Store" />
-    </a>
-  );
+  return <a href={APP_STORE} className="kz-btn">Download for iPhone</a>;
 }
 
 export function SiteFooter({ notice }: { notice?: string }) {
