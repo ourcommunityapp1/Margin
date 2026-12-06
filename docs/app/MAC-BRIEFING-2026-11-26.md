@@ -246,3 +246,8 @@ The plan is `docs/app/ANALYTICS.md`. Edited from the cloud without Flutter, so p
 | `progress_viewed`, `plan_changed`, `reminder_set` | progress, plan and reminders screens |
 | `profile_saved`, `friend_request_sent`, `friend_request_answered`, `invite_shared`, `invite_accepted`, `family_member_added`, `account_deleted` | the matching calls in `data/social.dart` and the You and Friends screens |
 | `Analytics.setPeople(...)` | after sync and plan changes: `daily_minutes`, `course_count`, `family_size`, `has_children`, `friends_count`, `reminders_on`, `voice_cloud`, `signup_day` |
+
+## Dec 6: new onboarding (next app build)
+
+Decision `docs/app/adr/0011-onboarding-one-account-moment.md`, build steps `docs/app/PLAN-2026-12-06-onboarding.md`.
+Wait for step 0 (server migration, cloud session) before building steps 1 to 9. Last name is required again for new profiles.
