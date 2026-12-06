@@ -4,14 +4,14 @@ Decision: `docs/app/adr/0011-onboarding-one-account-moment.md`. Mockups: https:/
 (screens 1 to 6 below match the canvas). The cloud session does step 0. The Mac session builds steps 1 to 9 in `mobile/`
 and runs the checks.
 
-## 0. Server first (cloud session, one migration, before the app build)
+## 0. Server first: DONE Dec 6 (migration `20261206030000_onboarding_last_name.sql`, website deployed, Mixpanel plan updated)
 
 - `heir_profile_save`: a new profile (insert) needs a non-empty last name. Updates to an existing profile with no last
   name still save.
 - `heir_profile_auto`: makes a profile only when both a first and a last name are known (as before Dec 5).
 - New `heir_profile_needed() returns boolean`: true when signed in, the family's first adult exists, there is no profile,
   and the person is not in `heir_profile_declined`. For authenticated users only.
-- New `heir_friend_invite_peek_public(p_code text) returns jsonb`: `{status, first_name, course_title}` and nothing more.
+- New `heir_friend_invite_peek_public(p_code text) returns jsonb`: `{status, first_name, course_id}` and nothing more (status is ok, used or invalid; the app shows the course's title from content).
   Granted to anon, for the signed-out invite screen.
 - Website: the profile form's last name becomes required again (`src/app/heir/ui/social.tsx`), so new web profiles don't fail.
 - Mixpanel tracking plan "Katekize app v1": add `account_prompt_shown {where}` and `account_prompt_dismissed {where}`.

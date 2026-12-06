@@ -250,4 +250,4 @@ The plan is `docs/app/ANALYTICS.md`. Edited from the cloud without Flutter, so p
 ## Dec 6: new onboarding (next app build)
 
 Decision `docs/app/adr/0011-onboarding-one-account-moment.md`, build steps `docs/app/PLAN-2026-12-06-onboarding.md`.
-Wait for step 0 (server migration, cloud session) before building steps 1 to 9. Last name is required again for new profiles.
+Step 0 (server, website, Mixpanel plan) is done; build steps 1 to 9. Last name is required again for new profiles.
