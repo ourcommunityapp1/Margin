@@ -251,3 +251,9 @@ The plan is `docs/app/ANALYTICS.md`. Edited from the cloud without Flutter, so p
 
 Decision `docs/app/adr/0011-onboarding-one-account-moment.md`, build steps `docs/app/PLAN-2026-12-06-onboarding.md`.
 Step 0 (server, website, Mixpanel plan) is done; build steps 1 to 9. Last name is required again for new profiles.
+
+## Dec 7: honest strength (with or after onboarding)
+
+Decision `docs/app/adr/0012-honest-strength.md`, build steps `docs/app/PLAN-2026-12-07-honest-strength.md`. App only:
+the first-letters step stops counting whole-word typing as wrong and counts words missed, not keystrokes; the verse and
+course pages show strength a week out as Solid / Getting there / Shaky. Nothing in `engine/` changes; fixtures must pass untouched.
