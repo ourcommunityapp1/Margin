@@ -10,6 +10,7 @@ import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../lesson/step_frame.dart' show WellButton;
 import 'avatar.dart';
+import '../../platform/analytics.dart';
 
 class RequestsScreen extends ConsumerStatefulWidget {
   const RequestsScreen({super.key});
@@ -92,9 +93,15 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        Expanded(child: WellButton('Not now', onPressed: () => _run((api) => api.answerRequest(r.id, false)))),
+                        Expanded(child: WellButton('Not now', onPressed: () => _run((api) async {
+                                  await api.answerRequest(r.id, false);
+                                  Analytics.track('friend_request_answered', {'accepted': false});
+                                }))),
                         const SizedBox(width: 10),
-                        Expanded(child: KButton('Accept', onPressed: () => _run((api) => api.answerRequest(r.id, true)))),
+                        Expanded(child: KButton('Accept', onPressed: () => _run((api) async {
+                                  await api.answerRequest(r.id, true);
+                                  Analytics.track('friend_request_answered', {'accepted': true});
+                                }))),
                       ],
                     ),
                   ],

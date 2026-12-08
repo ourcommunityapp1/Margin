@@ -17,6 +17,7 @@ import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../lesson/step_frame.dart' show WellButton;
 import 'avatar.dart';
+import '../../platform/analytics.dart';
 
 enum _Confirm { unfriend, block, report }
 
@@ -115,12 +116,17 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
               ],
             ],
           ),
-          if (p.relation == Relation.none) KButton('Add friend', onPressed: () => _run((api) => api.sendRequest(p.username))),
+          if (p.relation == Relation.none)
+            KButton('Add friend', onPressed: () => _run((api) async {
+                  await api.sendRequest(p.username);
+                  Analytics.track('friend_request_sent', {'from': 'profile'});
+                })),
           if (p.relation == Relation.incoming)
             KButton('Accept request', onPressed: () => _run((api) async {
                   final r = await api.listRequests();
                   final req = r.incoming.where((x) => x.username == p.username).firstOrNull;
                   if (req != null) await api.answerRequest(req.id, true);
+                  Analytics.track('friend_request_answered', {'accepted': true});
                 })),
           if (p.relation == Relation.requested) Text('Request sent.', textAlign: TextAlign.center, style: sans(16, color: k.muted)),
           if (p.relation == Relation.none || p.relation == Relation.requested || p.relation == Relation.incoming)

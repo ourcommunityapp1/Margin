@@ -1,5 +1,7 @@
 # Plan: honest strength (app only)
 
+**Status (Dec 8, 2026): steps 1 to 3 built (commit 8a81a02). The two checks by hand on a phone are still to do.**
+
 Decision: `docs/app/adr/0012-honest-strength.md`. The Mac session builds this in `mobile/`. No server or website change.
 It can ship in the same build as onboarding (ADR-0011) or the one after.
 

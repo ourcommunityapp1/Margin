@@ -30,6 +30,7 @@ import '../../ui/widgets.dart';
 import 'letters_grader.dart';
 import 'outcome.dart';
 import 'step_frame.dart';
+import '../../platform/analytics.dart';
 
 // ───────────────────────────── Intro, info, verse ─────────────────────────────
 
@@ -1059,6 +1060,8 @@ class _SayStepState extends ConsumerState<SayStep> {
       final yes = await askVoiceConsent(context);
       if (!mounted || yes == null) return;
       ref.read(voiceConsentProvider.notifier).set(yes);
+      Analytics.track('voice_choice_made', {'choice': yes ? 'cloud' : 'phone', 'from': 'lesson'});
+      Analytics.setPeople({'voice_cloud': yes});
     }
     setState(() {
       _said = '';

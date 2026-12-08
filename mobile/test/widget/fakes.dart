@@ -38,7 +38,7 @@ class FakeAuth implements Auth {
   Stream<String?> get changes => _changes.stream;
 
   @override
-  Future<void> sendCode(String email) async {
+  Future<void> sendCode(String email, {String from = 'signin'}) async {
     if (failSend) throw const AuthFailure('no');
     sent.add(email.trim());
   }
@@ -98,7 +98,24 @@ Future<void> pumpApp(WidgetTester tester, {FakeAuth? auth, Store? store, SocialA
 
 /// A people database in memory: one profile, some taken usernames, and linked accounts.
 class FakeSocial implements SocialApi {
-  FakeSocial({this.profile, this.taken = const {'katie'}, this.autoProfile = false, List<LinkedAccount>? linked}) : linked = linked ?? [];
+  FakeSocial({this.profile, this.taken = const {'katie'}, this.autoProfile = false, this.needsProfile = false, List<LinkedAccount>? linked}) : linked = linked ?? [];
+
+  /// heir_profile_needed: true until a profile is saved.
+  bool needsProfile;
+  var neededCalls = 0;
+
+  @override
+  Future<bool> profileNeeded() async {
+    neededCalls++;
+    return needsProfile && profile == null;
+  }
+
+  /// A friend's invite opened signed out.
+  PublicInvite publicPeek = const PublicInvite('ok', firstName: 'Dan', courseId: 'westminster-shorter');
+
+  @override
+  Future<PublicInvite> peekInvitePublic(String code) async => publicPeek;
+
   /// A new account: the database makes the profile when asked (heir_profile_auto).
   final bool autoProfile;
   var autoCalls = 0;

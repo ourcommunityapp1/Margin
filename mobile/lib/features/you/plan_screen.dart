@@ -19,6 +19,7 @@ import '../../ui/stone.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../onboarding/choices.dart';
+import '../../platform/analytics.dart';
 
 /// How each recall is graded (the website's GRADES): the words and what they mean.
 const gradeWords = [
@@ -72,7 +73,10 @@ class PlanScreen extends ConsumerWidget {
               heading('Your daily goal'),
               GoalChoices(
                 value: minutes,
-                onChanged: (m) => ref.read(householdProvider.notifier).update((h) => setPlan(h, Plan(course: course.id, minutes: m))),
+                onChanged: (m) {
+                  ref.read(householdProvider.notifier).update((h) => setPlan(h, Plan(course: course.id, minutes: m)));
+                  Analytics.track('plan_changed', {'change': 'minutes', 'course_id': course.id, 'daily_minutes': m});
+                },
                 course: course,
                 track: track,
                 progress: mine,

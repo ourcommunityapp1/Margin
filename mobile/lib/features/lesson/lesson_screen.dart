@@ -36,6 +36,7 @@ import '../today/today_cards.dart' show RoseCard;
 import '../window/light.dart';
 import '../window/reveal_window.dart';
 import 'labels.dart';
+import '../onboarding/keep_card.dart' show KeepFinishCard;
 import 'outcome.dart';
 import 'session.dart';
 import 'step_frame.dart';
@@ -251,6 +252,15 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       });
     }
     final recall = recorded.where((r) => r.kind != 'intro').toList();
+    for (final u in settled.ups) {
+      if (u.to >= recalled && tierIndex(u.to) > tierIndex(u.from)) Analytics.track('level_reached', {'level': u.to, 'course_id': session.courseId});
+    }
+    // A window fully lit by this lesson.
+    final dayCourse = courseFor(session.dayCourse);
+    final before = session.before;
+    if (dayCourse != null && before != null && before.share < 0.999 && windowLight(courseItems(dayCourse), widget.track, settled.progress, now).share >= 0.999) {
+      Analytics.track('window_completed', {'course_id': dayCourse.id});
+    }
     Analytics.track('lesson_completed', {
       'kind': session.kind,
       'course_id': session.courseId,
@@ -588,6 +598,8 @@ class _Done extends ConsumerWidget {
                 ),
               ),
             if (message.isNotEmpty) Text(message, style: sans(15, color: k.muted, height: 1.5)),
+            // Signed out, the first lesson this phone finishes: keep it in an account (ADR-0011). Above the lesson's own buttons.
+            const KeepFinishCard(),
             if (cta != null) KButton(cta, onPressed: () => context.pushReplacement('/lesson')),
             KButton(session.cardId != null ? 'Back to Today' : 'Done', quiet: cta != null, onPressed: onExit),
           ],

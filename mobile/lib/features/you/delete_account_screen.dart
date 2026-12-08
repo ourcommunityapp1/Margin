@@ -12,6 +12,7 @@ import '../../state/household.dart';
 import '../../state/social.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import '../../platform/analytics.dart';
 
 class DeleteAccountScreen extends ConsumerStatefulWidget {
   const DeleteAccountScreen({super.key});
@@ -39,6 +40,8 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       _error = '';
     });
     try {
+      // Sent before the account goes (after it, nothing is identified any more).
+      Analytics.track('account_deleted', {'days_since_signup': Analytics.daysSinceSignup()});
       await api.deleteAccount();
     } catch (e) {
       if (mounted) {

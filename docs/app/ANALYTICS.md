@@ -28,11 +28,16 @@ Both use the Supabase user id. Answers and Today events now carry `platform` (io
 - Before a build with a token ships: the App Store privacy label must list Product Interaction and User ID, used for
   Analytics, linked to the user, not used for tracking. The privacy page already says so (Dec 5, 2026).
 
-## Wired so far
+## Wired so far (app, Dec 8, 2026)
 
-`app_opened` (cold, background), `lesson_started`, `lesson_completed`, `lesson_abandoned`, `signin_started`,
-`signin_completed`, `signin_failed`, `usage_sharing_changed`. The rest of the plan's events are listed in the Mac briefing
-(Dec 5) with where each one goes.
+Every event in the plan is wired in the app, plus `account_prompt_shown` and `account_prompt_dismissed` (onboarding):
+`app_opened`, `setup_step_viewed`, `setup_completed`, `signin_started {from}`, `signin_completed`, `signin_failed`,
+`today_viewed` (at most once in 15 minutes), `today_completed`, `lesson_started`, `lesson_completed`, `lesson_abandoned`,
+`speech_fell_back`, `voice_choice_made`, `level_reached`, `window_completed`, `progress_viewed` (tab tap), `plan_changed`,
+`reminder_set`, `profile_saved`, `friend_request_sent`, `friend_request_answered`, `invite_shared`, `invite_accepted`,
+`family_member_added`, `usage_sharing_changed`, `account_deleted`. Person properties: `daily_minutes`, `course_count`,
+`family_size`, `has_children` (from the family, on every change), `friends_count`, `reminders_on`, `voice_cloud`,
+`signup_day`. Nothing reaches Mixpanel until a build is made with `--dart-define=MIXPANEL_TOKEN=...`.
 
 ## North star
 

@@ -15,10 +15,17 @@ import '../../ui/widgets.dart';
 final _looksLikeEmail = RegExp(r'.+@.+\..+');
 
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({super.key, this.next = '/today'});
+  const SignInScreen({super.key, this.next = '/today', this.email, this.codeStep = false, this.from = 'signin'});
 
   /// Where to go once signed in.
   final String next;
+
+  /// The email a code was already sent to (from the finish screen or an invite): the screen opens on the code step.
+  final String? email;
+  final bool codeStep;
+
+  /// Where sign-in was asked from (analytics only).
+  final String from;
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -30,7 +37,35 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _password = TextEditingController();
   bool _sent = false;
   bool _busy = false;
-  String _error = '';
+  String _error = '', _info = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.email?.trim() ?? '';
+    if (e.isNotEmpty) {
+      _email.text = e;
+      _sent = widget.codeStep;
+    }
+  }
+
+  /// Sends another code to the same address.
+  Future<void> _resend() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = '';
+      _info = '';
+    });
+    try {
+      await ref.read(authProvider).sendCode(_email.text, from: widget.from);
+      if (mounted) setState(() => _info = 'A new code is on its way.');
+    } catch (_) {
+      if (mounted) setState(() => _error = 'We couldn’t send a code. Check the address and try again.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -47,7 +82,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       _error = '';
     });
     try {
-      await ref.read(authProvider).sendCode(_email.text);
+      await ref.read(authProvider).sendCode(_email.text, from: widget.from);
       if (mounted) setState(() => _sent = true);
     } on AuthFailure {
       if (mounted) setState(() => _error = 'We couldn’t send a code. Check the address and try again.');
@@ -173,6 +208,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       autofocus: true,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _verify(),
+                      // Six digits (typed or filled in from the email): sign in at once.
+                      onChanged: (v) {
+                        if (v.trim().length == 6) _verify();
+                      },
                     ),
                     const SizedBox(height: 12),
                     KButton(
@@ -182,6 +221,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       onPressed: _code.text.trim().length >= 6 ? _verify : null,
                     ),
                     const SizedBox(height: 12),
+                    KButton('Send a new code', quiet: true, onPressed: _busy ? null : _resend),
+                    if (_info.isNotEmpty) Text(_info, textAlign: TextAlign.center, style: sans(14, color: k.muted)),
                     KButton(
                       'Use a different email',
                       quiet: true,

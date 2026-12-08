@@ -10,6 +10,7 @@ import '../../state/reminders.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../lesson/step_frame.dart' show WellButton;
+import '../../platform/analytics.dart';
 
 class RemindersScreen extends ConsumerStatefulWidget {
   const RemindersScreen({super.key});
@@ -23,6 +24,10 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
 
   Future<void> _change(ReminderSettings next) async {
     final ok = await ref.read(remindersProvider.notifier).set(next);
+    if (ok) {
+      Analytics.track('reminder_set', {'on': next.daily, 'hour': next.hour});
+      Analytics.setPeople({'reminders_on': next.daily || next.recalls});
+    }
     if (!mounted) return;
     setState(() => _note = ok ? '' : 'Notifications are off for Katekize on this phone. Turn them on in the phone’s Settings, then try again.');
   }
