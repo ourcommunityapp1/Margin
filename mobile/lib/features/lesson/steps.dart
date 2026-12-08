@@ -23,9 +23,11 @@ import '../../engine/types.dart';
 import '../../platform/speech.dart';
 import 'speech_hints.dart';
 import 'voice_consent_sheet.dart';
+import '../../state/household.dart' show storeProvider;
 import '../../state/voice_consent.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import 'letters_grader.dart';
 import 'outcome.dart';
 import 'step_frame.dart';
 
@@ -699,26 +701,27 @@ class _BlanksStepState extends State<BlanksStep> {
 // ───────────────────────────── First letters ─────────────────────────────
 
 /// Type the first letter of each word. The keyboard target sits on top of the words (invisible), so the words stay
-/// in view while typing.
-class LettersStep extends StatefulWidget {
+/// in view while typing. Graded fairly (ADR-0012): typing the rest of a word just done is ignored, and misses count words.
+class LettersStep extends ConsumerStatefulWidget {
   const LettersStep({super.key, required this.step, required this.onReport});
   final lesson.Step step;
   final Report onReport;
 
   @override
-  State<LettersStep> createState() => _LettersStepState();
+  ConsumerState<LettersStep> createState() => _LettersStepState();
 }
 
-class _LettersStepState extends State<LettersStep> with SingleTickerProviderStateMixin {
+class _LettersStepState extends ConsumerState<LettersStep> with SingleTickerProviderStateMixin {
   late final List<String> _tokens = widget.step.text!.split(' ');
+  late final LettersGrader _g = LettersGrader(_tokens);
   final _input = TextEditingController();
   final _focus = FocusNode();
   late final AnimationController _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
   // The blank for the next word, kept in view as you type (the card scrolls; the keyboard hides the lower lines).
   final _nextKey = GlobalKey();
-  int _shown = 0, _misses = 0, _hints = 0;
-  final List<int> _slips = [];
   bool _reported = false;
+  late LettersTip _tip = LettersTip.parse(ref.read(storeProvider).read(lettersTipKey));
+  late bool _tipShown = _tip.show;
 
   @override
   void initState() {
@@ -734,21 +737,26 @@ class _LettersStepState extends State<LettersStep> with SingleTickerProviderStat
     super.dispose();
   }
 
-  void _finish(int m, int h) {
+  void _saveTip(LettersTip t) {
+    _tip = t;
+    ref.read(storeProvider).write(lettersTipKey, t.encode());
+  }
+
+  void _finish() {
     if (_reported) return;
     _reported = true;
-    final allowed = math.max(1, _tokens.length ~/ 10);
-    final ok = m + h <= allowed;
-    final slips = _slips.toSet().toList()..sort();
+    _saveTip(_tip.finished(shown: _tipShown, tailKeys: _g.tailKeys));
+    final m = _g.wordsMissed, h = _g.hints, allowed = _g.allowed;
+    final ok = _g.ok;
     widget.onReport(Outcome(
       ok: ok,
       slip: ok && m + h > 0,
       close: !ok && m + h <= allowed + 2,
       hints: h,
       misses: m,
-      missedAt: slips,
+      missedAt: _g.missedAt,
       note: m > 0
-          ? '$m wrong ${plural(m, 'letter', 'letters')}${h > 0 ? ', $h ${plural(h, 'word', 'words')} shown' : ''}.'
+          ? '$m ${plural(m, 'word', 'words')} wrong${h > 0 ? ', $h ${plural(h, 'word', 'words')} shown' : ''}.'
           : h > 0
               ? '$h ${plural(h, 'word', 'words')} shown.'
               : null,
@@ -756,29 +764,32 @@ class _LettersStepState extends State<LettersStep> with SingleTickerProviderStat
     ));
   }
 
-  void _advance(int m, int h) {
-    final n = _shown + 1;
-    setState(() => _shown = n);
+  void _moved() {
+    setState(() {});
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = _nextKey.currentContext;
       if (ctx != null && ctx.mounted) Scrollable.ensureVisible(ctx, alignment: 0.6, duration: const Duration(milliseconds: 150), curve: Curves.easeOut);
     });
-    if (n >= _tokens.length) {
+    if (_g.done) {
       _focus.unfocus();
       FocusManager.instance.primaryFocus?.unfocus();
-      _finish(m, h);
+      _finish();
     }
   }
 
   void _press(String ch) {
-    if (_shown >= _tokens.length) return;
-    if (ch.toLowerCase() == firstLetter(_tokens[_shown])) {
-      _advance(_misses, _hints);
-    } else {
-      _slips.add(_shown);
-      setState(() => _misses++);
-      HapticFeedback.mediumImpact();
-      _shake.forward(from: 0);
+    switch (_g.press(ch)) {
+      case LetterKey.advance:
+        _moved();
+      case LetterKey.tail:
+        _saveTip(_tip.addTail());
+        if (_tip.show && !_tipShown) setState(() => _tipShown = true);
+      case LetterKey.miss:
+        setState(() {});
+        HapticFeedback.mediumImpact();
+        _shake.forward(from: 0);
+      case LetterKey.ignored:
+        break;
     }
   }
 
@@ -786,21 +797,22 @@ class _LettersStepState extends State<LettersStep> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final k = context.k;
     final step = widget.step;
+    final shown = _g.shown;
     final spans = <InlineSpan>[
       if ((step.lead ?? '').isNotEmpty) TextSpan(text: '${step.lead} ', style: serif(22, weight: FontWeight.w700, color: k.ink, height: 1.7)),
       for (final (i, t) in _tokens.indexed)
-        if (i < _shown)
+        if (i < shown)
           TextSpan(text: '$t ')
         else ...[
           WidgetSpan(
             alignment: PlaceholderAlignment.baseline,
             baseline: TextBaseline.alphabetic,
             child: Container(
-              key: i == _shown ? _nextKey : null,
+              key: i == shown ? _nextKey : null,
               width: math.max(2, splitToken(t).core.length) * 0.55 * 22,
               height: 20,
               decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: i == _shown ? k.ink : k.muted.withValues(alpha: 0.55), width: 2)),
+                border: Border(bottom: BorderSide(color: i == shown ? k.ink : k.muted.withValues(alpha: 0.55), width: 2)),
               ),
             ),
           ),
@@ -817,6 +829,7 @@ class _LettersStepState extends State<LettersStep> with SingleTickerProviderStat
     return StepFrame(
       body: [
         Text('Type the first letter of each word', style: sans(14, weight: FontWeight.w600, color: k.muted)),
+        if (_tipShown && !_g.done) Semantics(liveRegion: true, child: Text('Just the first letter of each word.', style: sans(15, weight: FontWeight.w600, color: k.ink))),
         GestureDetector(
           onTap: _focus.requestFocus,
           child: Stack(
@@ -851,18 +864,17 @@ class _LettersStepState extends State<LettersStep> with SingleTickerProviderStat
             ],
           ),
         ),
-        if (!_focus.hasFocus && _shown < _tokens.length)
+        if (!_focus.hasFocus && !_g.done)
           Text('Tap the words to bring up the keyboard.', style: sans(15, color: k.muted)),
       ],
       dock: KButton(
         'Show the next word',
         quiet: true,
-        onPressed: _shown >= _tokens.length
+        onPressed: _g.done
             ? null
             : () {
-                _slips.add(_shown);
-                setState(() => _hints++);
-                _advance(_misses, _hints);
+                _g.showNext();
+                _moved();
               },
       ),
     );
