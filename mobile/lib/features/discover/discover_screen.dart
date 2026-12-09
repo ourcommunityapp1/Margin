@@ -1,6 +1,9 @@
 // Discover (src/app/heir/discover/page.tsx): search every verse, answer and course by words, a reference or a title.
-// A reference that isn't in Katekize ("Romans 8:28", "Romans 8:28-30") can be looked up in the NASB and learned.
+// A reference that isn't in Katekize ("Romans 8:28", "Romans 8:28-30") is looked up in the NASB as you type and shown as a
+// result like any other, ready to learn or add. A book and chapter alone ("romans 11") asks for a verse.
 // Later: by topic.
+
+import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,7 +11,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../engine/content.dart';
 import '../../data/verses.dart';
+import '../../data/household.dart' show addVerse;
 import '../../engine/types.dart';
+import '../../platform/analytics.dart';
+import '../../state/household.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 
@@ -56,6 +62,15 @@ Item? passageFor(String q) {
 final _refRe = RegExp(r'^\s*((?:[1-3]\s*)?[A-Za-z][A-Za-z ]*?)\s+(\d+)\s*:\s*(\d+)(?:\s*[-–—]\s*(\d+))?\s*$');
 bool looksLikeReference(String q) => _refRe.hasMatch(q);
 
+/// A book and chapter with no verse ("romans 11"), as "Romans 11"; null otherwise.
+final _chapterRe = RegExp(r'^\s*((?:[1-3]\s*)?[A-Za-z][A-Za-z ]*?)\s+(\d{1,3})\s*:?\s*$');
+String? chapterOnly(String q) {
+  final m = _chapterRe.firstMatch(q);
+  if (m == null) return null;
+  final book = m[1]!.trim().split(RegExp(r'\s+')).map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1).toLowerCase()).join(' ');
+  return '$book ${m[2]}';
+}
+
 class DiscoverScreen extends ConsumerStatefulWidget {
   const DiscoverScreen({super.key});
 
@@ -64,32 +79,49 @@ class DiscoverScreen extends ConsumerStatefulWidget {
 }
 
 class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
-  String _q = '', _lookupError = '';
-  bool _looking = false;
+  String _q = '';
 
-  /// Looks the typed reference up in the NASB and opens it (the Katekize copy, if it turns out to be one we have).
-  Future<void> _lookUp() async {
-    final query = _q.trim();
+  /// The typed reference being looked up, what came back, or why not.
+  String _asked = '';
+  ({String ref, String usfm, String text})? _found;
+  String _lookupError = '';
+  Timer? _timer;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _changed(String v) {
+    setState(() => _q = v);
+    _timer?.cancel();
+    final query = v.trim();
+    if (!looksLikeReference(query)) return;
+    final term = _norm(query);
+    if (discover(query).items.any((i) => _norm(i.prompt) == term)) return; // already in Katekize
+    if (query == _asked) return;
+    _timer = Timer(const Duration(milliseconds: 450), () => _lookUp(query));
+  }
+
+  /// Looks the typed reference up in the NASB, to show it as a result.
+  Future<void> _lookUp(String query) async {
     setState(() {
-      _looking = true;
+      _asked = query;
+      _found = null;
       _lookupError = '';
     });
     try {
       final r = await ref.read(verseApiProvider).lookup(query);
-      if (!mounted) return;
-      final ours = allItems().where((i) => !isOwnId(i.id) && i.prompt == r.ref).firstOrNull;
-      final item = ours ?? ownItem('nasb.${r.usfm}', r.ref, r.text);
-      setState(() => _looking = false);
-      context.push('/item/${Uri.encodeComponent(item.id)}');
+      if (mounted && _asked == query) setState(() => _found = r);
     } on LookupFailure catch (e) {
-      if (mounted) {
-        setState(() {
-          _looking = false;
-          _lookupError = e.message;
-        });
-      }
+      if (mounted && _asked == query) setState(() => _lookupError = e.message);
     }
   }
+
+  /// The found verse as an item: the Katekize copy if it is one we have, else a looked-up verse.
+  Item _itemFor(({String ref, String usfm, String text}) r) =>
+      allItems().where((i) => !isOwnId(i.id) && i.prompt == r.ref).firstOrNull ?? ownItem('nasb.${r.usfm}', r.ref, r.text);
 
   @override
   Widget build(BuildContext context) {
@@ -135,10 +167,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             autocorrect: false,
             enableSuggestions: false,
             textCapitalization: TextCapitalization.none,
-            onChanged: (v) => setState(() {
-              _q = v;
-              _lookupError = '';
-            }),
+            onChanged: _changed,
             style: sans(16, color: k.ink),
             decoration: InputDecoration(
               hintText: 'A word, a reference, a title',
@@ -157,16 +186,19 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text('Try “shepherd”, “peace”, “Lord’s Prayer”, or any verse by reference, like “Romans 8:28”.', style: sans(15, color: k.muted, height: 1.5)),
           ),
-        // A reference not already among the results: look it up in the Bible.
+        // A reference not already in Katekize: the verse itself, looked up in the NASB, ready to learn.
         if (looksLikeReference(_q) && !hits.items.any((i) => _norm(i.prompt) == term))
-          KCard.column(
-            gap: 10,
-            children: [
-              Text(_q.trim(), style: serif(22, color: k.ink)),
-              Text('Not in Katekize yet. Look it up in the NASB to learn it.', style: sans(15, color: k.muted, height: 1.45)),
-              KButton('Look it up', busy: _looking, busyLabel: 'Looking it up…', onPressed: _lookUp),
-              if (_lookupError.isNotEmpty) Text(_lookupError, style: sans(15, color: k.miss)),
-            ],
+          _LookedUp(
+            asking: _asked == _q.trim() && _found == null && _lookupError.isEmpty,
+            found: _asked == _q.trim() ? _found : null,
+            error: _asked == _q.trim() ? _lookupError : '',
+            itemFor: _itemFor,
+          )
+        // A book and chapter alone: ask for the verse.
+        else if (chapterOnly(_q) case final ch?)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text('Add a verse, like $ch:1, or up to eight, like $ch:1–4.', style: sans(15, color: k.muted, height: 1.5)),
           )
         else if (term.length >= 2 && hits.courses.isEmpty && hits.items.isEmpty)
           Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text('Nothing found for “${_q.trim()}”.', style: sans(15, color: k.muted))),
@@ -193,6 +225,58 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 ),
             ],
           ),
+      ],
+    );
+  }
+}
+
+/// A verse looked up by reference, shown as a result: its reference and NASB text, Learn it, and Add to plan.
+class _LookedUp extends ConsumerWidget {
+  const _LookedUp({required this.asking, required this.found, required this.error, required this.itemFor});
+  final bool asking;
+  final ({String ref, String usfm, String text})? found;
+  final String error;
+  final Item Function(({String ref, String usfm, String text}) r) itemFor;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final k = context.k;
+    final r = found;
+    if (r == null) {
+      if (error.isEmpty && !asking) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Text(error.isNotEmpty ? error : 'Looking it up…', style: sans(15, color: error.isNotEmpty ? k.miss : k.muted, height: 1.5)),
+      );
+    }
+    final item = itemFor(r);
+    final inPlan = ref.watch(householdProvider).plan?.verses.contains(item.id) ?? false;
+    void open() => context.push('/item/${Uri.encodeComponent(item.id)}');
+    return KCard.column(
+      gap: 12,
+      children: [
+        InkWell(
+          onTap: open,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text.rich(TextSpan(children: [
+                TextSpan(text: r.ref, style: sans(16, weight: FontWeight.w700, color: k.ink)),
+                TextSpan(text: ' · NASB', style: sans(13, color: k.muted)),
+              ])),
+              const SizedBox(height: 8),
+              Text(r.text, style: serif(19, color: k.ink, height: 1.45)),
+            ],
+          ),
+        ),
+        KButton('Learn it · 2 min', onPressed: () => context.push('/lesson?mode=learn&item=${Uri.encodeQueryComponent(item.id)}')),
+        if (inPlan)
+          Text('In your plan', textAlign: TextAlign.center, style: sans(14, color: k.muted))
+        else
+          KButton('Add to plan', outline: true, onPressed: () {
+            ref.read(householdProvider.notifier).update((h) => addVerse(h, item.id, h.plan?.course ?? courses.first.id));
+            Analytics.track('plan_changed', {'change': 'verse_added'});
+          }),
       ],
     );
   }
