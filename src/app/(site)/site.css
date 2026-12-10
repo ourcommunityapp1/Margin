@@ -161,3 +161,16 @@ ol.kz-list { list-style: decimal; }
 
 .kz-phrase { display: block; }
 .kz-proofs .kz-phrase + .kz-phrase { margin-top: 2px; }
+
+/* Question pages: quote sources and the jump list of all 107 questions. */
+.kz-proofs .kz-cite { margin: 8px 0 0; font: 500 14px var(--sans); color: var(--muted); }
+.kz-jump h2 { font-size: 18px; }
+.kz-jump ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.kz-jump a, .kz-jump span { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; font-variant-numeric: tabular-nums; font-size: 15px; }
+.kz-jump a:hover { border-color: var(--gold); }
+.kz-jump span[aria-current] { background: var(--gold); color: var(--bg, #111); font-weight: 700; border-color: var(--gold); }
+.kz-eyebrow a { color: inherit; }
+.kz-qlist h3 { font-size: 17px; margin: 18px 0 6px; }
+.kz-qlist h3 .kz-muted { font-weight: 400; font-size: 14px; }
+.kz-qlist li[id], .kz-qlist h3[id] { scroll-margin-top: 80px; }
+.kz-subhead { font-size: 17px; margin: 22px 0 8px; }

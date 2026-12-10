@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { courseItems, courseParts, getCourse } from '@/heir/content';
+import { WSC_TOPICS } from '@/site/wsc-topics';
+import { UPDATED } from '@/site/updated';
 import { Crumbs, JsonLd, SITE, SiteFooter, SiteHeader, breadcrumbLd } from '../shell';
 
 const URL_HUB = `${SITE}/westminster-shorter-catechism`;
@@ -18,12 +20,20 @@ export const metadata: Metadata = {
 export default function Hub() {
   const course = getCourse('westminster-shorter')!;
   const parts = courseParts(course);
-  const total = courseItems(course).length;
+  const items = courseItems(course);
+  const total = items.length;
   const trail = [{ name: 'Katekize', href: '/' }, { name: 'Westminster Shorter Catechism', href: '/westminster-shorter-catechism' }];
   return (
     <>
       <JsonLd data={breadcrumbLd(trail)} />
-      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: TITLE, url: URL_HUB, description: DESCRIPTION, isPartOf: { '@type': 'WebSite', name: 'Katekize', url: SITE } }} />
+      <JsonLd data={{
+        '@context': 'https://schema.org', '@type': 'CollectionPage', name: TITLE, url: URL_HUB, description: DESCRIPTION, inLanguage: 'en',
+        dateModified: UPDATED.wscHub, isPartOf: { '@type': 'WebSite', name: 'Katekize', url: SITE },
+        mainEntity: {
+          '@type': 'ItemList', name: 'Westminster Shorter Catechism questions', numberOfItems: total,
+          itemListElement: items.map((i) => ({ '@type': 'ListItem', position: i.number, name: i.prompt, url: `${URL_HUB}/${i.number}` })),
+        },
+      }} />
       <div className="kz-wrap">
         <SiteHeader />
         <main className="kz-page">
@@ -38,11 +48,16 @@ export default function Hub() {
             <section key={part.title} className="kz-qlist" aria-labelledby={`part-${pi}`}>
               <h2 id={`part-${pi}`}>{part.title}</h2>
               <p className="kz-muted">Questions {part.items[0].number}–{part.items[part.items.length - 1].number}</p>
-              <ol>
-                {part.items.map((i) => (
-                  <li key={i.id}><Link href={`/westminster-shorter-catechism/${i.number}`}><span className="n">{i.number}</span><span>{i.prompt}</span></Link></li>
-                ))}
-              </ol>
+              {WSC_TOPICS.filter((t) => t.from >= part.items[0].number && t.to <= part.items[part.items.length - 1].number).map((t) => (
+                <div key={t.id}>
+                  <h3 id={`topic-${t.id}`}>{t.title} <span className="kz-muted">(Q{t.from}–{t.to})</span></h3>
+                  <ol>
+                    {part.items.filter((i) => i.number >= t.from && i.number <= t.to).map((i) => (
+                      <li key={i.id} id={`q${i.number}`}><Link href={`/westminster-shorter-catechism/${i.number}`}><span className="n">{i.number}</span><span>{i.prompt}</span></Link></li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
             </section>
           ))}
           <p className="kz-muted">Katekize groups the questions into these three parts for study. The text is the 1647 catechism, which is in the public domain.</p>

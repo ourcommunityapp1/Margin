@@ -19,6 +19,8 @@ export interface Section {
   /** Scripture shown under the section, from the public-domain text (e.g. "Psalm 119:11"). */
   verse?: string;
   table?: { head: string[]; rows: string[][] };
+  /** Links to other public pages, shown as a list under the section. */
+  links?: { href: string; label: string }[];
 }
 export interface Guide {
   slug: string;
@@ -160,7 +162,13 @@ export function allGuides(): Guide[] {
         ] },
         { h: 'Learned is not the same as remembered', p: ['The first number is how long it takes to learn each answer once. The second adds the time it takes for the answers to settle into long-term memory, because an answer is only counted as remembered once you can recall it with no hints after time away.'] },
         { h: 'A slower pace is fine', p: ['The Shorter Catechism has 107 questions, and some of the later answers are long. Taking a year or more, a few questions a week, is fine. What matters is that earlier answers keep being reviewed while you add new ones.'] },
-        { h: 'Where to start', p: [`Begin with Question 1, “${q1.prompt}”, and learn it in phrases.`] },
+        { h: 'Where to start', p: [`Begin with Question 1, “${q1.prompt}”, and learn it in phrases. The first questions are short and build on each other:`], links: [
+          { href: '/westminster-shorter-catechism/1', label: 'Question 1: What is the chief end of man?' },
+          { href: '/westminster-shorter-catechism/2', label: 'Question 2: What rule hath God given to direct us how we may glorify and enjoy him?' },
+          { href: '/westminster-shorter-catechism/3', label: 'Question 3: What do the Scriptures principally teach?' },
+          { href: '/westminster-shorter-catechism/4', label: 'Question 4: What is God?' },
+          { href: '/westminster-shorter-catechism/5', label: 'Question 5: Are there more Gods than one?' },
+        ] },
       ],
       related: ['how-to-review-memorized-verses', 'how-many-bible-verses-to-memorize-per-week', 'what-age-to-start-learning-the-catechism'],
     },

@@ -101,6 +101,12 @@ export default function Home() {
               <Link href="/memorize/psalm-23"><b>Memorize Psalm 23</b><span>The full text in short phrases and a six-day plan.</span></Link>
               <Link href="/memorize/the-lords-prayer"><b>Memorize the Lord’s Prayer</b><span>Matthew 6:9–13 in short phrases and a five-day plan.</span></Link>
             </div>
+            <h3 className="kz-subhead">Questions people look up most</h3>
+            <ul className="kz-list">
+              {[1, 4, 14, 21, 33, 86, 98].map((num) => getItem(`wsc-${num}`)).filter((q) => q !== undefined).map((q) => (
+                <li key={q.id}><Link href={`/westminster-shorter-catechism/${q.number}`}>Q{q.number}: {q.prompt}</Link></li>
+              ))}
+            </ul>
           </section>
 
           <section className="kz-sec" aria-labelledby="learn-h">

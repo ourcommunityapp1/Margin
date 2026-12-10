@@ -49,6 +49,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               <section key={s.h} aria-labelledby={`h-${s.h.replace(/\W+/g, '-')}`}>
                 <h2 id={`h-${s.h.replace(/\W+/g, '-')}`}>{s.h}</h2>
                 {s.p?.map((t) => <p key={t}>{t}</p>)}
+                {s.links && <ul className="kz-list">{s.links.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul>}
                 {s.table && (
                   <div className="kz-tablewrap"><table>
                     <thead><tr>{s.table.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>

@@ -4,10 +4,14 @@ import { notFound } from 'next/navigation';
 import { courseItems, courseParts, getCourse, getItem } from '@/heir/content';
 import { BIBLE_NOTICE, proofTexts } from '@/site/bible';
 import { groupsOf } from '@/heir/lesson';
+import { ALL_NOTES } from '@/heir/notes-all';
+import { relatedTo } from '@/site/wsc-topics';
+import { FIRST_PUBLISHED, UPDATED } from '@/site/updated';
 import { Crumbs, JsonLd, SITE, SiteFooter, SiteHeader, breadcrumbLd } from '../../shell';
 
 // One page per question: the question as the heading, the answer first, then what it means (only once the owner has
-// approved the notes), the Scripture proofs with their text, and a way to memorize it.
+// approved the notes), what classic writers said about it (published notes only: exact quotes and dictionary definitions,
+// never our own words), the Scripture proofs with their text, a way to memorize it, and the questions that go with it.
 
 export const dynamicParams = false;
 const course = () => getCourse('westminster-shorter')!;
@@ -40,7 +44,9 @@ export default async function QuestionPage({ params }: { params: Promise<{ n: st
   const all = courseItems(course());
   const prev = all.find((i) => i.number === item.number - 1);
   const next = all.find((i) => i.number === item.number + 1);
-  const part = courseParts(course()).find((p) => p.items.some((i) => i.id === item.id));
+  const parts = courseParts(course());
+  const partIndex = parts.findIndex((p) => p.items.some((i) => i.id === item.id));
+  const part = parts[partIndex];
   // The other questions Katekize teaches in the same unit of five.
   const unitMates = (groupsOf(all).find((g) => g.items.some((i) => i.id === item.id))?.items ?? []).filter((i) => i.id !== item.id);
   const { shown, refsOnly } = await proofTexts(item.connected);
@@ -48,16 +54,29 @@ export default async function QuestionPage({ params }: { params: Promise<{ n: st
   const trail = [{ name: 'Katekize', href: '/' }, { name: 'Westminster Shorter Catechism', href: '/westminster-shorter-catechism' }, { name: `Question ${item.number}`, href: url }];
   // The plain-language notes are drafts until the owner approves them; only approved notes go on public pages.
   const meaning = item.reviewed ? item.meaning : [];
+  // Published notes only (owner-approved): exact quotes and definitions from named public-domain works.
+  const notes = ALL_NOTES.filter((x) => x.itemId === item.id && x.status === 'published' && (x.kind === 'quote' || x.kind === 'definition') && x.text);
+  const { topic, inTopic, also } = relatedTo(item.number);
+  const byNumber = new Map(all.map((i) => [i.number, i]));
+  const shownRelated = new Set<number>([...inTopic, ...also]);
+  const moreInUnit = unitMates.filter((i) => !shownRelated.has(i.number));
+  const qLink = (num: number) => { const q = byNumber.get(num); return q ? <li key={num}><Link href={`/westminster-shorter-catechism/${num}`}>Q{num}: {q.prompt}</Link></li> : null; };
 
   return (
     <>
       <JsonLd data={breadcrumbLd(trail)} />
-      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'WebPage', name: titleFor(item.number, item.prompt), url: `${SITE}${url}`, description: item.text, isPartOf: { '@type': 'CreativeWork', name: 'Westminster Shorter Catechism', url: `${SITE}/westminster-shorter-catechism` }, inLanguage: 'en' }} />
+      <JsonLd data={{
+        '@context': 'https://schema.org', '@type': 'WebPage', name: titleFor(item.number, item.prompt), headline: item.prompt, url: `${SITE}${url}`,
+        description: item.text, inLanguage: 'en', datePublished: FIRST_PUBLISHED, dateModified: UPDATED.wscQuestion,
+        about: { '@type': 'Thing', name: `${topic.title} (Westminster Shorter Catechism)` },
+        isPartOf: { '@type': 'CollectionPage', name: 'Westminster Shorter Catechism: All 107 Questions and Answers', url: `${SITE}/westminster-shorter-catechism` },
+        publisher: { '@type': 'Organization', name: 'Katekize', url: SITE, logo: `${SITE}/icon-512.png` },
+      }} />
       <div className="kz-wrap">
         <SiteHeader />
         <main className="kz-page">
           <Crumbs trail={trail} />
-          <span className="kz-eyebrow">Westminster Shorter Catechism · Question {item.number} of {all.length}{part ? ` · ${part.title}` : ''}</span>
+          <span className="kz-eyebrow">Westminster Shorter Catechism · Question {item.number} of {all.length}{part ? <> · <Link href={`/westminster-shorter-catechism#part-${partIndex}`}>{part.title}</Link></> : null} · <Link href={`/westminster-shorter-catechism#topic-${topic.id}`}>{topic.title}</Link></span>
           <h1>{item.prompt}</h1>
           <p className="kz-answer">{item.text}</p>
           <div className="kz-cta">
@@ -69,6 +88,21 @@ export default async function QuestionPage({ params }: { params: Promise<{ n: st
             <section aria-labelledby="mean-h">
               <h2 id="mean-h">What this means</h2>
               {meaning.map((m) => <p key={m.phrase}><b>{m.question}</b> {m.answer}. {m.explain}</p>)}
+            </section>
+          )}
+
+          {notes.length > 0 && (
+            <section aria-labelledby="said-h">
+              <h2 id="said-h">What others have written</h2>
+              <p className="kz-muted">Exact words from classic public-domain works, chosen to go with this answer.</p>
+              <div className="kz-proofs">
+                {notes.map((x) => (
+                  <figure key={x.id}>
+                    <blockquote>{x.kind === 'definition' && x.headword ? <><b>{x.headword}.</b> </> : null}{x.kind === 'quote' ? `“${x.text}”` : x.text}</blockquote>
+                    <figcaption className="kz-cite">{x.source.author ? `${x.source.author}, ` : ''}<cite>{x.source.work}</cite>{x.source.place ? `, ${x.source.place}` : ''}</figcaption>
+                  </figure>
+                ))}
+              </div>
             </section>
           )}
 
@@ -101,18 +135,24 @@ export default async function QuestionPage({ params }: { params: Promise<{ n: st
             <p>After a night’s sleep, try to say the answer before looking at it, and then again after a few days. <Link href="/guides/how-to-review-memorized-verses">How to review what you have memorized</Link>.</p>
           </section>
 
-          {unitMates.length > 0 && (
-            <section aria-labelledby="unit-h">
-              <h2 id="unit-h">Questions that go with this one</h2>
-              <ul className="kz-list">{unitMates.map((i) => <li key={i.id}><Link href={`/westminster-shorter-catechism/${i.number}`}>Q{i.number}: {i.prompt}</Link></li>)}</ul>
-            </section>
-          )}
+          <section aria-labelledby="unit-h">
+            <h2 id="unit-h">Questions that go with this one</h2>
+            <p className="kz-muted">More on <Link href={`/westminster-shorter-catechism#topic-${topic.id}`}>{topic.title.toLowerCase()}</Link>:</p>
+            <ul className="kz-list">{inTopic.map(qLink)}</ul>
+            {also.length > 0 && (<><p className="kz-muted">See also:</p><ul className="kz-list">{also.map(qLink)}</ul></>)}
+            {moreInUnit.length > 0 && (<><p className="kz-muted">Learned together with it in Katekize:</p><ul className="kz-list">{moreInUnit.map((i) => qLink(i.number))}</ul></>)}
+          </section>
 
           <nav className="kz-pn" aria-label="Neighboring questions">
             {prev ? <Link href={`/westminster-shorter-catechism/${prev.number}`}><small>Previous</small><span>Q{prev.number}: {prev.prompt}</span></Link> : <span />}
             {next ? <Link href={`/westminster-shorter-catechism/${next.number}`} className="r"><small>Next</small><span>Q{next.number}: {next.prompt}</span></Link> : <span />}
           </nav>
-          <p><Link href="/westminster-shorter-catechism">All {all.length} questions</Link></p>
+          <nav aria-labelledby="all-h" className="kz-jump">
+            <h2 id="all-h"><Link href={`/westminster-shorter-catechism#q${item.number}`}>All {all.length} questions</Link></h2>
+            <ol>
+              {all.map((i) => <li key={i.id}>{i.number === item.number ? <span aria-current="page">{i.number}</span> : <Link href={`/westminster-shorter-catechism/${i.number}`} aria-label={`Question ${i.number}: ${i.prompt}`}>{i.number}</Link>}</li>)}
+            </ol>
+          </nav>
         </main>
         <SiteFooter notice="Westminster Shorter Catechism (1647), public domain. Proof texts follow the Westminster Assembly’s own citations." />
       </div>

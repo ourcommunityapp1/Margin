@@ -5,6 +5,13 @@
 
 # katekize.com is Heir's own address (Netlify takes the first rule that matches, so these come before the root
 # rule below), and www goes to the bare domain.
+# www with a trailing slash goes to the bare, slash-free question URL in one hop (not www → bare → no slash).
+[[redirects]]
+  from = "https://www.katekize.com/westminster-shorter-catechism/:n/"
+  to = "https://katekize.com/westminster-shorter-catechism/:n"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "https://www.katekize.com/*"
   to = "https://katekize.com/:splat"
