@@ -52,17 +52,14 @@ class WelcomeScreen extends ConsumerWidget {
               style: sans(15, color: k.muted, height: 1.5),
             ),
             KButton('Get started', onPressed: () => context.go('/start')),
-            if (accounts && email == null)
+            // One way back in for anyone with an account (ADR-0011), whatever is on the phone already.
+            if (accounts && email == null) ...[
+              KButton('I have an account', outline: true, onPressed: () => context.push('/signin?next=/today&from=welcome')),
               Transform.translate(
                 offset: const Offset(0, -8),
-                child: Center(
-                  child: TextButton(
-                    onPressed: () => context.push('/signin?next=/today'),
-                    style: TextButton.styleFrom(foregroundColor: k.ink, padding: const EdgeInsets.all(6)),
-                    child: Text('Already set up? Sign in', style: sans(15, color: k.ink)),
-                  ),
-                ),
+                child: Text('No account needed to start.', textAlign: TextAlign.center, style: sans(14, color: k.muted)),
               ),
+            ],
           ],
         ),
       ],

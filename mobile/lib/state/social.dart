@@ -3,7 +3,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../data/config.dart';
 import '../data/social.dart';
 import 'auth.dart';
 
@@ -14,14 +13,34 @@ final socialApiProvider = Provider<SocialApi?>((ref) {
 });
 
 /// The signed-in person's profile: null when they have not made one yet. Refreshed each time a screen asks afresh
-/// (invalidate it after saving or deleting).
+/// (invalidate it after saving or deleting). Profiles are made on "You're set" (/ready) only (ADR-0011).
 final myProfileProvider = FutureProvider.autoDispose<MyProfile?>((ref) async {
   final api = ref.watch(socialApiProvider);
   if (api == null) return null;
-  final mine = await api.getProfile();
-  if (mine != null || !Config.syncWrites) return mine;
-  // A new account's profile is made for it (findable, friends on). If it wasn't yet (the family hadn't reached the account when
-  // the phone signed in), try now. Same as the website's useProfile.
-  final made = await api.ensureProfile().catchError((_) => false);
-  return made ? api.getProfile() : null;
+  return api.getProfile();
 });
+
+/// Whether the signed-in account still has to make its profile (heir_profile_needed): the router then opens "You're set".
+/// Asked again on every sign-in; false while signed out, unknown, or after the profile is saved.
+final profileNeededProvider = NotifierProvider<ProfileNeeded, bool>(ProfileNeeded.new);
+
+class ProfileNeeded extends Notifier<bool> {
+  @override
+  bool build() {
+    final email = ref.watch(emailProvider).value;
+    final api = ref.watch(socialApiProvider);
+    if (email == null || api == null) return false;
+    Future.microtask(() async {
+      try {
+        final needed = await api.profileNeeded();
+        if (ref.mounted) state = needed;
+      } catch (_) {
+        // Offline: ask again on the next sign-in or app start. Never block the app on it.
+      }
+    });
+    return false;
+  }
+
+  /// The profile was saved.
+  void done() => state = false;
+}

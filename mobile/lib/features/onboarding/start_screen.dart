@@ -15,6 +15,7 @@ import '../../state/household.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'choices.dart';
+import '../../platform/analytics.dart';
 
 enum _Step { name, course, goal }
 
@@ -30,6 +31,7 @@ class _StartScreenState extends ConsumerState<StartScreen> {
   _Step _step = _Step.name;
   String? _course;
   int? _minutes = defaultGoal;
+  String _tracked = '';
 
   @override
   void dispose() {
@@ -44,6 +46,12 @@ class _StartScreenState extends ConsumerState<StartScreen> {
     ref.read(householdProvider.notifier).update(
           (h) => setPlan(hasSomeone ? h : addMember(h, _name.text, Track.adult, id, now), Plan(course: course, minutes: _minutes ?? defaultGoal)),
         );
+    final h = ref.read(householdProvider);
+    Analytics.track('setup_completed', {
+      'daily_minutes': _minutes ?? defaultGoal,
+      'course_count': 1,
+      'has_children': h.members.any((m) => m.track == Track.child),
+    });
     context.go('/today');
   }
 
@@ -54,6 +62,12 @@ class _StartScreenState extends ConsumerState<StartScreen> {
     final hasSomeone = household.members.isNotEmpty;
     final askName = _step == _Step.name && !hasSomeone;
     final now = ref.watch(clockProvider)();
+    // Each setup step once as it comes into view (the analytics plan's setup funnel).
+    final stepName = askName ? 'name' : _step == _Step.goal && _course != null ? 'goal' : 'course';
+    if (stepName != _tracked) {
+      _tracked = stepName;
+      Analytics.track('setup_step_viewed', {'step': stepName, 'step_index': const {'name': 1, 'course': 2, 'goal': 3}[stepName]});
+    }
 
     Widget heading(String text) => Semantics(header: true, child: Text(text, style: serif(28, weight: FontWeight.w600, color: k.ink, height: 1.2)));
 

@@ -12,6 +12,7 @@ import '../../engine/types.dart';
 import '../../state/household.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import '../../platform/analytics.dart';
 
 const _cream = Color(0xFFF3D8B6), _creamInk = Color(0xFF15181B), _paleInk = Color(0xFFF3E9D8);
 
@@ -36,8 +37,14 @@ PlanState planStateOf(WidgetRef ref, Course course) {
     isIn: inPlan(plan, course.id, started),
     isDaily: daily == course.id,
     dailyTitle: courseFor(daily)?.title,
-    add: () => notifier.update((h) => setPlan(h, Plan(course: course.id))),
-    remove: () => notifier.update((h) => removeFromPlan(h, course.id, inYourPlan.where((c) => c.id != course.id).firstOrNull?.id)),
+    add: () {
+      notifier.update((h) => setPlan(h, Plan(course: course.id)));
+      Analytics.track('plan_changed', {'change': 'course_added', 'course_id': course.id});
+    },
+    remove: () {
+      notifier.update((h) => removeFromPlan(h, course.id, inYourPlan.where((c) => c.id != course.id).firstOrNull?.id));
+      Analytics.track('plan_changed', {'change': 'course_removed', 'course_id': course.id});
+    },
   );
 }
 
@@ -258,7 +265,10 @@ class _ItemPlanButtonState extends ConsumerState<ItemPlanButton> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!own && !through)
-          KButton('Add to plan', outline: true, onPressed: () => notifier.update((h) => addVerse(h, widget.item.id, course?.id ?? h.plan?.course ?? courses.first.id)))
+          KButton('Add to plan', outline: true, onPressed: () {
+            notifier.update((h) => addVerse(h, widget.item.id, course?.id ?? h.plan?.course ?? courses.first.id));
+            Analytics.track('plan_changed', {'change': 'verse_added', 'course_id': course?.id});
+          })
         else ...[
           KButton('Added to plan ${_open ? '▴' : '▾'}', outline: true, onPressed: () => setState(() => _open = !_open)),
           if (_open && own) ...[
@@ -266,6 +276,7 @@ class _ItemPlanButtonState extends ConsumerState<ItemPlanButton> {
             KButton('Remove this one from plan', outline: true, onPressed: () {
               setState(() => _open = false);
               notifier.update((h) => removeVerse(h, widget.item.id));
+              Analytics.track('plan_changed', {'change': 'verse_removed', 'course_id': course?.id});
             }),
           ],
           if (_open && through) ...[

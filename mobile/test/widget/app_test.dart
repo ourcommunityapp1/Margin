@@ -30,7 +30,8 @@ void main() {
     await pumpApp(tester);
     expect(find.text('Get started'), findsOneWidget);
     expect(find.textContaining('Scripture, catechisms and creeds'), findsOneWidget);
-    expect(find.text('Already set up? Sign in'), findsOneWidget);
+    expect(find.text('I have an account'), findsOneWidget);
+    expect(find.text('No account needed to start.'), findsOneWidget);
 
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
@@ -64,7 +65,7 @@ void main() {
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('Learn'), findsOneWidget);
     expect(find.text('Progress'), findsOneWidget);
-    expect(find.text('Community'), findsNothing, reason: 'Community shows only once signed in');
+    expect(find.text('Community'), findsOneWidget, reason: 'Community is always a tab (signed out it asks to sign in)');
   });
 
   testWidgets('Continue waits for a name', (tester) async {
@@ -134,9 +135,9 @@ void main() {
 
   testWidgets('a failed send says so', (tester) async {
     await pumpApp(tester, auth: FakeAuth(failSend: true));
-    await tester.ensureVisible(find.text('Already set up? Sign in'));
+    await tester.ensureVisible(find.text('I have an account'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Already set up? Sign in'));
+    await tester.tap(find.text('I have an account'));
     await tester.pumpAndSettle();
     expect(find.textContaining('One account for the family'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'ann@example.com');
@@ -148,7 +149,7 @@ void main() {
 
   testWidgets('without accounts there is no sign-in', (tester) async {
     await pumpApp(tester, auth: FakeAuth(accounts: false));
-    expect(find.text('Already set up? Sign in'), findsNothing);
+    expect(find.text('I have an account'), findsNothing);
   });
 
   testWidgets('a course and an item show the text exactly as exported', (tester) async {
@@ -201,9 +202,9 @@ void main() {
   testWidgets('only the reviewers’ address is offered a password', (tester) async {
     final auth = FakeAuth();
     await pumpApp(tester, auth: auth);
-    await tester.ensureVisible(find.text('Already set up? Sign in'));
+    await tester.ensureVisible(find.text('I have an account'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Already set up? Sign in'));
+    await tester.tap(find.text('I have an account'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'ann@example.com');
     await tester.pump();

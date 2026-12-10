@@ -198,7 +198,9 @@ class _Status extends ConsumerWidget {
     final mine = ref.watch(myProgressProvider);
     final level = levelShown(mine, item, track);
     final dim = needsRefresh(mine, item.id, now);
-    final strength = itemStrength(mine, item.id, now, partMemories(mine.log, mine.partSnap));
+    // A week out, in words (ADR-0012): the same curve as the chance now, run 7 days on.
+    final strength = itemStrengthAhead(mine, item.id, now, partMemories(mine.log, mine.partSnap));
+    final recent = recentRecall(mine, item.id);
     final stats = itemStats(item, mine, track);
     final perfect = recitedPerfectly(item, track, mine.log);
     final practised = timesPracticed(item, mine.log);
@@ -232,7 +234,14 @@ class _Status extends ConsumerWidget {
           Row(
             children: [
               if (strength != null)
-                StrengthRing(value: strength, big: '${(strength * 100).round()}%', small: '', band: strengthBand(strength), size: 92)
+                StrengthRing(
+                  value: strength,
+                  big: bandWord(strengthBand(strength)),
+                  small: 'in a week',
+                  band: strengthBand(strength),
+                  size: 92,
+                  label: '${itemLabel(item)}, ${strengthBand(strength) == Band.strong ? 'solid for a week' : '${bandWord(strengthBand(strength)).toLowerCase()} in a week'}',
+                )
               else
                 KStone(level: level, size: 56, dim: dim),
               const SizedBox(width: 18),
@@ -242,6 +251,7 @@ class _Status extends ConsumerWidget {
                   children: [
                     Text(info != null ? '${info.stone} · ${info.name}' : 'Not learned yet', style: sans(19, weight: FontWeight.w600, color: k.ink, height: 1.2)),
                     if (dim) ...[const SizedBox(height: 5), Text('Due for a refresh', style: sans(14, color: k.miss, height: 1.35))],
+                    if (recent.n >= 3) ...[const SizedBox(height: 5), Text('Right ${recent.right} of your last ${recent.n}', style: sans(14, color: k.muted, height: 1.35))],
                   ],
                 ),
               ),
@@ -458,7 +468,7 @@ class _LinePainter extends CustomPainter {
     canvas.drawCircle(end, 4.5 * s, Paint()..color = card..style = PaintingStyle.stroke..strokeWidth = 2 * s);
     label('${(values.last * 100).round()}%', end + Offset(-8 * s, -11 * s), align: TextAlign.right, color: _green, weight: FontWeight.w700);
     label(startLabel, Offset(l, size.height - 8 * s));
-    label('Now', Offset(size.width - r, size.height - 8 * s), align: TextAlign.right);
+    label('Today', Offset(size.width - r, size.height - 8 * s), align: TextAlign.right);
   }
 
   @override
@@ -467,9 +477,12 @@ class _LinePainter extends CustomPainter {
 
 /// A ring ([size] across, 104 by default) filled to [value] in the band's colour, with a big number and a small word in the middle.
 class StrengthRing extends StatelessWidget {
-  const StrengthRing({super.key, required this.value, required this.big, required this.small, this.band, this.size = 104});
+  const StrengthRing({super.key, required this.value, required this.big, required this.small, this.band, this.size = 104, this.label});
   final double value;
   final String big, small;
+
+  /// What a screen reader says, if not the two lines.
+  final String? label;
   final Band? band;
   final double size;
 
@@ -478,7 +491,7 @@ class StrengthRing extends StatelessWidget {
     final k = context.k;
     final colour = band == null ? k.muted : bandColor(band!);
     return Semantics(
-      label: '$big $small',
+      label: label ?? '$big $small',
       excludeSemantics: true,
       child: SizedBox(
         width: size,
@@ -489,7 +502,10 @@ class StrengthRing extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(big, style: serif(big.length > 4 ? 20 : 26, weight: FontWeight.w500, color: k.ink, height: 1)),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: size * 0.16),
+                  child: Text(big, textAlign: TextAlign.center, maxLines: 2, style: serif(big.length > 8 ? 16 : big.length > 4 ? 20 : 26, weight: FontWeight.w500, color: k.ink, height: 1.05)),
+                ),
                 if (small.isNotEmpty) ...[const SizedBox(height: 2), Text(small, style: sans(11, color: k.muted))],
               ],
             ),

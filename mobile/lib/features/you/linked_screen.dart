@@ -17,6 +17,7 @@ import '../../state/social.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../lesson/step_frame.dart' show WellButton;
+import '../../platform/analytics.dart';
 
 class LinkedScreen extends ConsumerStatefulWidget {
   const LinkedScreen({super.key});
@@ -62,6 +63,7 @@ class _LinkedScreenState extends ConsumerState<LinkedScreen> {
     });
     try {
       final code = await api.createInvite();
+      Analytics.track('invite_shared', {'kind': 'linked'});
       if (mounted) setState(() => _link = '$siteOrigin/heir/join?code=$code');
     } catch (_) {
       if (mounted) setState(() => _message = 'Couldn’t make an invite. Check your connection and try again.');

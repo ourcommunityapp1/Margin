@@ -30,7 +30,9 @@ import '../window/glass_window.dart';
 import '../window/light.dart';
 import 'photo_circle.dart';
 import '../../platform/haptics.dart';
+import '../onboarding/keep_card.dart';
 import 'today_banners.dart' show KeepWarning;
+import '../../platform/analytics.dart';
 
 const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 String _weekday(DateTime d) => _weekdays[d.toLocal().weekday - 1];
@@ -71,6 +73,7 @@ class TodayScreen extends ConsumerStatefulWidget {
 }
 
 class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingObserver {
+  static DateTime? _viewedAt;
   // The day changes at 4 am. Today redraws (and so plans the new day) when it does, with the app open, and when the app comes
   // back after the day has changed.
   Timer? _tick;
@@ -411,12 +414,33 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
       }(),
     };
 
+    // A visit to Today, at most once in 15 minutes (the analytics plan's tab visits).
+    final at = DateTime.now();
+    if (_viewedAt == null || at.difference(_viewedAt!) > const Duration(minutes: 15)) {
+      _viewedAt = at;
+      Analytics.track('today_viewed', {'cards_total': states.length, 'cards_done': states.where((c) => c.done).length});
+    }
+
     // "Done for today": felt once, the first time Today shows it that day.
     if (hero == _Hero.done && states.isNotEmpty) {
       final store = ref.read(storeProvider);
       if (store.read('hr-done-felt') != day) {
         store.write('hr-done-felt', day);
+        Analytics.track('today_completed', {'cards_total': states.length, 'minutes': minutes});
         WidgetsBinding.instance.addPostFrameCallback((_) => Haptics.doneForToday());
+      }
+    }
+
+    // Signed out with 3, then 10, learned: offer to keep them in an account (ADR-0011).
+    Widget? keepCard;
+    if (keepCanAsk(ref)) {
+      final learned = learnedCount(mine, me.track);
+      final at = keepThreshold(learned, ref.read(storeProvider).read(keepAskedKey));
+      if (at != null) {
+        final ids = {for (final u in mine.units) u.split('#').first};
+        final verses = ids.map(getItem).whereType<Item>().where(isVerse).length;
+        final noun = verses == ids.length ? 'verses' : verses == 0 ? 'answers' : 'verses and answers';
+        keepCard = KeepTodayCard(key: ValueKey('keep-$at'), learned: learned, threshold: at, noun: noun);
       }
     }
 
@@ -451,6 +475,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
               ),
             ),
             if (warning != null) KeepWarning(warning),
+            ?keepCard,
             // Everything taken out of the plan: nothing for Today to fill (progress in removed courses is kept).
             if (emptyPlan)
               KCard.column(

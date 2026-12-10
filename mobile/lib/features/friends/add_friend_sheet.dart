@@ -14,6 +14,7 @@ import '../../state/social.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'avatar.dart';
+import '../../platform/analytics.dart';
 
 /// Opens the sheet. Completes when it closes, so the caller can reload friends and the board.
 Future<void> showAddFriend(BuildContext context) {
@@ -85,9 +86,11 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
         final r = await api.listRequests();
         final req = r.incoming.where((x) => x.username == p.username).firstOrNull;
         if (req != null) await api.answerRequest(req.id, true);
+        if (req != null) Analytics.track('friend_request_answered', {'accepted': true});
         next = Relation.friend;
       } else {
         next = (await api.sendRequest(p.username)) == 'friends' ? Relation.friend : Relation.requested;
+        Analytics.track('friend_request_sent', {'from': 'search'});
       }
       if (mounted) setState(() => _results = _results?.map((x) => x.username == p.username ? x.withRelation(next) : x).toList());
     } catch (e) {
@@ -106,6 +109,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
     try {
       final url = _link.isNotEmpty ? _link : '$siteOrigin/heir/invite?code=${await api.createFriendInvite()}';
       final note = await shareOrCopy(ref, title: 'Memorize with me on Katekize', text: 'Memorize with me on Katekize:', url: url);
+      Analytics.track('invite_shared', {'kind': 'friend'});
       if (mounted) {
         setState(() {
           _link = url;

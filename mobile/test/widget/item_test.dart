@@ -9,6 +9,7 @@ import 'package:katekize/engine/lesson.dart' show unitsFor;
 import 'package:katekize/engine/models.dart' show StepResult;
 import 'package:katekize/engine/progress.dart';
 import 'package:katekize/engine/types.dart';
+import 'package:katekize/features/item/item_screen.dart' show StrengthRing;
 import 'package:katekize/state/household.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,7 +46,12 @@ void main() {
     expect(find.text('Practice'), findsOneWidget);
     expect(find.text('Review'), findsOneWidget);
     expect(find.bySemanticsLabel('Review: type or say the whole answer from memory'), findsOneWidget);
-    expect(find.textContaining('%'), findsWidgets);
+    // Strength a week out, in words, with no percentage on the ring (ADR-0012).
+    expect(find.text('in a week'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is Text && ['Solid', 'Getting there', 'Shaky'].contains(w.data)), findsOneWidget);
+    final ring = tester.widget<StrengthRing>(find.byType(StrengthRing));
+    expect(ring.label, matches(RegExp(r'^Q1, (solid for a week|getting there in a week|shaky in a week)$')));
+    expect(ring.big, isNot(contains('%')));
     expect(find.text('recited perfectly'), findsOneWidget);
     expect(find.text('times practised'), findsOneWidget);
     expect(find.text('3'), findsOneWidget, reason: 'the lesson and two reviews');
@@ -61,6 +67,7 @@ void main() {
     expect(find.text('Missed a lot'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Strength over time'), 200);
     expect(find.text('85% is the target'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget, reason: 'the chart ends on Today, not Now');
   });
 
   testWidgets('the answer page lists its meaning notes under Worth knowing, each with its source', (tester) async {
@@ -72,7 +79,7 @@ void main() {
     expect(find.textContaining('“'), findsWidgets);
   });
 
-  testWidgets('the course page shows its three numbers and each question’s strength, 0% before it is started', (tester) async {
+  testWidgets('the course page shows its three numbers, each question’s strength a week out in words, Not started before', (tester) async {
     await pumpApp(tester, store: _phone());
     GoRouter.of(tester.element(find.byType(Navigator).first)).push('/courses/westminster-shorter');
     await tester.pumpAndSettle();
@@ -80,8 +87,13 @@ void main() {
     expect(find.text('of the course done'), findsOneWidget);
     expect(find.text('learned of 107'), findsOneWidget);
     expect(find.text('in memory'), findsNothing);
-    expect(find.text('0%'), findsWidgets, reason: 'questions not started yet');
-    expect(find.text('average strength'), findsOneWidget);
+    expect(find.text('Not started'), findsWidgets, reason: 'questions not started yet');
+    expect(find.text('0%'), findsNothing);
+    // Q1 was learned Nov 20 and missed once since: not solid for a week yet.
+    expect(find.text('0 of 1'), findsOneWidget);
+    expect(find.text('solid for a week'), findsOneWidget);
+    expect(find.text('average strength'), findsNothing);
+    expect(find.byWidgetPredicate((w) => w is Text && ['Getting there', 'Shaky'].contains(w.data)), findsOneWidget);
   });
 
   testWidgets('Learn: Up next first with the next questions of the course Ann has begun, then that course first on a shelf', (tester) async {

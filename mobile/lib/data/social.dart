@@ -192,6 +192,15 @@ class InvitePeek {
   final String? name, username;
 }
 
+/// A friend's invite as seen signed out (heir_friend_invite_peek_public).
+class PublicInvite {
+  const PublicInvite(this.status, {this.firstName, this.courseId});
+
+  /// ok, used or invalid.
+  final String status;
+  final String? firstName, courseId;
+}
+
 /// "Franklin, TN"; either part alone; or empty.
 String place(String? city, String? region) => [city?.trim(), region?.trim()].where((x) => x != null && x.isNotEmpty).join(', ');
 
@@ -227,6 +236,10 @@ abstract interface class SocialApi {
   Future<MyProfile?> getProfile();
   /// Makes this account's profile if it should have one (a new account's first adult; heir_profile_auto). True when it made one.
   Future<bool> ensureProfile();
+
+  /// True when this account should make its profile now (signed in, an adult in the family, no profile, never deleted one):
+  /// heir_profile_needed. The app then opens "You're set" (/ready).
+  Future<bool> profileNeeded();
   Future<bool> usernameFree(String name);
   Future<MyProfile> saveProfile(ProfileEdit p);
   Future<void> deleteProfile();
@@ -257,6 +270,9 @@ abstract interface class SocialApi {
   /// A single-use friend invite code, good for a week.
   Future<String> createFriendInvite();
   Future<InvitePeek> peekFriendInvite(String code);
+
+  /// A friend's invite opened signed out: ok, used or invalid, the inviter's first name and their course (nothing more).
+  Future<PublicInvite> peekInvitePublic(String code);
 
   /// Becomes friends with whoever made the code; returns their name.
   Future<String> acceptFriendInvite(String code);
@@ -297,6 +313,9 @@ class SupabaseSocialApi implements SocialApi {
 
   @override
   Future<bool> ensureProfile() async => (await _call<Object?>('heir_profile_auto')) == true;
+
+  @override
+  Future<bool> profileNeeded() async => (await _call<Object?>('heir_profile_needed')) == true;
 
   @override
   Future<bool> usernameFree(String name) async => (await _call<Object?>('heir_username_free', {'p_name': name})) == true;
@@ -415,6 +434,13 @@ class SupabaseSocialApi implements SocialApi {
     final d = await _call<Object?>('heir_friend_invite_peek', {'p_code': code});
     if (d is! Map) return const InvitePeek('invalid');
     return InvitePeek(d['status'] as String? ?? 'invalid', name: d['name'] as String?, username: d['username'] as String?);
+  }
+
+  @override
+  Future<PublicInvite> peekInvitePublic(String code) async {
+    final d = await _call<Object?>('heir_friend_invite_peek_public', {'p_code': code});
+    if (d is! Map) return const PublicInvite('invalid');
+    return PublicInvite(d['status'] as String? ?? 'invalid', firstName: d['first_name'] as String?, courseId: d['course_id'] as String?);
   }
 
   @override

@@ -15,6 +15,7 @@ import '../../state/social.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../lesson/step_frame.dart' show WellButton;
+import '../../platform/analytics.dart';
 
 enum _Avail { idle, checking, free, taken, bad }
 
@@ -122,7 +123,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     });
   }
 
-  bool get _ready => _first.text.trim().isNotEmpty && usernameProblem(_username.text) == null && _avail != _Avail.taken && (!_creating || _ageOk);
+  // A last name is needed again (ADR-0011): an older profile without one saves once one is added.
+  bool get _ready => _first.text.trim().isNotEmpty && _last.text.trim().isNotEmpty && usernameProblem(_username.text) == null && _avail != _Avail.taken && (!_creating || _ageOk);
 
   Future<void> _save() async {
     final api = ref.read(socialApiProvider);
@@ -146,6 +148,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       if (!mounted) return;
       ref.invalidate(myProfileProvider);
       final wasCreating = _creating;
+      Analytics.track('profile_saved', {'created': wasCreating, 'discoverable': _discoverable});
       setState(() {
         _profile = p;
         _creating = false;
@@ -225,7 +228,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final k = context.k;
     final signedIn = ref.watch(emailProvider).value != null && ref.watch(accountsProvider);
     final first = _first.text.trim().isEmpty ? 'Landon' : _first.text.trim();
-    final last = _last.text.trim().isEmpty ? (_first.text.trim().isEmpty ? 'Whitlock' : '') : _last.text.trim();
+    final last = _last.text.trim().isEmpty ? 'Whitlock' : _last.text.trim();
     return KPage(
       bare: true,
       children: [
@@ -243,8 +246,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             gap: 12,
             children: [
               _field('First name', _first, hints: const ['givenName'], max: 40),
-              _field('Last name (optional)', _last, hints: const ['familyName'], max: 40),
-              Text(last.isEmpty ? 'Everyone sees $first.' : 'Friends see $first $last. Everyone else sees $first ${last[0].toUpperCase()}.', style: sans(13, color: k.muted)),
+              _field('Last name', _last, hints: const ['familyName'], max: 40),
+              Text('Friends see $first $last. Everyone else sees $first ${last[0].toUpperCase()}.', style: sans(13, color: k.muted)),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

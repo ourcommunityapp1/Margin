@@ -13,6 +13,7 @@ import '../../state/household.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../lesson/step_frame.dart' show WellButton;
+import '../../platform/analytics.dart';
 
 class FamilyScreen extends ConsumerStatefulWidget {
   const FamilyScreen({super.key});
@@ -40,6 +41,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
     if (_name.text.trim().isEmpty) return;
     final id = newId(), now = ref.read(clockProvider)(), name = _name.text, track = _track;
     ref.read(householdProvider.notifier).update((h) => addMember(h, name, track, id, now));
+    Analytics.track('family_member_added', {'track': track.name});
     _name.clear();
     FocusScope.of(context).unfocus();
   }
@@ -53,6 +55,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
   void _restore(Orphan o, String name, Track track) {
     final now = ref.read(clockProvider)();
     ref.read(householdProvider.notifier).update((h) => addMember(h, name, track, o.id, now));
+    Analytics.track('family_member_added', {'track': track.name});
     // Their saved progress is already here: send it up with them.
     ref.read(progressProvider.notifier).update((p) => p);
   }

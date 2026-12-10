@@ -21,8 +21,9 @@ abstract interface class Auth {
   /// Fires whenever someone signs in or out.
   Stream<String?> get changes;
 
-  /// Emails a six-digit code. Throws [AuthFailure] when it can't.
-  Future<void> sendCode(String email);
+  /// Emails a six-digit code. Throws [AuthFailure] when it can't. [from] is where it was asked from (analytics only:
+  /// welcome, you, lesson_finish, today_card, friends_tab, invite or signin).
+  Future<void> sendCode(String email, {String from = 'signin'});
 
   /// Signs in with the code. Throws [AuthFailure] when the code is wrong or stale.
   Future<void> verifyCode(String email, String code);
@@ -56,12 +57,12 @@ class SupabaseAuth implements Auth {
       _db?.auth.onAuthStateChange.map((e) => e.session?.user.email) ?? const Stream<String?>.empty();
 
   @override
-  Future<void> sendCode(String email) async {
+  Future<void> sendCode(String email, {String from = 'signin'}) async {
     final db = _db;
     if (db == null) return;
     try {
       await db.auth.signInWithOtp(email: email.trim(), shouldCreateUser: true);
-      Analytics.track('signin_started');
+      Analytics.track('signin_started', {'from': from});
     } on sb.AuthException catch (e) {
       Analytics.track('signin_failed', {'reason': _reason(e)});
       throw AuthFailure(e.message);
@@ -75,7 +76,9 @@ class SupabaseAuth implements Auth {
     try {
       final res = await db.auth.verifyOTP(email: email.trim(), token: code.trim(), type: sb.OtpType.email);
       final made = DateTime.tryParse(res.user?.createdAt ?? '');
-      Analytics.track('signin_completed', {'new_account': made != null && DateTime.now().toUtc().difference(made.toUtc()).inMinutes < 30});
+      final fresh = made != null && DateTime.now().toUtc().difference(made.toUtc()).inMinutes < 30;
+      Analytics.track('signin_completed', {'new_account': fresh});
+      if (made != null) Analytics.setPeople({'signup_day': made.toUtc().toIso8601String().substring(0, 10)});
     } on sb.AuthException catch (e) {
       Analytics.track('signin_failed', {'reason': _reason(e)});
       throw AuthFailure(e.message);

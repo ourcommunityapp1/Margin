@@ -16,6 +16,7 @@ import 'package:record/record.dart';
 
 import '../data/social.dart' show siteOrigin;
 import 'speech.dart';
+import 'analytics.dart';
 
 /// A speech service on a server: it can find it can't be reached, and then the phone's recognizer is used instead.
 abstract interface class CloudSpeech implements SpeechService {
@@ -93,6 +94,7 @@ class ElevenLabsSpeech implements CloudSpeech {
       final tok = await token();
       if (tok == null) {
         unreachable = true;
+        Analytics.track('speech_fell_back', {'reason': 'signed_out'});
         _problem = 'Couldn’t check that. Tap and say it again.';
         return null;
       }
@@ -105,11 +107,15 @@ class ElevenLabsSpeech implements CloudSpeech {
         return (body['text'] as String? ?? '').trim();
       }
       // Switched off, out of credit, not deployed, signed out: the phone's recognizer from now on.
-      if (res.statusCode == 503 || res.statusCode == 404 || res.statusCode == 401 || res.statusCode == 501) unreachable = true;
+      if (res.statusCode == 503 || res.statusCode == 404 || res.statusCode == 401 || res.statusCode == 501) {
+        unreachable = true;
+        Analytics.track('speech_fell_back', {'reason': 'server_${res.statusCode}'});
+      }
       _problem = 'Couldn’t check that. Tap and say it again.';
       return null;
     } catch (_) {
       unreachable = true;
+      Analytics.track('speech_fell_back', {'reason': 'offline'});
       _problem = 'Couldn’t reach Katekize to check that. Tap and say it again.';
       return null;
     } finally {
@@ -168,6 +174,7 @@ class HybridSpeech implements SpeechService {
     if (ok || identical(s, device)) return ok;
     // Recording failed to start: the phone's recognizer for the rest of this run.
     cloud.unreachable = true;
+    Analytics.track('speech_fell_back', {'reason': 'record_failed'});
     final d = _current = device;
     return d.start(onWords: onWords, onEnded: onEnded, hints: hints);
   }

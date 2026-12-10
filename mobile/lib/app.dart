@@ -18,6 +18,7 @@ import 'features/friends/friends_list_screen.dart';
 import 'features/friends/requests_screen.dart';
 import 'features/item/item_screen.dart';
 import 'features/lesson/session_screen.dart';
+import 'features/onboarding/ready_screen.dart';
 import 'features/onboarding/start_screen.dart';
 import 'features/window/window_view_screen.dart';
 import 'features/you/family_screen.dart';
@@ -32,6 +33,8 @@ import 'features/you/profile_screen.dart';
 import 'features/you/reminders_screen.dart';
 import 'features/today/today_screen.dart';
 import 'features/you/you_screen.dart';
+import 'data/household.dart' show dailyCourse;
+import 'engine/dayplan.dart' show startedCourses;
 import 'engine/types.dart' show Track;
 import 'platform/analytics.dart';
 import 'platform/links.dart';
@@ -42,6 +45,7 @@ import 'platform/haptics.dart';
 import 'state/clock.dart';
 import 'state/haptics.dart';
 import 'state/household.dart';
+import 'state/social.dart';
 import 'state/sync.dart';
 import 'ui/background.dart';
 import 'ui/tab_bar.dart';
@@ -74,6 +78,17 @@ class _KatekizeAppState extends ConsumerState<KatekizeApp> with WidgetsBindingOb
     ref.read(hapticsOnProvider);
     // Analytics sends nothing while a child is the active family member.
     ref.listenManual(meProvider, (_, me) => Analytics.childActive = me?.track == Track.child, fireImmediately: true);
+    // Person properties that follow the plan and the family (never names).
+    ref.listenManual(householdProvider, (_, h) {
+      Analytics.setPeople({
+        'daily_minutes': h.plan?.minutes,
+        'course_count': h.plan == null
+            ? 0
+            : startedCourses(ref.read(myProgressProvider), ref.read(meProvider)?.track ?? Track.adult, dailyCourse(h.plan), h.plan!.removed, h.plan!.verses).length,
+        'family_size': h.members.length,
+        'has_children': h.members.any((m) => m.track == Track.child),
+      });
+    }, fireImmediately: true);
   }
 
   @override
@@ -115,14 +130,18 @@ class _KatekizeAppState extends ConsumerState<KatekizeApp> with WidgetsBindingOb
   }
 }
 
+/// Screens the profile step never interrupts.
+const _profileFree = ['/ready', '/signin', '/delete-account', '/about'];
+
 /// Screens that need a name first; without one the app goes to Welcome.
-const _needsSomeone = ['/today', '/courses', '/progress', '/friends', '/you', '/lesson', '/item', '/window', '/plan', '/family', '/how', '/profile', '/linked', '/u', '/invite', '/community', '/reminders', '/join', '/delete-account'];
+const _needsSomeone = ['/today', '/courses', '/progress', '/friends', '/you', '/lesson', '/item', '/window', '/plan', '/family', '/how', '/profile', '/linked', '/u', '/community', '/reminders', '/join', '/delete-account'];
 
 final routerProvider = Provider<GoRouter>((ref) {
   // go_router asks again whenever the person or the sign-in changes.
   final refresh = ValueNotifier(0);
   ref.listen(householdProvider, (_, _) => refresh.value++);
   ref.listen(emailProvider, (_, _) => refresh.value++);
+  ref.listen(profileNeededProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
@@ -139,10 +158,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Someone is added but has not chosen a course yet: finish setting up. Once set up, there is no going back to it.
       if (someone && h.plan == null && path.startsWith('/today')) return '/start';
       if (someone && h.plan != null && path == '/start') return '/today';
-      if (path.startsWith('/friends') && ref.read(emailProvider).value == null) return '/today';
-      if (path == '/delete-account' && ref.read(emailProvider).value == null) return '/you';
-      // Someone's profile or a friend's invite: sign in first, then come back here.
-      if ((path.startsWith('/u/') || path == '/invite' || path == '/join') && ref.read(emailProvider).value == null) return '/signin?next=${Uri.encodeComponent(state.uri.toString())}';
+      final signedIn = ref.read(emailProvider).value != null;
+      if (path == '/delete-account' && !signedIn) return '/you';
+      // Someone's profile or a link to join a family: sign in first, then come back here. A friend's invite opens signed out
+      // (it shows who invited you and lets you join from there).
+      if ((path.startsWith('/u/') || path == '/join') && !signedIn) return '/signin?next=${Uri.encodeComponent(state.uri.toString())}';
+      // Signed in with no profile yet (a new account, or one closed half-way): make it on "You're set" first. Never while a
+      // child is the active family member.
+      if (signedIn && someone && ref.read(profileNeededProvider) && ref.read(meProvider)?.track != Track.child && !_profileFree.any(path.startsWith)) {
+        return '/ready?next=${Uri.encodeComponent(state.uri.toString())}';
+      }
       return null;
     },
     routes: [
@@ -151,8 +176,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/start', pageBuilder: (_, s) => _fade(s, const StartScreen())),
       GoRoute(
         path: '/signin',
-        pageBuilder: (_, s) => _fade(s, SignInScreen(next: s.uri.queryParameters['next'] ?? '/today')),
+        pageBuilder: (_, s) => _fade(
+          s,
+          SignInScreen(
+            next: s.uri.queryParameters['next'] ?? '/today',
+            email: s.uri.queryParameters['email'],
+            codeStep: s.uri.queryParameters['step'] == 'code',
+            from: s.uri.queryParameters['from'] ?? 'signin',
+          ),
+        ),
       ),
+      GoRoute(path: '/ready', pageBuilder: (_, s) => _fade(s, ReadyScreen(next: s.uri.queryParameters['next']))),
       GoRoute(path: '/you', pageBuilder: (_, s) => _fade(s, const YouScreen())),
       GoRoute(
         path: '/window/:id',
@@ -240,7 +274,7 @@ const _tabs = [
   KTab('Community', KIcons.friends),
 ];
 
-/// The four tab screens with the floating tab bar over them. Friends shows only once signed in.
+/// The four tab screens with the floating tab bar over them. Community is always there (signed out it asks to sign in).
 class _TabShell extends ConsumerWidget {
   const _TabShell({required this.shell});
   final StatefulNavigationShell shell;
@@ -248,7 +282,7 @@ class _TabShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final signedIn = ref.watch(accountsProvider) && ref.watch(emailProvider).value != null;
-    final tabs = signedIn ? _tabs : _tabs.sublist(0, 3);
+    final tabs = ref.watch(accountsProvider) ? _tabs : _tabs.sublist(0, 3);
     return Material(
       type: MaterialType.transparency,
       child: Stack(
@@ -265,6 +299,7 @@ class _TabShell extends ConsumerWidget {
               dots: {if (signedIn && (ref.watch(boardProvider)?.alert ?? false)) 3: 'Your place on the leaderboard changed'},
               onTap: (i) {
                 Haptics.select();
+                if (i == 2 && i != shell.currentIndex) Analytics.track('progress_viewed');
                 shell.goBranch(i, initialLocation: i == shell.currentIndex);
               },
             ),

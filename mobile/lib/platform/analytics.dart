@@ -57,6 +57,8 @@ abstract final class Analytics {
     'family_member_added': {'track'},
     'usage_sharing_changed': {'on'},
     'account_deleted': {'days_since_signup'},
+    'account_prompt_shown': {'where'},
+    'account_prompt_dismissed': {'where'},
   };
 
   static const Set<String> _people = {
@@ -106,6 +108,17 @@ abstract final class Analytics {
     try {
       mp.track(event, properties: clean);
     } catch (_) {}
+  }
+
+  /// Days since this account was made (for account_deleted), or null signed out.
+  static int? daysSinceSignup() {
+    if (_mp == null) return null;
+    try {
+      final made = DateTime.tryParse(cloud()?.auth.currentUser?.createdAt ?? '');
+      return made == null ? null : DateTime.now().toUtc().difference(made.toUtc()).inDays;
+    } catch (_) {
+      return null; // Analytics never stops the app.
+    }
   }
 
   /// Sets user properties from the plan (never names or email).

@@ -1,5 +1,11 @@
 # Plan: onboarding with one account moment (app only)
 
+**Status (Dec 8, 2026): steps 1 to 9 built in the app, with tests.** Differences from the plan: the finish-screen card shows on
+the first *day* of learning on the phone (people who learned before this version never see it) and only once; `/ready`
+disables Done until the suggested username is confirmed free; the invite screen remembers the code (`hr-pending-invite`) so it
+is accepted by itself after sign-in. Not yet done by hand: the fresh-install run with a real email and code, the invite link
+signed out, the App Review account, and the Mixpanel Live view check (needs a build with the token).
+
 Decision: `docs/app/adr/0011-onboarding-one-account-moment.md`. Mockups: https://claude.ai/artifact/XozDwS7jwkYYNydmQ5X4e1
 (screens 1 to 6 below match the canvas). The cloud session does step 0. The Mac session builds steps 1 to 9 in `mobile/`
 and runs the checks.

@@ -20,6 +20,21 @@ double? itemStrength(MemberProgress p, String itemId, DateTime now, Map<String, 
   return math.min(recallChance(card, now), byPart ?? 1);
 }
 
+/// The chance of still recalling it a week from now: the same curve as [itemStrength], [days] days on (ADR-0012). What the
+/// verse and course pages show; planning still uses the chance now.
+double? itemStrengthAhead(MemberProgress p, String itemId, DateTime now, Map<String, PartMem> parts, {int days = 7}) =>
+    itemStrength(p, itemId, now.add(Duration(days: days)), parts);
+
+/// A band in words, as the verse and course pages show it (no percentage until week-ahead forecasts are checked).
+String bandWord(Band b) => switch (b) { Band.strong => 'Solid', Band.fading => 'Getting there', Band.weak => 'Shaky' };
+
+/// How the last few recall answers went (typed, said or first letters, at most [last]): right of n.
+({int right, int n}) recentRecall(MemberProgress p, String itemId, {int last = 10}) {
+  final answers = [for (final e in p.log) if (e.itemId == itemId && (e.kind == 'type' || e.kind == 'say' || e.kind == 'letters')) e];
+  final tail = answers.length > last ? answers.sublist(answers.length - last) : answers;
+  return (right: tail.where((e) => e.correct).length, n: tail.length);
+}
+
 bool practisedToday(MemberProgress p, String itemId, DateTime now) {
   final day = localDay(now);
   return p.log.any((e) => e.itemId == itemId && (e.day ?? localDay(DateTime.parse(e.at))) == day);

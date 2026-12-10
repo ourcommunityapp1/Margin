@@ -61,9 +61,9 @@ class CourseScreen extends ConsumerWidget {
       for (final i in items)
         if (unitsFor(i, track).every((u) => learnedUnits.contains(u.key))) i,
     ];
-    final strengthOf = <String, double?>{for (final i in learnedItems) i.id: itemStrength(mine, i.id, now, mems)};
-    final nums = strengthOf.values.whereType<double>().toList();
-    final average = nums.isEmpty ? null : (nums.reduce((a, b) => a + b) / nums.length * 100).round();
+    // A week out (ADR-0012): what each page shows. Planning still uses the chance now.
+    final strengthOf = <String, double?>{for (final i in learnedItems) i.id: itemStrengthAhead(mine, i.id, now, mems)};
+    final solid = strengthOf.values.whereType<double>().where((v) => strengthBand(v) == Band.strong).length;
 
     return KPage(
       children: [
@@ -144,7 +144,7 @@ class CourseScreen extends ConsumerWidget {
                   const SizedBox(width: 6),
                   _Stat('${learnedItems.length}', 'learned of ${items.length}'),
                   const SizedBox(width: 6),
-                  _Stat(average == null ? '–' : '$average%', 'average strength'),
+                  _Stat('$solid of ${learnedItems.length}', 'solid for a week'),
                 ],
               ),
             ),
@@ -285,12 +285,13 @@ class ItemRow extends StatelessWidget {
     final level = levelShown(mine, item, track);
     final dim = needsRefresh(mine, item.id, now);
     final st = strength;
-    // The strength, large: in its band's colour once learned; 0% in grey for one not started yet.
-    final pct = learned ? (st == null ? '–' : '${(st * 100).round()}%') : '0%';
-    final pctColour = learned && st != null ? bandColor(strengthBand(st)) : k.muted.withValues(alpha: 0.6);
+    // A week out, in words, in its band's colour once learned (ADR-0012); "Not started" in grey before.
+    final band = learned && st != null ? strengthBand(st) : null;
+    final pct = band != null ? bandWord(band) : learned ? '–' : 'Not started';
+    final pctColour = band != null ? bandColor(band) : k.muted.withValues(alpha: 0.6);
     return Semantics(
       button: true,
-      label: '${itemLabel(item)}, ${learned ? 'strength $pct' : 'not started'}',
+      label: '${itemLabel(item)}, ${band == null ? (learned ? 'strength not known yet' : 'not started') : band == Band.strong ? 'solid for a week' : '${bandWord(band).toLowerCase()} in a week'}',
       child: InkWell(
         onTap: () => context.push('/item/${Uri.encodeComponent(item.id)}'),
         child: Container(
@@ -323,9 +324,16 @@ class ItemRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
-                pct,
-                style: sans(20, weight: FontWeight.w700, color: pctColour),
+              // At most about a quarter of the row, wrapping onto two lines ("Getting / there") so large text never overflows.
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 92),
+                child: Text(
+                  pct,
+                  textAlign: TextAlign.right,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: sans(band == null ? 14 : 16, weight: FontWeight.w700, color: pctColour, height: 1.15),
+                ),
               ),
               const SizedBox(width: 6),
               KIcon('<path d="M9 6l6 6-6 6"/>', size: 16, color: k.muted, strokeWidth: 2.2),

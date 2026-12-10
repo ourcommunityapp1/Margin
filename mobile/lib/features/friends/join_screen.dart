@@ -10,6 +10,7 @@ import '../../state/household.dart';
 import '../../state/social.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import '../../platform/analytics.dart';
 
 class JoinScreen extends ConsumerStatefulWidget {
   const JoinScreen({super.key, required this.code});
@@ -34,6 +35,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     if (widget.code.isEmpty || api == null) return;
     try {
       await api.acceptInvite(widget.code);
+      Analytics.track('invite_accepted', {'kind': 'linked'});
       if (mounted) setState(() => _state = 'linked');
     } catch (e) {
       if (mounted) {

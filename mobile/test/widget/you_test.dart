@@ -185,7 +185,7 @@ void main() {
     await _openYou(tester);
     await tester.scrollUntilVisible(find.text('Vibration'), 200, scrollable: find.byType(Scrollable).first);
     expect(Haptics.enabled, isTrue);
-    await tester.tap(find.byType(Switch).last);
+    await tester.tap(find.byType(Switch).first);
     await tester.pumpAndSettle();
     expect(Haptics.enabled, isFalse);
     expect(store.read('hr-haptics'), 'off');

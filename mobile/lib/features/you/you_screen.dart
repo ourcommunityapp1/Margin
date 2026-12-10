@@ -218,7 +218,16 @@ class _VoiceRow extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Switch(value: on, onChanged: (v) => ref.read(voiceConsentProvider.notifier).set(v), activeThumbColor: k.card, activeTrackColor: k.good),
+            Switch(
+              value: on,
+              onChanged: (v) {
+                ref.read(voiceConsentProvider.notifier).set(v);
+                Analytics.track('voice_choice_made', {'choice': v ? 'cloud' : 'phone', 'from': 'you'});
+                Analytics.setPeople({'voice_cloud': v});
+              },
+              activeThumbColor: k.card,
+              activeTrackColor: k.good,
+            ),
           ],
         ),
       ),

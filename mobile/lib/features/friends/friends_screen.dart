@@ -8,6 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/social.dart';
+import '../../platform/analytics.dart';
+import '../../state/auth.dart';
 import '../../state/social.dart';
 import '../../ui/screen_parts.dart';
 import '../../ui/theme.dart';
@@ -25,6 +27,7 @@ class FriendsScreen extends ConsumerStatefulWidget {
 }
 
 class _FriendsScreenState extends ConsumerState<FriendsScreen> {
+  bool _promptTracked = false;
   List<FriendRow>? _friends;
   List<RequestRow> _incoming = const [], _outgoing = const [];
   String _error = '';
@@ -41,6 +44,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
           _friends = f;
           _error = '';
         });
+        Analytics.setPeople({'friends_count': f.length});
       }
     } catch (_) {
       if (mounted) setState(() => _error = 'Couldn’t load your friends. Check your connection.');
@@ -68,6 +72,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
     setState(() => _answering = true);
     try {
       await api.answerRequest(r.id, yes);
+      Analytics.track('friend_request_answered', {'accepted': yes});
       await (yes ? _refresh() : _load());
     } catch (e) {
       if (mounted) setState(() => _error = e is SocialFailure ? e.message : 'Something went wrong. Try again.');
@@ -88,6 +93,26 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
   @override
   Widget build(BuildContext context) {
     final k = context.k;
+    // Signed out (ADR-0011): one card that asks to sign in, nothing else.
+    if (ref.watch(emailProvider).value == null) {
+      if (!_promptTracked) {
+        _promptTracked = true;
+        Analytics.track('account_prompt_shown', {'where': 'friends_tab'});
+      }
+      return KPage(
+        children: [
+          const Padding(padding: EdgeInsets.symmetric(horizontal: 4), child: KTitle('Community')),
+          KCard.column(
+            gap: 14,
+            children: [
+              Text('Find friends and keep your progress on every phone', style: serif(22, weight: FontWeight.w600, color: k.ink, height: 1.25)),
+              Text('Sign in to see friends’ streaks and words in memory, and to keep what you’ve learned if you change phones.', style: sans(15, color: k.muted, height: 1.5)),
+              KButton('Sign in', onPressed: () => context.push('/signin?next=/friends&from=friends_tab')),
+            ],
+          ),
+        ],
+      );
+    }
     final profile = ref.watch(myProfileProvider);
     final has = profile.value != null;
     if (has && !_loadedFor) {
