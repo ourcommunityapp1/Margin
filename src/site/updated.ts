@@ -12,7 +12,7 @@ export const UPDATED = {
   memorize: '2026-11-23',
   about: '2026-12-05',
   support: '2026-12-01',
-  privacy: '2026-12-05',
+  privacy: '2026-12-13',
 } as const;
 
 /** When the public site was first published (datePublished). */
