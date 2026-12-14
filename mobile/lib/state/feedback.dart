@@ -39,7 +39,7 @@ FeedbackBand bandFor({required bool ok, bool slip = false, int? misses, double? 
 const bandWords = {
   FeedbackBand.perfect: 'Perfect!',
   FeedbackBand.pass: 'Correct!',
-  FeedbackBand.good: 'Good. We’ll strengthen this.',
-  FeedbackBand.growing: 'Good job. We’ll strengthen this.',
+  FeedbackBand.good: 'Almost there.',
+  FeedbackBand.growing: 'You got part of it.',
   FeedbackBand.learning: 'No problem, you’re still learning.',
 };

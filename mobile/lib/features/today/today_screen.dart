@@ -746,6 +746,8 @@ class _RowView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = row;
+    final stackTime = MediaQuery.textScalerOf(context).scale(13) > 18;
+    final time = !done && r.right != null ? Text(r.right!, style: sans(13, weight: FontWeight.w600, color: _grey)) : null;
     return Opacity(
       opacity: done ? 0.38 : 1,
       child: Container(
@@ -771,20 +773,18 @@ class _RowView extends StatelessWidget {
                     r.title,
                     style: sans(done ? 13 : 15.5, weight: done ? FontWeight.w400 : FontWeight.w600, color: _ink, height: 1.25),
                   ),
+                  if (stackTime && time != null) time,
                 ],
               ),
             ),
-            const SizedBox(width: 14),
+            if (done || (!stackTime && time != null)) const SizedBox(width: 14),
             if (done)
               Semantics(
                 label: 'Done',
                 child: const KIcon('<path d="M5 12l5 5 9-10"/>', size: 16, color: _grey, strokeWidth: 2.4),
               )
-            else if (r.right != null)
-              Text(
-                r.right!,
-                style: sans(13, weight: FontWeight.w600, color: _grey),
-              ),
+            else if (!stackTime && time != null)
+              time,
           ],
         ),
       ),

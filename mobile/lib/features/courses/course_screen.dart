@@ -1,6 +1,4 @@
-// One course (src/app/heir/courses/[id]/page.tsx, ui/course-list.tsx CourseScreen): its window, name and what it is, three
-// numbers (% done, learned of total, average strength), and its questions or verses by part: each with its gem, its strength
-// in large type (0% in grey before it is started) and an arrow. Opening one shows its page (the item screen).
+// Course completion and recent recall for each verse or question.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/social.dart' show siteOrigin;
 import '../../engine/content.dart';
 import '../../engine/levels.dart' show levelShown, needsRefresh;
-import '../../engine/memory.dart' show partMemories;
 import '../../engine/progress.dart' show MemberProgress;
 import '../../platform/share.dart';
 import '../../engine/lesson.dart' show unitsFor;
@@ -53,17 +50,15 @@ class CourseScreen extends ConsumerWidget {
     final now = ref.watch(clockProvider)();
     final w = partWindow(course, track, mine, now);
     final stats = courseStats(items, track, mine);
-    final started = items.any((i) => unitsFor(i, track).any((u) => mine.units.contains(u.key)));
-    // Strength of each learned question or verse (always shown, practised today or not), and the course's four numbers.
     final learnedUnits = mine.units.toSet();
-    final mems = partMemories(mine.log, mine.partSnap);
-    final learnedItems = [
-      for (final i in items)
-        if (unitsFor(i, track).every((u) => learnedUnits.contains(u.key))) i,
-    ];
-    // A week out (ADR-0012): what each page shows. Planning still uses the chance now.
-    final strengthOf = <String, double?>{for (final i in learnedItems) i.id: itemStrengthAhead(mine, i.id, now, mems)};
-    final solid = strengthOf.values.whereType<double>().where((v) => strengthBand(v) == Band.strong).length;
+    final startedIds = {
+      for (final item in items)
+        if (unitsFor(item, track).any((u) => learnedUnits.contains(u.key))) item.id,
+    };
+    final started = startedIds.isNotEmpty;
+    final scores = recentRecallByItem(mine.log);
+    final rates = items.map((i) => scores[i.id]?.rate).whereType<double>().toList();
+    final strong = rates.where((r) => strengthBand(r) == Band.strong).length;
 
     return KPage(
       children: [
@@ -132,7 +127,7 @@ class CourseScreen extends ConsumerWidget {
             PlanNote(course: course),
           ],
         ),
-        if (learnedItems.isNotEmpty)
+        if (stats.learned > 0)
           Semantics(
             container: true,
             label: 'Where you are',
@@ -140,11 +135,13 @@ class CourseScreen extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Stat('${(learnedItems.length / (items.isEmpty ? 1 : items.length) * 100).round()}%', 'of the course done'),
+                  _Stat('${(stats.learned / stats.total * 100).round()}%', 'of the course done'),
                   const SizedBox(width: 6),
-                  _Stat('${learnedItems.length}', 'learned of ${items.length}'),
-                  const SizedBox(width: 6),
-                  _Stat('$solid of ${learnedItems.length}', 'solid for a week'),
+                  _Stat('${stats.learned}', 'learned of ${stats.total}'),
+                  if (rates.isNotEmpty) ...[
+                    const SizedBox(width: 6),
+                    _Stat('$strong of ${rates.length}', 'at 85%+ recall'),
+                  ],
                 ],
               ),
             ),
@@ -193,6 +190,13 @@ class CourseScreen extends ConsumerWidget {
               ],
             ),
           ),
+        if (started || items.any((i) => scores.containsKey(i.id))) ...[
+          const KLabel('Recent recall'),
+          Text(
+            'We count the first try on up to ${RecentRecall.limit} recent steps per item. Percentages appear after ${RecentRecall.minimum} steps.',
+            style: sans(14, color: k.muted, height: 1.4),
+          ),
+        ],
         for (final p in parts)
           KCard(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
@@ -211,8 +215,8 @@ class CourseScreen extends ConsumerWidget {
                     mine: mine,
                     track: track,
                     now: now,
-                    strength: strengthOf[item.id],
-                    learned: strengthOf.containsKey(item.id),
+                    recall: scores[item.id],
+                    started: startedIds.contains(item.id),
                   ),
               ],
             ),
@@ -258,7 +262,7 @@ class _Stat extends StatelessWidget {
   }
 }
 
-/// One verse or answer in a list: its gem, label, opening words and strength. Opens its page. (the passage list too.)
+/// One verse or answer in a list: its gem, label, opening words and recent recall. Opens its page. (the passage list too.)
 class ItemRow extends StatelessWidget {
   const ItemRow({
     super.key,
@@ -267,33 +271,36 @@ class ItemRow extends StatelessWidget {
     required this.mine,
     required this.track,
     required this.now,
-    required this.strength,
-    required this.learned,
+    required this.recall,
+    required this.started,
   });
   final Item item;
-  final bool first, learned;
+  final bool first, started;
   final MemberProgress mine;
   final Track track;
   final DateTime now;
 
-  /// The strength (0 to 1), or null if it can't be told yet.
-  final double? strength;
+  final RecentRecall? recall;
 
   @override
   Widget build(BuildContext context) {
     final k = context.k;
     final level = levelShown(mine, item, track);
     final dim = needsRefresh(mine, item.id, now);
-    final st = strength;
-    // A week out, in words, in its band's colour once learned (ADR-0012); "Not started" in grey before.
-    final band = learned && st != null ? strengthBand(st) : null;
-    final pct = band != null ? bandWord(band) : learned ? '–' : 'Not started';
-    final pctColour = band != null ? bandColor(band) : k.muted.withValues(alpha: 0.6);
+    final result = recall;
+    final rate = result?.rate;
+    final empty = !started ? 'Not started' : level == 0 ? 'In progress' : 'No score yet';
+    final score = result?.score ?? empty;
+    final scoreColour = rate == null ? k.muted : bandColor(strengthBand(rate));
+    final description = result == null ? empty : 'recent recall, ${result.description}';
+    void openItem() => context.push('/item/${Uri.encodeComponent(item.id)}');
     return Semantics(
       button: true,
-      label: '${itemLabel(item)}, ${band == null ? (learned ? 'strength not known yet' : 'not started') : band == Band.strong ? 'solid for a week' : '${bandWord(band).toLowerCase()} in a week'}',
+      label: '${itemLabel(item)}, ${itemSubtitle(item)}, $description',
+      onTap: openItem,
+      excludeSemantics: true,
       child: InkWell(
-        onTap: () => context.push('/item/${Uri.encodeComponent(item.id)}'),
+        onTap: openItem,
         child: Container(
           constraints: const BoxConstraints(minHeight: 80),
           decoration: BoxDecoration(
@@ -324,15 +331,22 @@ class ItemRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              // At most about a quarter of the row, wrapping onto two lines ("Getting / there") so large text never overflows.
+              // Keep room for the question on small screens.
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 92),
-                child: Text(
-                  pct,
-                  textAlign: TextAlign.right,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: sans(band == null ? 14 : 16, weight: FontWeight.w700, color: pctColour, height: 1.15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      score,
+                      textAlign: TextAlign.right,
+                      style: sans(rate == null ? 14 : 16, weight: FontWeight.w700, color: scoreColour, height: 1.15),
+                    ),
+                    if (result != null && rate != null) ...[
+                      const SizedBox(height: 3),
+                      Text(result.count, textAlign: TextAlign.right, style: sans(12, color: k.muted)),
+                    ],
+                  ],
                 ),
               ),
               const SizedBox(width: 6),

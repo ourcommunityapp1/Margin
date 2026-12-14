@@ -1,6 +1,5 @@
-// What one question or verse's page and its course's list show: how strong it is now, and how it has gone (a port of
-// src/heir/item-stats.ts; not part of the engine). Strength is the model's chance of recalling the whole item now (its weakest
-// part), as on the lesson screens. It is always shown, with "Practised today" under it on a day the item was practised.
+// Display statistics for an individual verse or answer. Recent recall uses observed
+// results. Forecasts and the history chart use the memory model separately.
 
 import 'dart:math' as math;
 
@@ -20,19 +19,35 @@ double? itemStrength(MemberProgress p, String itemId, DateTime now, Map<String, 
   return math.min(recallChance(card, now), byPart ?? 1);
 }
 
-/// The chance of still recalling it a week from now: the same curve as [itemStrength], [days] days on (ADR-0012). What the
-/// verse and course pages show; planning still uses the chance now.
+/// Forecast for model checks (ADR-0012). Never use this as observed accuracy.
 double? itemStrengthAhead(MemberProgress p, String itemId, DateTime now, Map<String, PartMem> parts, {int days = 7}) =>
     itemStrength(p, itemId, now.add(Duration(days: days)), parts);
 
-/// A band in words, as the verse and course pages show it (no percentage until week-ahead forecasts are checked).
-String bandWord(Band b) => switch (b) { Band.strong => 'Solid', Band.fading => 'Getting there', Band.weak => 'Shaky' };
+/// One recorded first attempt per recall step, including steps on individual lines.
+/// The model may grade a pass with a slip differently for scheduling.
+class RecentRecall {
+  const RecentRecall._(this.right, this.total);
+  static const limit = 10;
+  static const minimum = 3;
+  final int right, total;
 
-/// How the last few recall answers went (typed, said or first letters, at most [last]): right of n.
-({int right, int n}) recentRecall(MemberProgress p, String itemId, {int last = 10}) {
-  final answers = [for (final e in p.log) if (e.itemId == itemId && (e.kind == 'type' || e.kind == 'say' || e.kind == 'letters')) e];
-  final tail = answers.length > last ? answers.sublist(answers.length - last) : answers;
-  return (right: tail.where((e) => e.correct).length, n: tail.length);
+  double? get rate => total >= minimum ? right / total : null;
+  String get count => '$right of $total';
+  String get score => rate == null ? count : '${(right * 100 / total).round()}%';
+  String get description => rate == null ? '$count correct' : '$score, $count correct';
+}
+
+/// Walk newest first so a whole course needs just one pass over the member's log.
+/// Missing keys mean no recorded recall, which is different from zero correct.
+Map<String, RecentRecall> recentRecallByItem(List<LogEntry> log) {
+  final scores = <String, RecentRecall>{};
+  for (final e in log.reversed) {
+    if (!recallKindsSet.contains(e.kind)) continue;
+    final prev = scores[e.itemId] ?? const RecentRecall._(0, 0);
+    if (prev.total == RecentRecall.limit) continue;
+    scores[e.itemId] = RecentRecall._(prev.right + (e.correct ? 1 : 0), prev.total + 1);
+  }
+  return scores;
 }
 
 bool practisedToday(MemberProgress p, String itemId, DateTime now) {
@@ -116,7 +131,6 @@ class WordCard {
   final int tries, misses;
 }
 
-const _wordKinds = {'type', 'say', 'letters'};
 const _recency = 0.85;
 final _space = RegExp(r'\s+');
 List<String> _words(String s) => s.split(_space).where((w) => w.isNotEmpty).toList();
@@ -127,7 +141,7 @@ List<WordCard> wordCards(Item item, Track track, List<LogEntry> log) {
   final seen = [for (final _ in words) <({bool hit, String at, double w})>[]];
   final units = {for (final u in unitsFor(item, track)) u.key: u};
   for (final e in log) {
-    if (e.itemId != item.id || e.part == null || !(_wordKinds.contains(e.kind) || e.kind == 'blanks' || e.kind == 'spot')) continue;
+    if (e.itemId != item.id || e.part == null || !(recallKindsSet.contains(e.kind) || e.kind == 'blanks' || e.kind == 'spot')) continue;
     final u = units[e.part];
     if (u == null) continue;
     final offset = _words(chunks.sublist(0, u.start).join(' ')).length;
@@ -142,7 +156,7 @@ List<WordCard> wordCards(Item item, Track track, List<LogEntry> log) {
       if (at >= words.length) continue;
       if (missed.contains(i)) {
         seen[at].add((hit: false, at: e.at, w: math.max(weight, 0.6)));
-      } else if (_wordKinds.contains(e.kind) || (asked?.contains(i) ?? false)) {
+      } else if (recallKindsSet.contains(e.kind) || (asked?.contains(i) ?? false)) {
         seen[at].add((hit: true, at: e.at, w: weight));
       }
     }

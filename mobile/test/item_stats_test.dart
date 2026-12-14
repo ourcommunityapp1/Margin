@@ -12,6 +12,36 @@ import 'engine/content_loader.dart';
 void main() {
   loadTestContent();
 
+  group('recent recall', () {
+    LogEntry step(String id, String kind, bool correct) => LogEntry(
+      at: '2026-11-18T10:00:00Z', itemId: id, kind: kind, correct: correct, hints: 0, ms: 1, review: false,
+    );
+
+    test('each item gets its own last ten recorded recall steps, including individual lines', () {
+      final scores = recentRecallByItem([
+        step('verse', 'type', false),
+        for (var i = 0; i < 8; i++) step('verse', 'letters', true),
+        step('q', 'type', false),
+        step('verse', 'say', true),
+        step('verse', 'type', false),
+        for (final kind in ['intro', 'meaning', 'spot', 'blanks']) step('verse', kind, true),
+        step('new', 'intro', true),
+      ]);
+      expect(scores['verse']!.description, '90%, 9 of 10 correct');
+      expect(scores['q']!.score, '0 of 1');
+      expect(scores['q']!.rate, isNull);
+      expect(scores['new'], isNull);
+    });
+
+    test('zero and perfect scores require real attempts', () {
+      expect(recentRecallByItem([]), isEmpty);
+      for (final ok in [false, true]) {
+        final score = recentRecallByItem([for (var i = 0; i < 3; i++) step('v', 'type', ok)])['v']!;
+        expect(score.score, ok ? '100%' : '0%');
+      }
+    });
+  });
+
   test('a question’s stats: learned, answers, last time, the word most often missed (as src/heir/test/item-stats.test.ts)', () {
     final item = getItem('wsc-4')!;
     final part = unitsFor(item, Track.adult).first;

@@ -7,7 +7,7 @@ import '../../engine/tiers.dart';
 import '../../ui/stone.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
-import 'plan_screen.dart' show gradeWords;
+import 'recall_guide.dart';
 
 class HowScreen extends StatelessWidget {
   const HowScreen({super.key});
@@ -53,22 +53,7 @@ class HowScreen extends StatelessWidget {
               ),
           ],
         ),
-        KCard.column(
-          gap: 12,
-          children: [
-            h2('How each recall is graded'),
-            Text('Only answers you produce yourself count: typing it, saying it, or its first letters. The grade decides when it comes back.', style: sans(15, color: k.muted, height: 1.5)),
-            for (final (word, means) in gradeWords)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(width: 92, child: Text(word, style: sans(16, weight: FontWeight.w600, color: k.ink))),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(means, style: sans(15, color: k.muted, height: 1.45))),
-                ],
-              ),
-          ],
-        ),
+        RecallGuide(heading: h2('How each recall is graded'), fontSize: 15),
         KCard.column(
           gap: 10,
           children: [

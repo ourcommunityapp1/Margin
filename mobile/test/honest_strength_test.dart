@@ -79,7 +79,6 @@ void main() {
     test('high stability, reviewed today: Solid', () {
       final s = itemStrengthAhead(emptyProgress(), 'v1', now, parts(30))!;
       expect(strengthBand(s), Band.strong);
-      expect(bandWord(strengthBand(s)), 'Solid');
     });
 
     test('low stability, reviewed today: not Solid, though the chance now is near 100%', () {
@@ -87,7 +86,6 @@ void main() {
       expect(itemStrength(p, 'v1', now, parts(1))!, greaterThan(0.95));
       final s = itemStrengthAhead(p, 'v1', now, parts(1))!;
       expect(strengthBand(s), isNot(Band.strong));
-      expect(bandWord(strengthBand(s)), anyOf('Shaky', 'Getting there'));
     });
 
     test('never reviewed: no strength (Not started)', () {

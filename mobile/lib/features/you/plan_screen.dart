@@ -20,14 +20,7 @@ import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../onboarding/choices.dart';
 import '../../platform/analytics.dart';
-
-/// How each recall is graded (the website's GRADES): the words and what they mean.
-const gradeWords = [
-  ('Forgot', 'Couldn’t recall it'),
-  ('Shaky', 'Recalled it with a slip or a hint'),
-  ('Solid', 'Recalled it correctly'),
-  ('Effortless', 'Recalled it perfectly, on a question you’ve already reviewed several times'),
-];
+import 'recall_guide.dart';
 
 class PlanScreen extends ConsumerWidget {
   const PlanScreen({super.key});
@@ -115,22 +108,7 @@ class PlanScreen extends ConsumerWidget {
               ),
           ],
         ),
-        KCard.column(
-          gap: 12,
-          children: [
-            heading('How each recall is graded'),
-            Text('Only answers you produce yourself count: typing it, saying it, or its first letters. The grade decides when it comes back.', style: sans(14, color: k.muted, height: 1.5)),
-            for (final (word, means) in gradeWords)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(width: 92, child: Text(word, style: sans(16, weight: FontWeight.w600, color: k.ink))),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(means, style: sans(14, color: k.muted, height: 1.45))),
-                ],
-              ),
-          ],
-        ),
+        RecallGuide(heading: heading('How each recall is graded'), fontSize: 14),
       ],
     );
   }

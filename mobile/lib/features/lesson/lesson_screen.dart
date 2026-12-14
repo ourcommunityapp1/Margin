@@ -646,7 +646,7 @@ class _Feedback extends StatelessWidget {
     final fill = band == FeedbackBand.pass ? k.good : _fill[band]!;
     final ink = band == FeedbackBand.pass ? k.good : dark ? fill : _deep[band]!;
     final wash = band == FeedbackBand.pass ? k.goodWash : fill.withValues(alpha: dark ? 0.16 : 0.28);
-    final icon = band == FeedbackBand.perfect ? _star : band == FeedbackBand.pass || band == FeedbackBand.good ? _check : _heart;
+    final icon = band == FeedbackBand.perfect ? _star : band == FeedbackBand.pass ? _check : _heart;
     final details = [
       if (feedback.note != null) Text(feedback.note!, style: sans(16, weight: FontWeight.w500, color: k.ink, height: 1.45)),
       ?feedback.reveal,

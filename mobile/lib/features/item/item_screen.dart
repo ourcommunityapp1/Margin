@@ -1,6 +1,4 @@
-// One question or verse (src/app/heir/ui/item.tsx): the passage open on the page with Practice (a mix of steps) and Review (the
-// whole answer from memory) straight under it; once learned, one status card (strength ring, level, three numbers, a few
-// facts, what's next), the passage word by word, strength over time; what it means, and the Scripture it rests on.
+// One question or verse, recent recall, practice actions and memory history.
 // The text is shown exactly as exported from the website, never retyped.
 //
 // Not yet here: "Explain" and related verses (they need the server).
@@ -15,7 +13,6 @@ import '../../engine/content.dart';
 import '../../engine/lesson.dart' show unitsFor;
 import '../../engine/levels.dart' show levelShown, needsRefresh;
 import '../../engine/tiers.dart';
-import '../../engine/memory.dart' show partMemories;
 import '../../engine/notes.dart' as notes;
 import '../notes/note_card.dart';
 import '../../engine/types.dart';
@@ -55,6 +52,7 @@ class ItemScreen extends ConsumerWidget {
     final mine = ref.watch(myProgressProvider);
     final now = ref.watch(clockProvider)();
     final learned = unitsFor(item, track).every((u) => mine.units.contains(u.key));
+    final recent = recentRecallByItem(mine.log)[item.id];
     // The course it comes from (a passage: its first verse's).
     final owner = homeCourse(item.id);
     // The verses around a single verse that it can be widened into a passage with.
@@ -96,6 +94,8 @@ class ItemScreen extends ConsumerWidget {
         ),
         // In the plan or not, right under the verse.
         if (owner != null || isOwnId(item.id)) ItemPlanButton(item: item, course: owner),
+        if (!learned && recent != null)
+          KCard(child: _RecallSummary(item: item, recent: recent, level: 0, dim: false)),
         if (!learned) ...[
           if (owner != null || isOwnId(item.id))
             KButton('Learn it · 2 min', onPressed: () => context.push('/lesson?mode=learn&item=${Uri.encodeQueryComponent(item.id)}${owner == null ? '' : '&course=${owner.id}'}'))
@@ -108,7 +108,7 @@ class ItemScreen extends ConsumerWidget {
         if (run.length > 1) _PassagePicker(item: run.firstWhere((i) => i.prompt == item.prompt), run: run),
         if (learned) ...[
           const SizedBox(height: 10),
-          _Status(item: item, track: track, now: now),
+          _Status(item: item, track: track, now: now, recent: recent),
           Row(
             children: [
               Expanded(child: KButton('Practice', onPressed: () => context.push('/lesson?mode=item&item=${Uri.encodeQueryComponent(item.id)}'))),
@@ -184,10 +184,80 @@ class ItemScreen extends ConsumerWidget {
   }
 }
 
-/// Once learned, one status card (item.tsx .hr-status): the strength ring (or the gem when it can't be told), the level and
-/// how long it holds, three numbers, a few facts, and what the next level asks for.
+/// Show exactly how many steps earned the score. A single success is too
+/// little evidence for a percentage, even if it was a perfect recitation.
+class _RecallSummary extends StatelessWidget {
+  const _RecallSummary({required this.item, required this.recent, required this.level, required this.dim});
+  final Item item;
+  final RecentRecall? recent;
+  final int level;
+  final bool dim;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = context.k;
+    final result = recent;
+    final rate = result?.rate;
+    final info = tierOf(level);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            if (result != null && rate != null)
+              StrengthRing(
+                value: rate,
+                big: result.score,
+                small: 'correct',
+                band: strengthBand(rate),
+                size: 92,
+                label: '${itemLabel(item)}, recent recall, ${result.description}',
+              )
+            else
+              KStone(level: level, size: 56, dim: dim),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // The ring already announces the percentage and count together.
+                  ExcludeSemantics(
+                    excluding: rate != null,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const KLabel('Recent recall'),
+                        const SizedBox(height: 5),
+                        Text(
+                          result == null ? 'No recent attempts' : '${result.count} correct',
+                          style: sans(19, weight: FontWeight.w600, color: k.ink, height: 1.2),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(info == null ? 'In progress' : '${info.stone} · ${info.name}', style: sans(14, color: k.muted, height: 1.35)),
+                  if (dim) ...[const SizedBox(height: 5), Text('Due for a refresh', style: sans(14, color: k.miss, height: 1.35))],
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          rate == null
+              ? 'Scores appear after ${RecentRecall.minimum} recall steps. Type, speak or enter first letters.'
+              : 'We count up to ${RecentRecall.limit} recent steps. Each typed, spoken or first-letter answer counts once, even for a single line.',
+          style: sans(14, color: k.muted, height: 1.4),
+        ),
+      ],
+    );
+  }
+}
+
 class _Status extends ConsumerWidget {
-  const _Status({required this.item, required this.track, required this.now});
+  const _Status({required this.item, required this.track, required this.now, required this.recent});
+  final RecentRecall? recent;
   final Item item;
   final Track track;
   final DateTime now;
@@ -198,18 +268,13 @@ class _Status extends ConsumerWidget {
     final mine = ref.watch(myProgressProvider);
     final level = levelShown(mine, item, track);
     final dim = needsRefresh(mine, item.id, now);
-    // A week out, in words (ADR-0012): the same curve as the chance now, run 7 days on.
-    final strength = itemStrengthAhead(mine, item.id, now, partMemories(mine.log, mine.partSnap));
-    final recent = recentRecall(mine, item.id);
     final stats = itemStats(item, mine, track);
     final perfect = recitedPerfectly(item, track, mine.log);
     final practised = timesPracticed(item, mine.log);
-    final info = tierOf(level);
     String date(DateTime d) {
       final l = d.toLocal();
       return '${_months[l.month - 1]} ${l.day}${l.year == now.toLocal().year ? '' : ', ${l.year}'}';
     }
-
 
     final rows = <(String, String)>[
       if (stats.oftenMissed != null) ('Often missed', '\u201c${stats.oftenMissed}\u201d'),
@@ -231,32 +296,7 @@ class _Status extends ConsumerWidget {
       child: KCard.column(
         gap: 22,
         children: [
-          Row(
-            children: [
-              if (strength != null)
-                StrengthRing(
-                  value: strength,
-                  big: bandWord(strengthBand(strength)),
-                  small: 'in a week',
-                  band: strengthBand(strength),
-                  size: 92,
-                  label: '${itemLabel(item)}, ${strengthBand(strength) == Band.strong ? 'solid for a week' : '${bandWord(strengthBand(strength)).toLowerCase()} in a week'}',
-                )
-              else
-                KStone(level: level, size: 56, dim: dim),
-              const SizedBox(width: 18),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(info != null ? '${info.stone} · ${info.name}' : 'Not learned yet', style: sans(19, weight: FontWeight.w600, color: k.ink, height: 1.2)),
-                    if (dim) ...[const SizedBox(height: 5), Text('Due for a refresh', style: sans(14, color: k.miss, height: 1.35))],
-                    if (recent.n >= 3) ...[const SizedBox(height: 5), Text('Right ${recent.right} of your last ${recent.n}', style: sans(14, color: k.muted, height: 1.35))],
-                  ],
-                ),
-              ),
-            ],
-          ),
+          _RecallSummary(item: item, recent: recent, level: level, dim: dim),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -264,7 +304,7 @@ class _Status extends ConsumerWidget {
               const SizedBox(width: 8),
               num('$practised', 'times practised'),
               const SizedBox(width: 8),
-              num(stats.learnedAt == null ? '–' : date(stats.learnedAt!), 'learned'),
+              num(stats.learnedAt == null ? '–' : date(stats.learnedAt!), 'first seen'),
             ],
           ),
           if (rows.isNotEmpty)
@@ -328,7 +368,7 @@ class _WordByWord extends ConsumerWidget {
             border: Border.all(color: _border[b] ?? Colors.transparent),
           ),
         );
-    Widget legend(WordBand b, String t) => Row(mainAxisSize: MainAxisSize.min, children: [swatch(b), Text(t, style: sans(12.5, color: k.muted))]);
+    Widget legend(WordBand b, String t) => Row(mainAxisSize: MainAxisSize.min, children: [swatch(b), Flexible(child: Text(t, style: sans(12.5, color: k.muted)))]);
     return Semantics(
       label: 'Word by word',
       container: true,
@@ -360,8 +400,8 @@ class _WordByWord extends ConsumerWidget {
             runSpacing: 6,
             children: [
               legend(WordBand.red, 'Missed a lot'),
-              legend(WordBand.yellow, 'Often'),
-              legend(WordBand.light, 'Pretty good'),
+              legend(WordBand.yellow, 'Missed sometimes'),
+              legend(WordBand.light, 'Usually right'),
               legend(WordBand.dark, 'Consistent'),
               legend(WordBand.none, 'Not tried yet'),
             ],
@@ -386,7 +426,7 @@ class _StrengthOverTime extends ConsumerWidget {
     final last = series.last;
     final first = DateTime.fromMillisecondsSinceEpoch(series.first.at).toLocal();
     return Semantics(
-      label: 'Strength over time, now ${(last.chance * 100).round()}%',
+      label: 'Estimated recall over time, now ${(last.chance * 100).round()}%',
       container: true,
       excludeSemantics: true,
       child: KCard.column(
@@ -397,11 +437,12 @@ class _StrengthOverTime extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              const Flexible(child: KLabel('Strength over time')),
+              const Flexible(child: KLabel('Estimated recall')),
               const SizedBox(width: 12),
-              Flexible(child: Text('85% is the target', textAlign: TextAlign.right, style: sans(13, color: k.muted))),
+              Flexible(child: Text('85% target', textAlign: TextAlign.right, style: sans(13, color: k.muted))),
             ],
           ),
+          Text('This estimate follows the line you’re most likely to forget. It can drop between reviews.', style: sans(14, color: k.muted, height: 1.4)),
           AspectRatio(
             aspectRatio: 320 / 150,
             child: CustomPaint(
@@ -498,15 +539,13 @@ class StrengthRing extends StatelessWidget {
         height: size,
         child: CustomPaint(
           painter: _RingPainter(value.clamp(0.0, 1.0), colour, k.line),
-          child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(size * 0.17),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: size * 0.16),
-                  child: Text(big, textAlign: TextAlign.center, maxLines: 2, style: serif(big.length > 8 ? 16 : big.length > 4 ? 20 : 26, weight: FontWeight.w500, color: k.ink, height: 1.05)),
-                ),
-                if (small.isNotEmpty) ...[const SizedBox(height: 2), Text(small, style: sans(11, color: k.muted))],
+                FittedBox(fit: BoxFit.scaleDown, child: Text(big, style: serif(26, weight: FontWeight.w500, color: k.ink, height: 1.05))),
+                if (small.isNotEmpty) ...[const SizedBox(height: 2), FittedBox(fit: BoxFit.scaleDown, child: Text(small, style: sans(11, color: k.muted)))],
               ],
             ),
           ),

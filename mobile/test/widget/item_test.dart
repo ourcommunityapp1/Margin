@@ -17,17 +17,18 @@ import '../engine/content_loader.dart';
 import 'fakes.dart';
 
 /// Ann has learned Shorter Catechism Q1 (Nov 20) and answered it twice since, missing a word once.
-MemoryStore _phone() {
+MemoryStore _phone({bool verse = false, int attempts = 3}) {
+  final course = verse ? 'first-verses' : 'westminster-shorter';
   final h = addMember(emptyHousehold(), 'Ann', Track.adult, 'me', DateTime.utc(2026, 11, 20));
-  final plan = setPlan(h, const Plan(course: 'westminster-shorter', minutes: 15));
-  final item = getItem('wsc-1')!;
+  final plan = setPlan(h, Plan(course: course, minutes: 15));
+  final item = courseItems(getCourse(course)!).first;
   final part = unitsFor(item, Track.adult).first;
   var p = finishSession(emptyProgress(),
-      results: [StepResult(itemId: item.id, kind: 'type', correct: true, hints: 0, ms: 1, review: false)],
+      results: [StepResult(itemId: item.id, kind: attempts == 0 ? 'intro' : 'type', correct: true, hints: 0, ms: 1, review: false)],
       learned: unitsFor(item, Track.adult),
-      courseId: 'westminster-shorter',
+      courseId: course,
       now: DateTime(2026, 11, 20, 10));
-  for (final (d, ok) in [(21, false), (22, true)]) {
+  for (final (d, ok) in [(21, false), (22, true)].take(attempts > 0 ? attempts - 1 : 0)) {
     p = finishSession(p,
         results: [StepResult(itemId: item.id, kind: 'type', correct: ok, hints: 0, ms: 1, review: true, part: part.key, of: 1, misses: ok ? 0 : 1, words: 12, missed: ok ? const [] : const [3])],
         now: DateTime(2026, 11, d, 9));
@@ -38,26 +39,26 @@ MemoryStore _phone() {
 void main() {
   loadTestContent();
 
-  testWidgets('a learned question shows its strength, its stats, and Practice and Review', (tester) async {
+  testWidgets('a learned question shows its recent recall, its stats, and Practice and Review', (tester) async {
     await pumpApp(tester, store: _phone());
     GoRouter.of(tester.element(find.byType(Navigator).first)).push('/item/wsc-1');
     await tester.pumpAndSettle();
-    // Practice and Review straight under the passage, then one status card.
+    // Practice and Review follow the status card.
     expect(find.text('Practice'), findsOneWidget);
     expect(find.text('Review'), findsOneWidget);
     expect(find.bySemanticsLabel('Review: type or say the whole answer from memory'), findsOneWidget);
-    // Strength a week out, in words, with no percentage on the ring (ADR-0012).
-    expect(find.text('in a week'), findsOneWidget);
-    expect(find.byWidgetPredicate((w) => w is Text && ['Solid', 'Getting there', 'Shaky'].contains(w.data)), findsOneWidget);
+    expect(find.text('Recent recall'), findsOneWidget);
+    expect(find.text('2 of 3 correct'), findsOneWidget);
     final ring = tester.widget<StrengthRing>(find.byType(StrengthRing));
-    expect(ring.label, matches(RegExp(r'^Q1, (solid for a week|getting there in a week|shaky in a week)$')));
-    expect(ring.big, isNot(contains('%')));
+    expect(ring.label, 'Q1, recent recall, 67%, 2 of 3 correct');
+    expect(ring.value, closeTo(2 / 3, 1e-9));
+    expect(ring.big, '67%');
     expect(find.text('recited perfectly'), findsOneWidget);
     expect(find.text('times practised'), findsOneWidget);
     expect(find.text('3'), findsOneWidget, reason: 'the lesson and two reviews');
     expect(find.text('next review'), findsNothing, reason: 'taken off the card');
-    // The date learned sits beside the two numbers; no "Last time" row.
-    expect(find.text('learned'), findsOneWidget);
+    // The first logged date sits beside the two numbers; no "Last time" row.
+    expect(find.text('first seen'), findsOneWidget);
     expect(find.text('Nov 20'), findsOneWidget);
     expect(find.text('Last time'), findsNothing);
     // The card comes before Practice and Review.
@@ -65,8 +66,8 @@ void main() {
     // The word missed once is coloured; the passage word by word and its strength line follow.
     await tester.scrollUntilVisible(find.text('Word by word'), 200);
     expect(find.text('Missed a lot'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Strength over time'), 200);
-    expect(find.text('85% is the target'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Estimated recall'), 200);
+    expect(find.text('85% target'), findsOneWidget);
     expect(find.text('Today'), findsOneWidget, reason: 'the chart ends on Today, not Now');
   });
 
@@ -79,7 +80,7 @@ void main() {
     expect(find.textContaining('“'), findsWidgets);
   });
 
-  testWidgets('the course page shows its three numbers, each question’s strength a week out in words, Not started before', (tester) async {
+  testWidgets('the course distinguishes completion, recent recall and untouched questions', (tester) async {
     await pumpApp(tester, store: _phone());
     GoRouter.of(tester.element(find.byType(Navigator).first)).push('/courses/westminster-shorter');
     await tester.pumpAndSettle();
@@ -89,12 +90,38 @@ void main() {
     expect(find.text('in memory'), findsNothing);
     expect(find.text('Not started'), findsWidgets, reason: 'questions not started yet');
     expect(find.text('0%'), findsNothing);
-    // Q1 was learned Nov 20 and missed once since: not solid for a week yet.
     expect(find.text('0 of 1'), findsOneWidget);
-    expect(find.text('solid for a week'), findsOneWidget);
-    expect(find.text('average strength'), findsNothing);
-    expect(find.byWidgetPredicate((w) => w is Text && ['Getting there', 'Shaky'].contains(w.data)), findsOneWidget);
+    expect(find.text('at 85%+ recall'), findsOneWidget);
+    expect(find.text('67%'), findsOneWidget);
+    expect(find.text('2 of 3'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'Q1, .*recent recall, 67%, 2 of 3 correct')), findsOneWidget);
   });
+
+  testWidgets('verse list and detail agree, including after a tap with large text', (tester) async {
+    await pumpApp(tester, store: _phone(verse: true));
+    tester.view.physicalSize = const Size(1125, 2001);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    GoRouter.of(tester.element(find.byType(Navigator).first)).push('/courses/first-verses');
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('67%'), 350);
+    await tester.tap(find.text('67%'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byType(StrengthRing), 200);
+    expect(find.text('2 of 3 correct'), findsOneWidget);
+    expect(tester.widget<StrengthRing>(find.byType(StrengthRing)).big, '67%');
+  });
+
+  for (final n in [0, 1, 2]) {
+    testWidgets('a learned verse after $n recall steps shows no premature percentage', (tester) async {
+      await pumpApp(tester, store: _phone(verse: true, attempts: n));
+      final verse = courseItems(getCourse('first-verses')!).first;
+      GoRouter.of(tester.element(find.byType(Navigator).first)).push('/item/${verse.id}');
+      await tester.pumpAndSettle();
+      expect(find.byType(StrengthRing), findsNothing);
+      expect(find.text(n == 0 ? 'No recent attempts' : '1 of $n correct'), findsOneWidget);
+    });
+  }
 
   testWidgets('Learn: Up next first with the next questions of the course Ann has begun, then that course first on a shelf', (tester) async {
     await pumpApp(tester, store: _phone());
