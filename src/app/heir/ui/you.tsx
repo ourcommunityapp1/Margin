@@ -4,7 +4,8 @@
 
 import { DEFAULT_GOAL } from '@/heir/planner';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { cloud, getEmailReminders, setEmailReminders } from './cloud';
 import { useHeir } from './provider';
 import { Back, Tabs } from './tabs';
 import { activeMember, dailyCourse } from '@/heir/household';
@@ -20,6 +21,35 @@ function Row({ href, title, sub }: { href: string; title: string; sub: string })
       </span>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: 'var(--muted)', flex: 'none' }}><path d="M9 6l6 6-6 6" /></svg>
     </Link>
+  );
+}
+
+// "Reminder emails": the win-back emails (ADR-0013). Shown only when signed in; the email's unsubscribe link sets the same thing.
+function EmailReminders() {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    const db = cloud();
+    if (db) getEmailReminders(db).then(setOn).catch(() => setOn(null));
+  }, []);
+  if (on === null) return null;
+  const toggle = async (next: boolean) => {
+    const db = cloud();
+    if (!db) return;
+    setOn(next); setErr('');
+    try { await setEmailReminders(db, next); } catch { setOn(!next); setErr('Couldn’t save. Try again.'); }
+  };
+  return (
+    <section className="hr-card" style={{ padding: '14px 20px' }}>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 44, cursor: 'pointer' }}>
+        <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1 }}>
+          <span style={{ fontWeight: 600, fontSize: 16 }}>Reminder emails</span>
+          <span style={{ fontSize: 14, color: 'var(--muted)' }}>Up to three short emails if you stop practicing for a while</span>
+        </span>
+        <input type="checkbox" role="switch" checked={on} onChange={(e) => toggle(e.target.checked)} style={{ width: 24, height: 24, accentColor: 'var(--good)', flex: 'none' }} />
+      </label>
+      {err && <p role="alert" style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--miss)' }}>{err}</p>}
+    </section>
   );
 }
 
@@ -59,6 +89,7 @@ export function YouScreen() {
           <Row href="/heir/how" title="How it works" sub="Stones, grading and spaced review" />
           <Row href="/heir/about" title="About Katekize" sub="Sources and credits" />
         </section>
+        {accounts && email && <EmailReminders />}
         <InstallApp />
         {accounts && email && (
           <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', textAlign: 'center', overflowWrap: 'anywhere' }}>

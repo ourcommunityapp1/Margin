@@ -216,6 +216,8 @@ async function call<T>(db: SupabaseClient, fn: string, args?: Record<string, unk
   return data as T;
 }
 
+export const getEmailReminders = (db: SupabaseClient) => call<boolean>(db, 'heir_email_reminders_get');
+export const setEmailReminders = (db: SupabaseClient, on: boolean) => call<boolean>(db, 'heir_email_reminders_set', { p_on: on });
 export const getProfile = (db: SupabaseClient) => call<MyProfile | null>(db, 'heir_profile_get');
 export const usernameFree = (db: SupabaseClient, name: string) => call<boolean>(db, 'heir_username_free', { p_name: name });
 export const saveProfile = (db: SupabaseClient, p: { first: string; last: string; username: string; city: string; region: string; discoverable: boolean; fof: boolean; ageOk: boolean }) =>
