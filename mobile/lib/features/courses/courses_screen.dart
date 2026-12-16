@@ -1,30 +1,35 @@
-// Learn (src/app/heir/courses/page.tsx, owner 2026-12-01): a search bar (opens Discover), Up next (the next verse or
-// question of each course in the plan), In your plan, then every other course on its shelf. Every shelf is a row of big
-// cards that snaps one card at a time: one whole card and a quarter of the next show. Each card has the course's own
-// window, dim, with the soft moving light crossing it, and the window's colours blurred behind.
-
-import 'dart:ui' as ui;
-
+// Learn opens a lesson or a practice session directly. Course covers still open the course.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/household.dart' show dailyCourse;
+import '../../data/photos.dart';
 import '../../engine/content.dart';
 import '../../engine/dayplan.dart' show startedCourses;
-import '../../engine/lesson.dart' show unitsFor;
-import '../../engine/path.dart';
 import '../../engine/types.dart';
+import '../../platform/haptics.dart';
 import '../../state/clock.dart';
 import '../../state/household.dart';
 import '../../state/learn_shelves.dart';
-import '../window/appear_window.dart';
-import '../window/glass_window.dart';
-import '../window/light.dart';
 import '../../ui/screen_parts.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import '../window/appear_window.dart';
+import '../window/glass_window.dart';
+import '../window/light.dart';
+
+const _peach = Color(0xFFF3D8B6);
+const _chevron = '<path d="m9 5 7 7-7 7"/>';
+const _play = '<path d="M6 3v18l14-9z" fill="black"/>';
+
+String _courseName(Course c) => c.title.replaceFirst('Westminster ', '');
+String _reference(Item item) {
+  final collection = getCollection(item.collection);
+  if (collection?.unit != 'Question') return itemLabel(item);
+  return '${collection!.title.replaceFirst('Westminster ', '')} · Q${item.number}';
+}
 
 class CoursesScreen extends ConsumerWidget {
   const CoursesScreen({super.key});
@@ -38,113 +43,578 @@ class CoursesScreen extends ConsumerWidget {
     final plan = ref.watch(householdProvider).plan;
     final daily = courseFor(dailyCourse(plan));
     final mineCourses = startedCourses(mine, track, daily?.id, plan?.removed ?? const [], plan?.verses ?? const []);
-    final s = learnShelves(mineCourses: mineCourses, planVerses: plan?.verses ?? const [], mine: mine, track: track);
-    var n = 0; // keeps neighbouring windows' lights out of step
-
-    Widget courseCard(Course c) {
-      final w = partWindow(c, track, mine, now);
-      final items = courseItems(c);
-      final stats = courseStats(items, track, mine);
-      final started = items.any((i) => unitsFor(i, track).any((u) => mine.units.contains(u.key)));
-      final status = stats.learned >= stats.total
-          ? 'Finished'
-          : started
-          ? '${stats.learned} of ${stats.total} learned'
-          : '';
-      return _ShelfCard(
-        w: w,
-        label: '${c.title} window',
-        title: c.title,
-        sub: status.isNotEmpty ? status : c.short,
-        share: started ? stats.learned / stats.total : null,
-        delay: (n++) * 0.37,
-        onTap: () => context.push('/courses/${c.id}'),
+    final verses = plan?.verses ?? const <String>[];
+    final s = learnShelves(mineCourses: mineCourses, planVerses: verses, mine: mine, track: track);
+    final recent = practiceItems(mine, track);
+    final lessons = availableLessons(s.upNext, mine, track);
+    final featuredCourses = <String>{};
+    final featured = s.upNext.isEmpty && mineCourses.isEmpty && verses.isEmpty
+        ? lessons.where((card) => card.course != null && featuredCourses.add(card.course!.id)).take(2).toList()
+        : s.upNext;
+    final windows = <String, PartWindow>{};
+    Widget glass(Course? course, double size) {
+      if (course == null) {
+        return SizedBox.square(
+          dimension: size,
+          child: const Center(child: KIcon(KIcons.courses, color: _peach)),
+        );
+      }
+      final w = windows.putIfAbsent(course.id, () => partWindow(course, track, mine, now));
+      return ExcludeSemantics(
+        child: AppearWindow(
+          key: ValueKey(w.base),
+          mini: true,
+          glow: true,
+          base: w.base,
+          lit: w.lit,
+          dusty: w.dusty,
+          share: w.share,
+          size: size,
+          started: w.started,
+          beam: size > 60 ? CircleMotion(delay: courses.indexOf(course) * .37) : null,
+        ),
       );
     }
 
-    Widget row(String title, List<Widget> cards) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: serif(20, weight: FontWeight.w600, color: k.ink, height: 1.2),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        // Keyed by shelf, so each row keeps its own sideways position when shelves come and go (Up next empties, a course
-        // joins the plan) and when you come back from a course or verse.
-        _SnapRow(key: PageStorageKey<String>('learn-$title'), cards: cards),
-      ],
-    );
+    void open(String route) {
+      Haptics.select();
+      context.push(route);
+    }
 
-    return KPage(
-      children: [
-        const KTitle('Learn'),
-        Semantics(
-          button: true,
-          label: 'Search verses, topics and courses',
-          excludeSemantics: true,
-          child: Material(
-            color: k.card,
-            shape: const StadiumBorder(),
-            child: InkWell(
-              customBorder: const StadiumBorder(),
-              onTap: () => context.push('/discover'),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      KIcon('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', size: 18, color: k.muted, strokeWidth: 2.2),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Search verses, topics, courses',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: sans(15, color: k.muted),
-                        ),
-                      ),
-                    ],
+    String lesson(UpNextCard card) {
+      final owner = card.course ?? homeCourse(card.item.id);
+      return Uri(path: '/lesson', queryParameters: {'mode': 'learn', 'item': card.item.id, if (owner != null) 'course': owner.id}).toString();
+    }
+
+    String practice(Item item) => '/lesson?mode=item&item=${Uri.encodeQueryComponent(item.id)}';
+    String coursePath(Course course) => '/courses/${course.id}';
+    _Entry itemEntry(Item i, String path) => _Entry(_reference(i), itemSubtitle(i), path, homeCourse(i.id), play: true);
+    _Entry courseEntry(Course c) => _Entry(c.title, c.short, coursePath(c), c);
+
+    Widget row(_Entry e, VoidCallback onTap) => _ListRow(entry: e, image: glass(e.course, e.play ? 46 : 54), onTap: onTap);
+    Future<void> showList(String title, List<_Entry> entries) async {
+      final route = await showModalBottomSheet<String>(
+        context: context,
+        useRootNavigator: true,
+        useSafeArea: true,
+        isScrollControlled: true,
+        backgroundColor: k.card,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+        builder: (context) => _LibrarySheet(title: title, entries: entries, row: row),
+      );
+      if (context.mounted && route != null) open(route);
+    }
+
+    void allCourses() => showList('All courses', courses.map(courseEntry).toList());
+    void allLessons() => showList('All lessons', [for (final card in lessons) itemEntry(card.item, lesson(card))]);
+
+    Widget shelf(CourseRow shelf, {bool showAll = false}) {
+      final wide = shelf.id == 'seasons';
+      final list = shelf.id == 'church';
+      return _Section(
+        title: list ? 'Church essentials' : shelf.title,
+        link: showAll ? 'All courses' : null,
+        onTap: showAll ? allCourses : null,
+        child: list
+            ? Column(children: [for (final c in shelf.list) row(courseEntry(c), () => open(coursePath(c)))])
+            : _SnapRow(
+                key: PageStorageKey('learn-${shelf.id}'),
+                fraction: wide ? .82 : .42,
+                cards: [for (final c in shelf.list) _CourseCover(course: c, wide: wide, onTap: () => open(coursePath(c)))],
+              ),
+      );
+    }
+
+    final rows = [...s.rows];
+    final life = rows.indexWhere((r) => r.id == 'life');
+    if (life > 0 && s.upNext.isNotEmpty && s.plan.isNotEmpty) rows.insert(0, rows.removeAt(life));
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF202B33), KColors.frame], stops: [0, .55]),
+      ),
+      child: KPage(
+        top: 0,
+        children: [
+          const KTitle('Learn', size: 37),
+          _Action(
+            label: 'Search verses, topics and courses',
+            onTap: () => open('/discover'),
+            radius: 15,
+            child: Container(
+              color: k.well,
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+              child: Row(
+                children: [
+                  KIcon('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', size: 19, color: k.muted),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text('Search verses, topics, courses', style: sans(14.5, color: k.muted)),
                   ),
-                ),
+                ],
               ),
             ),
           ),
-        ),
-        if (s.upNext.isNotEmpty)
-          row('Up next', [
-            for (final (:item, :course) in s.upNext)
-              if (course ?? daily ?? courses.first case final c)
-                _ShelfCard(
-                  w: partWindow(c, track, mine, now),
-                  label: '${c.title} window',
-                  kicker: c.title,
-                  title: getCollection(item.collection)?.unit == 'Question' ? 'Question ${item.number}' : itemLabel(item),
-                  sub: getCollection(item.collection)?.unit == 'Question' ? item.prompt : item.text,
-                  action: 'Learn · 2 min',
-                  delay: (n++) * 0.37,
-                  onTap: () => context.push('/item/${Uri.encodeComponent(item.id)}'),
+          if (featured.isNotEmpty)
+            _Section(
+              title: s.upNext.isEmpty ? 'Try a lesson' : 'Up next',
+              link: 'All lessons',
+              onTap: allLessons,
+              child: _SnapRow(
+                key: const PageStorageKey('learn-up-next'),
+                fraction: featured.length == 1 ? 1 : .90,
+                cards: [
+                  for (final (i, card) in featured.indexed)
+                    _LessonCover(item: card.item, photo: [dawnPhotos[4], dawnPhotos[2], duskPhotos[1], dawnPhotos[1]][i % 4], onTap: () => open(lesson(card))),
+                ],
+              ),
+            ),
+          if (s.plan.isNotEmpty)
+            _Section(
+              title: 'In your plan',
+              link: 'All courses',
+              onTap: allCourses,
+              child: _SnapRow(
+                key: const PageStorageKey('learn-plan'),
+                fraction: 1 / 3,
+                cards: [
+                  for (final (i, c) in s.plan.indexed)
+                    _Action(
+                      label: c.title,
+                      radius: 20,
+                      onTap: () => open(coursePath(c)),
+                      child: Column(
+                        children: [
+                          _Tile(index: i, size: 104, child: glass(c, 82)),
+                          const SizedBox(height: 9),
+                          Text(
+                            _courseName(c),
+                            textAlign: TextAlign.center,
+                            style: sans(14, weight: FontWeight.w600, height: 1.25, color: k.ink),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          if (recent.isNotEmpty)
+            _Section(
+              title: 'Practice again',
+              link: recent.length > 3 ? 'See all' : null,
+              onTap: recent.length > 3 ? () => showList('Practice again', [for (final i in recent) itemEntry(i, practice(i))]) : null,
+              child: Column(children: [for (final item in recent.take(3)) row(itemEntry(item, practice(item)), () => open(practice(item)))]),
+            ),
+          for (final (index, r) in rows.indexed) shelf(r, showAll: index == 0 && s.plan.isEmpty),
+          KButton('Explore all courses', onPressed: allCourses, outline: true),
+        ],
+      ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.child, this.link, this.onTap});
+  final String title;
+  final Widget child;
+  final String? link;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final heading = Semantics(
+      header: true,
+      child: Text(
+        title,
+        style: serif(25, color: context.k.ink, weight: FontWeight.w500, height: 1.15),
+      ),
+    );
+    final action = link == null
+        ? null
+        : Semantics(
+            button: true,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: onTap,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 44),
+                padding: const EdgeInsets.only(left: 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        link!,
+                        style: sans(14, color: _peach, weight: FontWeight.w500),
+                      ),
+                    ),
+                    const KIcon(_chevron, size: 15, color: _peach),
+                  ],
                 ),
-          ]),
-        if (s.plan.isNotEmpty) row('In your plan', [for (final c in s.plan) courseCard(c)]),
-        for (final r in s.rows) row(r.title, [for (final c in r.list) courseCard(c)]),
+              ),
+            ),
+          );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(2, 0, 0, 6),
+          child: MediaQuery.textScalerOf(context).scale(16) > 21
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [heading, ?action])
+              : ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Row(
+                    children: [
+                      Expanded(child: heading),
+                      ?action,
+                    ],
+                  ),
+                ),
+        ),
+        child,
       ],
     );
   }
 }
 
+/// Paint the touch feedback over photographs and give the entire card one accessible action.
+class _Action extends StatelessWidget {
+  const _Action({required this.label, required this.radius, required this.onTap, required this.child});
+  final String label;
+  final double radius;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    button: true,
+    excludeSemantics: true,
+    onTap: onTap,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          child,
+          Positioned.fill(
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(onTap: onTap),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _PhotoCard extends StatelessWidget {
+  const _PhotoCard({required this.photo, required this.child, required this.height, required this.lesson});
+  final Photo photo;
+  final Widget child;
+  final double height;
+  final bool lesson;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: BoxConstraints(minHeight: height),
+    decoration: BoxDecoration(
+      color: context.k.card,
+      image: DecorationImage(image: AssetImage(photo.file), fit: BoxFit.cover),
+    ),
+    foregroundDecoration: BoxDecoration(
+      border: Border.all(color: const Color(0x1AFFFFFF)),
+      borderRadius: BorderRadius.circular(lesson ? 24 : 20),
+    ),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: lesson ? Alignment.topRight : Alignment.topCenter,
+          end: lesson ? Alignment.centerLeft : Alignment.bottomCenter,
+          colors: lesson ? const [Color(0x4411161C), Color(0xAF0A0C14)] : const [Color(0x0011161C), Color(0x3211161C), Color(0xEE0B0D16)],
+        ),
+      ),
+      child: Padding(padding: EdgeInsets.all(lesson ? 21 : 14), child: child),
+    ),
+  );
+}
+
+class _LessonCover extends StatelessWidget {
+  const _LessonCover({required this.item, required this.photo, required this.onTap});
+  final Item item;
+  final Photo photo;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = _reference(item);
+    final excerpt = itemSubtitle(item);
+    const ink = Color(0xFFF9F5EE);
+    return _Action(
+      label: 'Start lesson, $title, $excerpt',
+      onTap: onTap,
+      radius: 24,
+      child: _PhotoCard(
+        photo: photo,
+        height: 208,
+        lesson: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: serif(title.length > 18 ? 23 : 29, weight: FontWeight.w500, color: ink, height: 1.12),
+            ),
+            const SizedBox(height: 9),
+            Text(
+              excerpt,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: serif(18, color: ink, height: 1.27),
+            ),
+            const Spacer(),
+            const SizedBox(height: 20),
+            DecoratedBox(
+              decoration: BoxDecoration(color: _peach, borderRadius: BorderRadius.circular(60)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const KIcon(_play, size: 14, color: KColors.frame),
+                    const SizedBox(width: 7),
+                    Flexible(
+                      child: Text(
+                        'Start lesson',
+                        style: sans(14, weight: FontWeight.w700, color: KColors.frame),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CourseCover extends StatelessWidget {
+  const _CourseCover({required this.course, required this.wide, required this.onTap});
+  final Course course;
+  final bool wide;
+  final VoidCallback onTap;
+
+  Photo get photo => switch (course.id) {
+    'fear-peace' => dawnPhotos[3],
+    'gospel' => dawnPhotos[1],
+    'who-god-is' => duskPhotos[1],
+    'christmas' => duskPhotos[2],
+    'easter' => dawnPhotos[2],
+    'westminster-shorter' => duskPhotos[3],
+    'westminster-larger' => duskPhotos[0],
+    'lords-prayer' => dawnPhotos[0],
+    'psalm-23' => dawnPhotos[6],
+    _ => dawnPhotos[5],
+  };
+
+  @override
+  Widget build(BuildContext context) => _Action(
+    label: '${course.title}, ${course.short}',
+    radius: 20,
+    onTap: onTap,
+    child: _PhotoCard(
+      photo: photo,
+      lesson: false,
+      height: wide ? 154 : 194,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 30),
+          Text(
+            _courseName(course),
+            style: serif(wide ? 24 : 21, weight: FontWeight.w500, color: const Color(0xFFF9F5EE), height: 1.08),
+          ),
+          if (wide) ...[const SizedBox(height: 6), Text(course.short, style: sans(14, color: const Color(0xFFECEEF0), height: 1.25))],
+        ],
+      ),
+    ),
+  );
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.index, required this.size, required this.child});
+  final int index;
+  final double size;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const colors = [Color(0xFF54483C), Color(0xFF3D3B50), Color(0xFF384943)];
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * .2),
+        border: Border.all(color: const Color(0x19FFFFFF)),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [colors[index % colors.length], context.k.card]),
+      ),
+      child: FittedBox(child: child),
+    );
+  }
+}
+
+class _Entry {
+  const _Entry(this.title, this.sub, this.path, this.course, {this.play = false});
+  final String title, sub, path;
+  final Course? course;
+  final bool play;
+}
+
+class _ListRow extends StatelessWidget {
+  const _ListRow({required this.entry, required this.image, required this.onTap});
+  final _Entry entry;
+  final Widget image;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = context.k;
+    return _Action(
+      label: '${entry.title}, ${entry.sub}',
+      onTap: onTap,
+      radius: 10,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: k.line.withValues(alpha: .65))),
+        ),
+        child: Row(
+          children: [
+            if (entry.play) image else _Tile(index: courses.indexOf(entry.course!), size: 66, child: image),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.title,
+                    style: sans(15, weight: FontWeight.w600, color: k.ink, height: 1.3),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    entry.sub,
+                    maxLines: entry.play ? 1 : null,
+                    overflow: entry.play ? TextOverflow.ellipsis : null,
+                    style: sans(13.5, color: k.muted, height: 1.43),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            if (entry.play)
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: k.well, shape: BoxShape.circle),
+                child: const KIcon(_play, size: 15, color: _peach),
+              )
+            else
+              KIcon(_chevron, size: 18, color: k.muted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The three "all" links use the same searchable, dismissible list above the tab bar.
+class _LibrarySheet extends StatefulWidget {
+  const _LibrarySheet({required this.title, required this.entries, required this.row});
+  final String title;
+  final List<_Entry> entries;
+  final Widget Function(_Entry entry, VoidCallback onTap) row;
+
+  @override
+  State<_LibrarySheet> createState() => _LibrarySheetState();
+}
+
+class _LibrarySheetState extends State<_LibrarySheet> {
+  String query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final matches = widget.entries.where((e) => '${e.title} ${e.sub} ${e.course?.title ?? ''}'.toLowerCase().contains(query)).toList();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: FractionallySizedBox(
+          heightFactor: .88,
+          child: CustomScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(widget.title, style: serif(26, color: context.k.ink)),
+                        ),
+                      ),
+                      _Action(
+                        label: 'Close',
+                        radius: 24,
+                        onTap: () => Navigator.pop(context),
+                        child: const SizedBox.square(dimension: 48, child: Center(child: KIcon('<path d="m6 6 12 12M6 18 18 6"/>'))),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: KTextField(
+                  label: 'Search ${widget.title.toLowerCase()}',
+                  hint: 'Search',
+                  onChanged: (text) => setState(() => query = text.trim().toLowerCase()),
+                ),
+              ),
+              if (matches.isEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 20),
+                    child: Text('No matches found.', style: sans(16, color: context.k.muted)),
+                  ),
+                ),
+              SliverList.builder(
+                itemCount: matches.length,
+                itemBuilder: (context, index) {
+                  final entry = matches[index];
+                  return widget.row(entry, () => Navigator.pop(context, entry.path));
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A row of cards that bleeds to the screen's edges and snaps one card at a time. The first card sits under the shelf's title;
-/// the others settle in the middle of the screen, with the neighbours peeking in at the sides. A card is (row width − 12) / 1.25 wide.
+/// the others settle in the middle of the screen, with the neighbours peeking in at the sides.
 class _SnapRow extends StatelessWidget {
-  const _SnapRow({super.key, required this.cards});
+  const _SnapRow({super.key, required this.cards, required this.fraction});
   final List<Widget> cards;
+  final double fraction;
   static const _gap = 12.0;
 
   @override
@@ -153,16 +623,17 @@ class _SnapRow extends StatelessWidget {
     final left = KSize.pageSide + pad.left, right = KSize.pageSide + pad.right;
     return LayoutBuilder(
       builder: (context, c) {
-        final cw = ((c.maxWidth - _gap) / 1.25).floorToDouble();
+        final compact = fraction < .5;
+        final cw = compact ? ((c.maxWidth + _gap) * fraction - _gap).floorToDouble() : (c.maxWidth * fraction).floorToDouble();
         final full = c.maxWidth + left + right;
         return _Bleed(
           left: left,
           right: right,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            physics: _SnapPhysics(count: cards.length, extent: cw + _gap, card: cw, lead: left + 4),
-            // The first card starts under the shelf's title (the title has 4 px of its own); room at the end so the last card can centre.
-            padding: EdgeInsets.fromLTRB(left + 4, 0, (full - cw) / 2, 4),
+            physics: compact || cards.length < 2 ? null : _SnapPhysics(count: cards.length, extent: cw + _gap, card: cw, lead: left),
+            // Only the wide lesson and season cards centre on snap.
+            padding: EdgeInsets.fromLTRB(left, 0, compact ? right : (full - cw) / 2, 4),
             clipBehavior: Clip.none,
             child: IntrinsicHeight(
               child: Row(
@@ -281,194 +752,4 @@ class _SnapPhysics extends ScrollPhysics {
 
   @override
   bool get allowImplicitScrolling => false;
-}
-
-/// One big card: the course's window in the middle, dim, with the soft moving light crossing it, the window's colours
-/// blurred and dark behind, then the words.
-class _ShelfCard extends StatelessWidget {
-  const _ShelfCard({
-    required this.w,
-    required this.label,
-    required this.title,
-    required this.onTap,
-    required this.delay,
-    this.kicker,
-    this.sub,
-    this.action,
-    this.share,
-  });
-  final PartWindow w;
-  final String label, title;
-  final String? kicker, sub, action;
-  final double? share;
-  final double delay;
-  final VoidCallback onTap;
-
-  static const _ink = Color(0xFFF4EFE6), _cream = Color(0xFFF3D8B6);
-
-  @override
-  Widget build(BuildContext context) {
-    final r = BorderRadius.circular(26);
-    return Semantics(
-      button: true,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: r,
-          boxShadow: const [BoxShadow(color: Color(0x3814181C), blurRadius: 34, offset: Offset(0, 14))],
-        ),
-        child: ClipRRect(
-          borderRadius: r,
-          child: Material(
-            color: const Color(0xFF15181B),
-            child: InkWell(
-              onTap: onTap,
-              child: Stack(
-                children: [
-                  // The window's own colours, blurred and dark.
-                  Positioned.fill(
-                    child: ExcludeSemantics(
-                      child: Transform.scale(
-                        scale: 1.5,
-                        child: Opacity(
-                          opacity: 0.85,
-                          child: ImageFiltered(
-                            imageFilter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20, tileMode: TileMode.decal),
-                            child: ColorFiltered(
-                              colorFilter: ColorFilter.matrix(_saturateDim(1.4, 0.42)),
-                              child: Image.asset('assets/glass/${w.base}/glass-mini.webp', fit: BoxFit.cover, filterQuality: FilterQuality.low),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0x1A15181B), Color(0x8C15181B)],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: r,
-                        border: Border.all(color: const Color(0x0FFFFFFF)),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
-                    // Full width, so the column is centred on the card whatever its words: inside a Stack a column only
-                    // as wide as its widest line is pinned to the left, and short cards sat off to one side.
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Column(
-                        children: [
-                          const SizedBox(height: 2),
-                          DecoratedBox(
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(color: Color(0xFF0B0D0F), spreadRadius: 4),
-                                BoxShadow(color: Color(0x24FFC88C), blurRadius: 34),
-                              ],
-                            ),
-                            child: AppearWindow(
-                              mini: true,
-                              glow: true,
-                              base: w.base,
-                              lit: w.lit,
-                              dusty: w.dusty,
-                              share: w.share,
-                              size: 150,
-                              started: w.started,
-                              beam: CircleMotion(delay: delay),
-                              label: label,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          if (kicker != null) ...[
-                            Text(
-                              kicker!,
-                              textAlign: TextAlign.center,
-                              style: sans(12.5, weight: FontWeight.w600, color: const Color(0xFFA9A196)),
-                            ),
-                            const SizedBox(height: 6),
-                          ],
-                          Text(
-                            title,
-                            textAlign: TextAlign.center,
-                            style: serif(22, weight: FontWeight.w500, color: _ink, height: 1.2),
-                          ),
-                          if (sub != null) ...[
-                            const SizedBox(height: 6),
-                            // Two lines, always (the cards in a row line up).
-                            ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: MediaQuery.textScalerOf(context).scale(14) * 1.45 * 2),
-                              child: Text(
-                                sub!,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: sans(14, color: const Color(0xFFCFC8BB), height: 1.45),
-                              ),
-                            ),
-                          ],
-                          const Spacer(),
-                          if (share != null) ...[
-                            const SizedBox(height: 8),
-                            FractionallySizedBox(
-                              widthFactor: 0.7,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(9),
-                                child: LinearProgressIndicator(
-                                  value: share!.clamp(0, 1),
-                                  minHeight: 5,
-                                  backgroundColor: const Color(0x1FFFFFFF),
-                                  color: _cream,
-                                ),
-                              ),
-                            ),
-                          ],
-                          if (action != null) ...[
-                            const SizedBox(height: 10),
-                            DecoratedBox(
-                              decoration: BoxDecoration(color: _cream, borderRadius: BorderRadius.circular(99)),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                                child: Text(
-                                  action!,
-                                  style: sans(14.5, weight: FontWeight.w700, color: const Color(0xFF15181B)),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  static List<double> _saturateDim(double s, double b) {
-    const lr = 0.2126, lg = 0.7152, lb = 0.0722;
-    final sr = (1 - s) * lr, sg = (1 - s) * lg, sb = (1 - s) * lb;
-    return [
-      (sr + s) * b, sg * b, sb * b, 0, 0, //
-      sr * b, (sg + s) * b, sb * b, 0, 0,
-      sr * b, sg * b, (sb + s) * b, 0, 0,
-      0, 0, 0, 1, 0,
-    ];
-  }
 }

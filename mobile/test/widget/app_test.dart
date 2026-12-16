@@ -57,7 +57,7 @@ void main() {
     await _tapVisible(tester, 'Start');
 
     // Today: the day's card for the course, ready to begin.
-    expect(find.text('Good afternoon, Landon'), findsOneWidget);
+    expect(find.text('Good afternoon,\nLandon.'), findsOneWidget);
     expect(find.text('First Verses'), findsWidgets);
     // One big thing: the course's window, its name, and the pill button with the minutes after a dot.
     expect(find.textContaining('Begin · '), findsOneWidget);
@@ -84,8 +84,9 @@ void main() {
     await tester.tap(find.text('Learn'));
     await tester.pumpAndSettle();
     expect(find.text('Up next'), findsOneWidget);
-    expect(find.text('First Verses'), findsWidgets, reason: 'on its Up next cards and its own card');
-    expect(find.text('Westminster Shorter Catechism'), findsOneWidget);
+    expect(find.text('Practice again'), findsNothing);
+    expect(find.text('First Verses'), findsOneWidget);
+    expect(find.text('Shorter Catechism'), findsOneWidget);
 
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
@@ -158,9 +159,9 @@ void main() {
 
     await tester.tap(find.text('Learn'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Westminster Shorter Catechism'));
+    await tester.ensureVisible(find.text('Shorter Catechism'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Westminster Shorter Catechism'));
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Westminster Shorter Catechism,')));
     await tester.pumpAndSettle();
     expect(find.text('Q1'), findsOneWidget);
     expect(find.text('Learn'), findsWidgets, reason: 'the tab bar stays up on a course');
@@ -179,13 +180,13 @@ void main() {
     final store = MemoryStore();
     await pumpApp(tester, store: store);
     await setUpAccount(tester, name: 'Ann Lee', course: 'Psalm 23');
-    expect(find.text('Good afternoon, Ann'), findsOneWidget);
+    expect(find.text('Good afternoon,\nAnn.'), findsOneWidget);
 
     // A fresh start of the app, with the same storage: straight to Today, no Welcome.
     await tester.pumpWidget(const SizedBox());
     await pumpApp(tester, store: store);
     expect(find.text('Get started'), findsNothing);
-    expect(find.text('Good afternoon, Ann'), findsOneWidget);
+    expect(find.text('Good afternoon,\nAnn.'), findsOneWidget);
     expect(find.text('Psalm 23'), findsWidgets);
     expect(find.textContaining('Begin · '), findsOneWidget);
   });

@@ -18,6 +18,7 @@ import '../../engine/planner.dart' as planner;
 import '../../engine/progress.dart';
 import '../../engine/memory.dart' show recalledRecently;
 import '../../engine/season.dart' show greeting, timeOfDay;
+import '../../engine/social.dart' show monthsLong;
 import '../../engine/types.dart';
 import '../../state/clock.dart';
 import '../../state/household.dart';
@@ -51,19 +52,50 @@ const _paleBlue = Color(0xFFC9D7F6);
 const _evening = Color(0xFFA9BDE8);
 const _dark = Color(0xFF15181B);
 
-/// The background of the whole screen: dawn in the morning, night blue in the evening, plain dark by day.
-enum Mood { dawn, day, night }
+const _sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>';
+const _moon = '<path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>';
 
-const _sky = {
-  Mood.day: [Color(0xFF11161C), Color(0xFF11161C), Color(0xFF11161C)],
-  Mood.dawn: [Color(0xFF3A2A26), Color(0xFF1D1D24), Color(0xFF11161C)],
-  Mood.night: [Color(0xFF141D38), Color(0xFF0D1224), Color(0xFF0A0E1B)],
-};
-const _skyStops = {
-  Mood.day: [0.0, 0.5, 1.0],
-  Mood.dawn: [0.0, 0.45, 1.0],
-  Mood.night: [0.0, 0.6, 1.0],
-};
+/// The sky follows the clock independently of which activity is due.
+class _Sky extends StatelessWidget {
+  const _Sky(this.period);
+  final String period;
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = switch (period) {
+      'dawn' => dawnPhotos[4],
+      'day' => dawnPhotos[6],
+      'dusk' => dawnPhotos[3],
+      _ => duskPhotos[2],
+    };
+    return ColoredBox(
+      color: KColors.frame,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          height: 410 + MediaQuery.paddingOf(context).top,
+          width: double.infinity,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(photo.file, fit: BoxFit.cover, excludeFromSemantics: true),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x9511161C), Color(0x6611161C), Color(0xAA11161C), KColors.frame],
+                    stops: [0, .32, .63, 1],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
@@ -119,7 +151,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
     final fixIds = [for (final x in keep?.tryAgain ?? const <Held>[]) x.item.id];
     final today = mine.today;
     final planned = today?.day == day && today?.cards != null;
-    final cards = planned ? null : planDay(p: mine, track: me.track, started: started, focus: focus, goal: goal, now: now, fix: fixIds, verses: h.plan?.verses ?? const []);
+    final cards = planned
+        ? null
+        : planDay(p: mine, track: me.track, started: started, focus: focus, goal: goal, now: now, fix: fixIds, verses: h.plan?.verses ?? const []);
     final lateFixes = planned
         ? planDay(
             p: mine,
@@ -250,11 +284,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
     final first = hero == _Hero.card ? todo.first : null;
     final later = first != null ? todo.sublist(1) : todo;
     final dawn = photoFor(dawnPhotos, day), dusk = photoFor(duskPhotos, day, 7);
-    final mood = hero == _Hero.rise
-        ? Mood.dawn
-        : hero == _Hero.night
-        ? Mood.night
-        : Mood.day;
 
     // The rows after the big card, in order: what's next, then what follows, then the evening.
     final upcoming = <_Row>[];
@@ -273,7 +302,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
             started: c.window.share > 0,
             label: '${c.course.title} window',
           ),
-          title: r.isEmpty ? c.course.title : '${c.course.title} · $r',
+          title: c.course.title.replaceFirst("Westminster ", ""),
+          detail: r,
           right: _mins(c.state.card.est),
         ),
       );
@@ -283,7 +313,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
         _Row(
           label: upcoming.isEmpty ? 'Up next' : 'Then',
           left: PhotoThumb(photo: dawn),
-          title: 'When you rise · ${refList(_items(rise))}',
+          title: 'When you rise',
+          detail: refList(_items(rise)),
           right: _mins(_recallMinutes(rise.length)),
         ),
       );
@@ -294,8 +325,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
           label: 'This evening',
           evening: true,
           left: PhotoThumb(photo: dusk),
-          title: 'When you lie down · ${refList(_items(night))}',
-          right: nightOpen ? _mins(_recallMinutes(night.length)) : 'opens ${planner.eveningFrom - 12} pm',
+          title: 'When you lie down',
+          detail: refList(_items(night)),
+          right: nightOpen ? _mins(_recallMinutes(night.length)) : 'Opens ${planner.eveningFrom - 12} pm',
         ),
       );
     }
@@ -313,7 +345,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
       final w = windowFor(c.course, c.state.card.kind, track, mine, now);
       doneRows.add(
         _Row(
-          left: AppearWindow(mini: true, base: w.base, lit: w.lit, dusty: w.dusty, share: w.share, size: 30, started: w.share > 0, label: '${c.course.title} window'),
+          left: AppearWindow(
+            mini: true,
+            base: w.base,
+            lit: w.lit,
+            dusty: w.dusty,
+            share: w.share,
+            size: 30,
+            started: w.share > 0,
+            label: '${c.course.title} window',
+          ),
           title: '${c.course.title}${r.isEmpty ? '' : ' · $word$r'}',
         ),
       );
@@ -340,7 +381,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
             : 'review ';
         doneRows.add(
           _Row(
-            left: AppearWindow(mini: true, base: w.base, lit: w.lit, dusty: w.dusty, share: w.share, size: 30, started: w.share > 0, label: '${course.title} window'),
+            left: AppearWindow(
+              mini: true,
+              base: w.base,
+              lit: w.lit,
+              dusty: w.dusty,
+              share: w.share,
+              size: 30,
+              started: w.share > 0,
+              label: '${course.title} window',
+            ),
             title: '${course.title}${r.isEmpty ? '' : ' · $word$r'}',
           ),
         );
@@ -349,17 +399,19 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
 
     final Widget big = switch (hero) {
       _Hero.rise => _HeroBlock(
-        art: PhotoCircle(photo: dawn, night: false),
-        title: 'When you rise',
-        line: heroRefs(_items(rise!), named: true),
+        art: FittedBox(child: PhotoCircle(photo: dawn, night: false)),
+        eyebrow: 'WHEN YOU RISE',
+        icon: _sun,
+        title: heroRefs(_items(rise!), named: true),
         button: 'Start',
         minutes: _mins(_recallMinutes(rise.length)),
         onStart: () => context.push('/lesson?mode=rise'),
       ),
       _Hero.night => _HeroBlock(
-        art: PhotoCircle(photo: dusk, night: true),
-        title: 'When you lie down',
-        line: heroRefs(_items(night!), named: true),
+        art: FittedBox(child: PhotoCircle(photo: dusk, night: true)),
+        eyebrow: 'WHEN YOU LIE DOWN',
+        icon: _moon,
+        title: heroRefs(_items(night!), named: true),
         button: 'Start',
         minutes: _mins(_recallMinutes(night.length)),
         night: true,
@@ -373,12 +425,18 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
           dusty: first.window.dusty,
           share: first.window.share,
           started: first.window.share > 0,
-          size: 190,
-            feel: true,
+          size: 100,
+          mini: true,
+          feel: true,
           beam: const CircleMotion(),
           label: '${first.course.title} window',
         ),
-        title: first.course.title,
+        eyebrow: first.state.card.kind != 'lesson'
+            ? 'REVIEW'
+            : first.button == 'Lock it in'
+            ? 'LOCK-IN'
+            : 'NEW LESSON',
+        title: first.course.title.replaceFirst("Westminster ", ""),
         line: heroRefs(first.items, reviewOf: first.state.card.kind != 'lesson' ? first.course.title : null),
         button: first.button,
         minutes: _mins(first.state.card.est),
@@ -397,17 +455,27 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
                   dusty: w.dusty,
                   share: w.share,
                   started: w.share > 0,
-                  size: 190,
-            feel: true,
+                  size: 100,
+                  mini: true,
+                  feel: true,
                   beam: const CircleMotion(),
                   label: '${doneCourse!.title} window',
                 ),
           // The evening recall is still to come: not "done for today" yet.
-          title: states.isEmpty ? 'Today' : night != null ? 'Done for now' : 'Done for today',
+          eyebrow: states.isEmpty ? null : 'PLAN COMPLETE',
+          title: states.isEmpty
+              ? 'Today'
+              : night != null
+              ? 'Done for now'
+              : 'Done for today',
           line: states.isEmpty
               ? ''
               : '$minutes minute${minutes == 1 ? '' : 's'}'
-                    '${night == null ? '' : nightOpen ? ' · one light recall tonight' : ' · one light recall tonight, from ${planner.eveningFrom - 12} pm'}',
+                    '${night == null
+                        ? ''
+                        : nightOpen
+                        ? ' · one light recall tonight'
+                        : ' · one light recall tonight, from ${planner.eveningFrom - 12} pm'}',
           button: extraOffer ? 'Extra practice' : null,
           onStart: extraOffer ? () => context.push('/lesson?mode=extra') : null,
         );
@@ -439,39 +507,50 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
       if (at != null) {
         final ids = {for (final u in mine.units) u.split('#').first};
         final verses = ids.map(getItem).whereType<Item>().where(isVerse).length;
-        final noun = verses == ids.length ? 'verses' : verses == 0 ? 'answers' : 'verses and answers';
+        final noun = verses == ids.length
+            ? 'verses'
+            : verses == 0
+            ? 'answers'
+            : 'verses and answers';
         keepCard = KeepTodayCard(key: ValueKey('keep-$at'), learned: learned, threshold: at, noun: noun);
       }
     }
 
-    final hello = greeting(timeOfDay(now));
+    final period = timeOfDay(now);
+    final hello = greeting(period);
+    final local = now.toLocal();
     final emptyPlan = h.plan != null && (h.plan!.verses.isEmpty) && started.isEmpty;
+    const shadow = [Shadow(blurRadius: 9, offset: Offset(0, 2), color: Color(0xAA12161C))];
     return Stack(
       children: [
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: _sky[mood]!, stops: _skyStops[mood]),
-            ),
-          ),
-        ),
+        Positioned.fill(child: _Sky(period)),
         KPage(
+          top: 14,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Row(
                 children: [
+                  KIcon(period == 'night' ? _moon : _sun, color: _ink),
+                  const SizedBox(width: 8),
                   Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        '$hello, ${me.firstName}',
-                        style: serif(26, weight: FontWeight.w500, color: k.ink, height: 1.15),
-                      ),
+                    child: Text(
+                      '${_weekday(local)}, ${monthsLong[local.month - 1]} ${local.day}',
+                      style: sans(15, weight: FontWeight.w600, color: _ink).copyWith(shadows: shadow),
                     ),
                   ),
                   KInitial(me.initial, label: 'You: ${me.name}, settings and family', onTap: () => context.push('/you')),
                 ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  '$hello,\n${me.firstName}.',
+                  style: serif(38, weight: FontWeight.w500, color: _ink, height: 1.1).copyWith(letterSpacing: -1, shadows: shadow),
+                ),
               ),
             ),
             if (warning != null) KeepWarning(warning),
@@ -481,7 +560,14 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
               KCard.column(
                 gap: 12,
                 children: [
-                  Semantics(header: true, child: Text('Your plan is empty', textAlign: TextAlign.center, style: serif(24, weight: FontWeight.w500, color: k.ink))),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      'Your plan is empty',
+                      textAlign: TextAlign.center,
+                      style: serif(24, weight: FontWeight.w500, color: k.ink),
+                    ),
+                  ),
                   Text(
                     'Add a course and Today will fill with its lessons and reviews. Your progress in the courses you removed is kept.',
                     textAlign: TextAlign.center,
@@ -491,18 +577,29 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
                 ],
               )
             else
-              Semantics(container: true, label: 'Now', child: big),
+              Semantics(
+                container: true,
+                label: 'Now',
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey((hero, first?.state.card.id)),
+                  tween: Tween(begin: 0, end: 1),
+                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic,
+                  builder: (_, value, child) => Transform.translate(
+                    offset: Offset(0, 8 * (1 - value)),
+                    child: Opacity(opacity: .7 + .3 * value, child: child),
+                  ),
+                  child: big,
+                ),
+              ),
             if (!emptyPlan && (upcoming.isNotEmpty || doneRows.isNotEmpty))
-              Padding(
-                padding: const EdgeInsets.only(top: 14),
-                child: Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (i, u) in upcoming.indexed) _RowView(row: u, line: i < upcoming.length - 1),
                   if (doneRows.isNotEmpty) const _Divider('Done'),
                   for (final (i, d) in doneRows.indexed) _RowView(row: d, line: i < doneRows.length - 1, done: true),
                 ],
-                ),
               ),
           ],
         ),
@@ -591,6 +688,20 @@ String shortLabel(Item i) => isVerse(i)
     ? 'Q${i.number}'
     : 'Part ${i.number}';
 
+/// Only combine an unbroken run. Never imply that a skipped verse is in the session.
+String? _verseSpan(List<Item> items) {
+  if (items.length < 2) return null;
+  final first = verseRange(items.first);
+  if (first == null) return null;
+  var end = first.to;
+  for (final item in items.skip(1)) {
+    final next = verseRange(item);
+    if (next == null || next.book != first.book || next.chapter != first.chapter || next.from != end + 1) return null;
+    end = next.to;
+  }
+  return '${first.book} ${first.chapter}:${first.from}–$end';
+}
+
 /// The references, short: "Q4, Q9", "Luke 2:11", "Q1, Q2, Q3 +2". In course order.
 String refList(List<Item> items) {
   final seen = <String>{};
@@ -609,6 +720,8 @@ String refList(List<Item> items) {
     }
     sorted[b + 1] = x;
   }
+  final span = _verseSpan(sorted);
+  if (span != null) return span;
   final shown = sorted.take(3).map(shortLabel).join(', ');
   return sorted.length > 3 ? '$shown +${sorted.length - 3}' : shown;
 }
@@ -629,7 +742,7 @@ String heroRefs(List<Item> items, {String? reviewOf, bool named = false}) {
     out.add(
       verses.length > 1 && reviewOf != null
           ? '$reviewOf review'
-          : verses.take(3).map((v) => v.prompt).join(', ') + (verses.length > 3 ? ' +${verses.length - 3}' : ''),
+          : _verseSpan(verses) ?? verses.take(3).map((v) => v.prompt).join(', ') + (verses.length > 3 ? ' +${verses.length - 3}' : ''),
     );
   }
   if (numbered.isNotEmpty) {
@@ -653,91 +766,149 @@ String heroRefs(List<Item> items, {String? reviewOf, bool named = false}) {
     }
     final joined = parts.length > 1 ? '${parts.sublist(0, parts.length - 1).join(', ')} and ${parts.last}' : parts.first;
     final word = '$unit${nums.length > 1 ? 's' : ''}';
-    out.add(named ? '${collection?.title ?? ''} ${word.toLowerCase()} $joined'.trim() : '$word $joined');
+    out.add(named ? '${collection?.title.replaceFirst('Westminster ', '') ?? ''} ${word.toLowerCase()} $joined'.trim() : '$word $joined');
   }
   return out.join(' · ');
 }
 
-/// The big card: a window or photo, the serif title, one grey line, and the pill button.
 class _HeroBlock extends StatelessWidget {
-  const _HeroBlock({required this.art, required this.title, required this.line, required this.button, this.minutes, this.night = false, this.onStart});
+  const _HeroBlock({
+    required this.art,
+    this.eyebrow,
+    this.icon,
+    required this.title,
+    this.line = '',
+    required this.button,
+    this.minutes,
+    this.night = false,
+    this.onStart,
+  });
   final Widget? art;
   final String title, line;
-
-  final String? button, minutes;
+  final String? eyebrow, icon, button, minutes;
   final bool night;
   final VoidCallback? onStart;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6, bottom: 4),
-    child: Column(
+  Widget build(BuildContext context) {
+    final accent = night ? _paleBlue : _peach;
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ?art,
-        if (art != null) const SizedBox(height: 10),
+        if (eyebrow != null) ...[
+          Row(
+            children: [
+              if (icon != null) ...[KIcon(icon!, size: 16, color: accent), const SizedBox(width: 5)],
+              Flexible(
+                child: Text(
+                  eyebrow!,
+                  style: sans(11, weight: FontWeight.w700, color: accent).copyWith(letterSpacing: 1.2),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
         Semantics(
           header: true,
           child: Text(
             title,
-            textAlign: TextAlign.center,
-            style: serif(23, weight: FontWeight.w500, color: _ink, height: 1.15),
+            style: serif(title.length > 22 ? 23 : 28, weight: FontWeight.w500, color: _ink, height: 1.12),
           ),
         ),
-        if (line.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Text(
-            line,
-            textAlign: TextAlign.center,
-            style: sans(13, color: _grey),
+        if (line.isNotEmpty) ...[const SizedBox(height: 6), Text(line, style: sans(14, color: _grey, height: 1.35))],
+      ],
+    );
+    final picture = art == null ? null : SizedBox.square(dimension: 106, child: Center(child: art));
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: const Color(0x26FFFFFF)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: night ? const [Color(0xFF2B344E), Color(0xFF192235)] : const [Color(0xFF29353E), Color(0xFF1A252E)],
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, box) {
+              if (picture == null) return words;
+              if (box.maxWidth < MediaQuery.textScalerOf(context).scale(155) + 116) {
+                return Column(children: [picture, const SizedBox(height: 8), words]);
+              }
+              return Row(
+                children: [
+                  Expanded(child: words),
+                  const SizedBox(width: 10),
+                  picture,
+                ],
+              );
+            },
           ),
-        ],
-        if (button != null && onStart != null) ...[
-          const SizedBox(height: 14),
-          Semantics(
-            button: true,
-            label: minutes == null ? button : '$button, $minutes',
-            excludeSemantics: true,
-            child: Material(
-              color: night ? _paleBlue : _peach,
-              borderRadius: BorderRadius.circular(999),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(999),
-                onTap: onStart,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
-                  child: Text.rich(
-                    TextSpan(
+          if (button != null && onStart != null) ...[
+            const SizedBox(height: 12),
+            Semantics(
+              button: true,
+              label: minutes == null ? button : '$button, $minutes',
+              excludeSemantics: true,
+              onTap: onStart,
+              child: Material(
+                color: accent,
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: onStart,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 54),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        TextSpan(text: button),
-                        if (minutes != null)
-                          TextSpan(
-                            text: ' · $minutes',
-                            style: sans(15, weight: FontWeight.w600, color: _dark.withValues(alpha: 0.6)),
+                        Flexible(
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: button),
+                                if (minutes != null)
+                                  TextSpan(
+                                    text: ' · $minutes',
+                                    style: sans(15, weight: FontWeight.w500, color: _dark.withValues(alpha: 0.76)),
+                                  ),
+                              ],
+                            ),
+                            textAlign: TextAlign.center,
+                            style: sans(16, weight: FontWeight.w700, color: _dark),
                           ),
+                        ),
+                        const SizedBox(width: 10),
+                        const KIcon('<path d="M4 12h16m-7-7 7 7-7 7"/>', color: _dark),
                       ],
                     ),
-                    style: sans(15, weight: FontWeight.w700, color: _dark),
                   ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 class _Row {
-  const _Row({this.label, this.evening = false, required this.left, required this.title, this.right});
-  final String? label;
+  const _Row({this.label, this.detail, this.evening = false, required this.left, required this.title, this.right});
+  final String? label, detail;
   final bool evening;
   final Widget left;
   final String title;
   final String? right;
 }
 
-/// One quiet row (not tappable): window or photo, a small-caps label over "Course · references", minutes on the right.
+/// Upcoming activities are previews. Only the primary action starts a session.
 class _RowView extends StatelessWidget {
   const _RowView({required this.row, required this.line, this.done = false});
   final _Row row;
@@ -747,11 +918,16 @@ class _RowView extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = row;
     final stackTime = MediaQuery.textScalerOf(context).scale(13) > 18;
-    final time = !done && r.right != null ? Text(r.right!, style: sans(13, weight: FontWeight.w600, color: _grey)) : null;
+    final time = !done && r.right != null
+        ? Text(
+            r.right!,
+            style: sans(13, weight: FontWeight.w600, color: _grey),
+          )
+        : null;
     return Opacity(
-      opacity: done ? 0.38 : 1,
+      opacity: done ? 0.64 : 1,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 4, vertical: done ? 7 : 12),
+        padding: EdgeInsets.symmetric(horizontal: 4, vertical: done ? 7 : 10),
         decoration: BoxDecoration(
           border: line && !done ? const Border(bottom: BorderSide(color: Color(0x12FFFFFF))) : null,
         ),
@@ -766,13 +942,14 @@ class _RowView extends StatelessWidget {
                   if (r.label != null)
                     Text(
                       r.label!.toUpperCase(),
-                      style: sans(10.5, weight: FontWeight.w700, color: r.evening ? _evening : _grey).copyWith(letterSpacing: 1.26),
+                      style: sans(10.5, weight: FontWeight.w700, color: r.evening ? _evening : _peach).copyWith(letterSpacing: 1.26),
                     ),
                   if (r.label != null) const SizedBox(height: 2),
                   Text(
                     r.title,
-                    style: sans(done ? 13 : 15.5, weight: done ? FontWeight.w400 : FontWeight.w600, color: _ink, height: 1.25),
+                    style: done ? sans(13, color: _ink, height: 1.25) : serif(19, weight: FontWeight.w500, color: _ink, height: 1.2),
                   ),
+                  if (r.detail?.isNotEmpty == true) Text(r.detail!, style: sans(13, color: context.k.muted, height: 1.4)),
                   if (stackTime && time != null) time,
                 ],
               ),

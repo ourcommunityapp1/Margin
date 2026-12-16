@@ -64,4 +64,24 @@ void main() {
     final after = learnShelves(mineCourses: [a], planVerses: [verse.id], mine: learned([verse.id]), track: Track.adult);
     expect(after.upNext.any((x) => x.item.id == verse.id), isFalse);
   });
+
+  test('practice keeps each learned item once, latest first, even after the log is trimmed', () {
+    final p = learned(['fv-1', 'wsc-1', 'ps23-1', 'wsc-1']);
+    expect(practiceItems(p, Track.adult).map((i) => i.id), ['wsc-1', 'ps23-1', 'fv-1']);
+    final trimmed = p.copyWith(log: const []);
+    expect(practiceItems(trimmed, Track.adult).map((i) => i.id), unorderedEquals(['fv-1', 'ps23-1', 'wsc-1']));
+    final long = allItems().firstWhere((i) => unitsFor(i, Track.adult).length > 1);
+    final partial = MemberProgress(units: [unitsFor(long, Track.adult).first.key]);
+    expect(practiceItems(partial, Track.adult), isEmpty);
+  });
+
+  test('all lessons shows the next cards first, includes other courses and skips learned items', () {
+    final mine = learned(['wsc-1']);
+    final s = learnShelves(mineCourses: [getCourse('westminster-shorter')!], planVerses: const [], mine: mine, track: Track.adult);
+    final ids = availableLessons(s.upNext, mine, Track.adult).map((card) => card.item.id).toList();
+    expect(ids.take(2), ['wsc-2', 'wsc-3']);
+    expect(ids, contains('ps23-1'));
+    expect(ids, isNot(contains('wsc-1')));
+    expect(ids.toSet(), hasLength(ids.length));
+  });
 }

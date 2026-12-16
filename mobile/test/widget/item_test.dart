@@ -11,6 +11,8 @@ import 'package:katekize/engine/progress.dart';
 import 'package:katekize/engine/types.dart';
 import 'package:katekize/features/item/item_screen.dart' show StrengthRing;
 import 'package:katekize/state/household.dart';
+import 'package:katekize/features/lesson/session_screen.dart';
+import 'package:katekize/features/courses/course_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../engine/content_loader.dart';
@@ -129,10 +131,80 @@ void main() {
     await tester.pumpAndSettle();
     final next = find.text('Up next');
     expect(next, findsOneWidget);
-    expect(find.text('Learn · 2 min'), findsWidgets);
+    expect(find.text('Start lesson'), findsNWidgets(2));
     expect(find.text('In your plan'), findsNothing, reason: 'one plan course joins the first shelf, no row of one');
-    final wsc = find.text('Westminster Shorter Catechism');
-    // Once as the kicker on each Up next card, and once as its own course card (not again on its usual shelf).
-    expect(wsc.evaluate().length, 3);
+    expect(find.text('Shorter Catechism'), findsOneWidget);
+    expect(find.text('Shorter Catechism · Q2'), findsOneWidget);
+    expect(find.text('Shorter Catechism · Q3'), findsOneWidget);
+    expect(find.text('Practice'), findsNothing);
+    final router = GoRouter.of(tester.element(find.byType(Navigator).first));
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Start lesson, Shorter Catechism · Q2,')));
+    await tester.pumpAndSettle();
+    final lesson = tester.widget<SessionScreen>(find.byType(SessionScreen));
+    expect(lesson.mode, 'learn');
+    expect(lesson.itemId, 'wsc-2');
+    expect(lesson.courseId, 'westminster-shorter');
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Practice again'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Shorter Catechism · Q1,')));
+    await tester.pumpAndSettle();
+    final practice = tester.widget<SessionScreen>(find.byType(SessionScreen));
+    expect(practice.mode, 'item');
+    expect(practice.itemId, 'wsc-1');
+  });
+
+  testWidgets('All lessons can start a specific unlearned question from Learn', (tester) async {
+    await pumpApp(tester, store: _phone());
+    final router = GoRouter.of(tester.element(find.byType(Navigator).first));
+    router.go('/courses');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All lessons'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Q42');
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Shorter Catechism · Q42,')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SessionScreen>(find.byType(SessionScreen)).itemId, 'wsc-42');
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Up next'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('Learn shows three recent items and can start an older verse or open a course', (tester) async {
+    final h = addMember(emptyHousehold(), 'Ann', Track.adult, 'me', DateTime(2026, 11, 20));
+    final plan = setPlan(h, const Plan(course: 'psalm-23', minutes: 15));
+    final verses = courseItems(getCourse('psalm-23')!).take(4);
+    final p = finishSession(emptyProgress(),
+        results: [for (final item in verses) StepResult(itemId: item.id, kind: 'type', correct: true, hints: 0, ms: 1, review: false)],
+        learned: [for (final item in verses) ...unitsFor(item, Track.adult)],
+        courseId: 'psalm-23', now: DateTime(2026, 11, 23, 9));
+    final store = MemoryStore({householdKey: householdToJson(plan), progressKey: jsonEncode({'me': p.toJson()})});
+    await pumpApp(tester, store: store);
+    final router = GoRouter.of(tester.element(find.byType(Navigator).first));
+    router.go('/courses');
+    await tester.pumpAndSettle();
+    expect(find.text('Psalm 23:5'), findsOneWidget);
+    expect(find.text('Psalm 23:4'), findsOneWidget);
+    expect(find.text('Psalm 23:1'), findsNothing);
+    await tester.tap(find.text('See all'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Psalm 23:1,')));
+    await tester.pumpAndSettle();
+    final practice = tester.widget<SessionScreen>(find.byType(SessionScreen));
+    expect(practice.mode, 'item');
+    expect(practice.itemId, 'ps23-1');
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('All courses'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All courses'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Christmas');
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Christmas,')).last);
+    await tester.pumpAndSettle();
+    expect(tester.widget<CourseScreen>(find.byType(CourseScreen)).id, 'christmas');
   });
 }

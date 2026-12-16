@@ -12,6 +12,7 @@ import 'package:katekize/engine/models.dart' show iso;
 import 'package:katekize/engine/progress.dart';
 import 'package:katekize/engine/types.dart';
 import 'package:katekize/state/household.dart';
+import 'package:katekize/features/today/today_screen.dart' show heroRefs, refList;
 
 import '../engine/content_loader.dart';
 import 'fakes.dart';
@@ -42,6 +43,15 @@ MemoryStore _phone(Today? Function(String day) today, {int learned = 0}) {
 
 void main() {
   loadTestContent();
+
+  test('compact references include only uninterrupted verses from the same chapter', () {
+    final psalm = courseItems(getCourse('psalm-23')!);
+    expect(heroRefs(psalm.take(4).toList()), 'Psalm 23:1–4');
+    expect(refList(psalm.take(2).toList()), 'Psalm 23:1–2');
+    expect(heroRefs([psalm.first, psalm[2]]), 'Psalm 23:1, Psalm 23:3');
+    expect(refList([psalm.first, psalm[2]]), 'Psalm 23:1, Psalm 23:3');
+  });
+
   testWidgets('a finished day says so, with the minutes, and offers nothing more to start', (tester) async {
     final at = iso(DateTime(2026, 11, 24, 12));
     final store = _phone((day) => Today(day, cards: const [DayCard('c1', 'lesson', 'first-verses', 6)], sessions: [DaySession('s1', at, 400, 'first-verses', 'lesson', 'c1')]));
@@ -70,19 +80,20 @@ void main() {
 
   testWidgets('in the morning the big card is "When you rise", with a sunrise and a peach Start', (tester) async {
     await pumpApp(tester, store: _phone((day) => null, learned: 3), now: DateTime(2026, 11, 24, 6, 30));
-    expect(find.text('When you rise'), findsOneWidget);
+    expect(find.text('Tuesday, November 24'), findsOneWidget);
+    expect(find.text('WHEN YOU RISE'), findsOneWidget);
     expect(find.textContaining('Start · '), findsOneWidget);
     // The day's lesson waits as a row, and the evening recall is there all day.
     expect(find.text('UP NEXT'), findsOneWidget);
     expect(find.text('THIS EVENING'), findsOneWidget);
-    expect(find.textContaining('When you lie down · '), findsOneWidget);
+    expect(find.text('When you lie down'), findsOneWidget);
   });
 
   testWidgets('in the afternoon, "When you rise" not yet done is still the big card; the lesson waits as a row', (tester) async {
     await pumpApp(tester, store: _phone((day) => null, learned: 3), now: DateTime(2026, 11, 24, 14));
-    expect(find.text('When you rise'), findsOneWidget, reason: 'until 7 pm, as on the website (Nov 26)');
+    expect(find.text('WHEN YOU RISE'), findsOneWidget, reason: 'until 7 pm, as on the website (Nov 26)');
     expect(find.text('UP NEXT'), findsOneWidget);
-    expect(find.textContaining('When you lie down · '), findsOneWidget);
+    expect(find.text('When you lie down'), findsOneWidget);
   });
 
   testWidgets('from 7 pm, with the day done, the big card is "When you lie down" with a pale blue Start', (tester) async {
@@ -95,7 +106,7 @@ void main() {
       learned: 3,
     );
     await pumpApp(tester, store: store, now: DateTime(2026, 11, 24, 21));
-    expect(find.text('When you lie down'), findsOneWidget);
+    expect(find.text('WHEN YOU LIE DOWN'), findsOneWidget);
     expect(find.textContaining('Start · '), findsOneWidget);
     expect(find.text('THIS EVENING'), findsNothing, reason: 'it is the big card now, not a row');
     expect(find.text('DONE'), findsOneWidget);

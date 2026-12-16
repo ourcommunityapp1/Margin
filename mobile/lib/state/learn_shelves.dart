@@ -42,11 +42,13 @@ LearnShelves learnShelves({required List<Course> mineCourses, required List<Stri
   // Course shelves without the plan's courses. A shelf left with one card is folded into "More courses" at the end (or onto
   // the last shelf if only one is left over); with one plan course, it joins the first shelf rather than stand alone.
   final onShelves = <CourseRow>[
-    for (final (id, title) in shelves)
-      (id: id, title: title, list: courses.where((c) => c.shelf == id && !mineIds.contains(c.id)).toList()),
+    for (final (id, title) in shelves) (id: id, title: title, list: courses.where((c) => c.shelf == id && !mineIds.contains(c.id)).toList()),
   ].where((r) => r.list.isNotEmpty).toList();
   var rows = onShelves.where((r) => r.list.length >= 2).toList();
-  final loose = [for (final r in onShelves) if (r.list.length < 2) ...r.list];
+  final loose = [
+    for (final r in onShelves)
+      if (r.list.length < 2) ...r.list,
+  ];
   if (loose.length >= 2 || rows.isEmpty) {
     rows.add((id: 'more', title: 'More courses', list: loose));
   } else if (loose.isNotEmpty) {
@@ -56,8 +58,38 @@ LearnShelves learnShelves({required List<Course> mineCourses, required List<Stri
   final plan = mineCourses.length >= 2 ? mineCourses : const <Course>[];
   if (mineCourses.length == 1) {
     rows = rows.isNotEmpty
-        ? [(id: rows.first.id, title: rows.first.title, list: [mineCourses.first, ...rows.first.list]), ...rows.skip(1)]
+        ? [
+            (id: rows.first.id, title: rows.first.title, list: [mineCourses.first, ...rows.first.list]),
+            ...rows.skip(1),
+          ]
         : [(id: 'mine', title: 'In your plan', list: mineCourses)];
   }
   return LearnShelves(upNext: upNext, plan: plan, rows: rows.where((r) => r.list.isNotEmpty).toList());
+}
+
+/// Up next first, then every other unfinished lesson in the library.
+/// Keep standalone items (including custom passages), even without a course.
+Iterable<UpNextCard> availableLessons(List<UpNextCard> upNext, MemberProgress mine, Track track) sync* {
+  final learned = mine.units.toSet();
+  final seen = <String>{};
+  for (final card in upNext) {
+    if (seen.add(card.item.id)) yield card;
+  }
+  for (final c in courses) {
+    for (final i in courseItems(c)) {
+      if (seen.add(i.id) && unitsFor(i, track).any((u) => !learned.contains(u.key))) {
+        yield (item: i, course: c);
+      }
+    }
+  }
+}
+
+/// Latest attempt first. Older learned items can outlive the bounded attempt log.
+List<Item> practiceItems(MemberProgress mine, Track track) {
+  final learned = mine.units.toSet();
+  final ids = {for (final e in mine.log.reversed) e.itemId, for (final key in mine.units.reversed) key.split('#').first};
+  return [
+    for (final id in ids)
+      if (getItem(id) case final i? when unitsFor(i, track).every((u) => learned.contains(u.key))) i,
+  ];
 }
