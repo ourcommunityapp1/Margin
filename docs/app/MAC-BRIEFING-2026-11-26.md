@@ -257,3 +257,6 @@ Step 0 (server, website, Mixpanel plan) is done; build steps 1 to 9. Last name i
 Decision `docs/app/adr/0012-honest-strength.md`, build steps `docs/app/PLAN-2026-12-07-honest-strength.md`. App only:
 the first-letters step stops counting whole-word typing as wrong and counts words missed, not keystrokes; the verse and
 course pages show strength a week out as Solid / Getting there / Shaky. Nothing in `engine/` changes; fixtures must pass untouched.
+
+## Dec 15: Reminder emails switch (ADR-0013)
+On You, add a "Reminder emails" row, shown only when signed in. Subtitle: "Up to three short emails if you stop practicing for a while". It's a switch: read it with the RPC `heir_email_reminders_get()` (boolean), set it with `heir_email_reminders_set(p_on)`. If saving fails, flip it back and show "Couldn’t save. Try again." The website already has it. The emails themselves are sent by the server; the app sends nothing.

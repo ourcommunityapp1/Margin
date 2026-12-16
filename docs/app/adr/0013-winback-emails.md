@@ -1,6 +1,6 @@
 # ADR-0013: Win-back emails
 
-Date: 2026-12-13. Status: built, waiting for the owner's settings.
+Date: 2026-12-13. Status: built, waiting for the owner's settings (Resend key and a virtual-mailbox address). Website switch added Dec 15.
 
 ## Why
 Of the first three people who signed up besides the owner, two stopped within two days. Nothing brought them back.
@@ -35,5 +35,5 @@ Content: names what they were learning (a reference, or a catechism question as 
 - Optional `EMAIL_FROM`; the default is `Katekize <hello@katekize.com>`.
 
 ## Not yet
-- An in-app switch for these emails, in You on both the app and the website. For now the email link is the switch.
+- **Phone app switch (Mac session):** add "Reminder emails" to You, shown only when signed in. Read it with `heir_email_reminders_get()` and set it with `heir_email_reminders_set(p_on)`, both callable by signed-in users. The website has it already (Dec 15), above "Add to Home Screen": title "Reminder emails", subtitle "Up to three short emails if you stop practicing for a while".
 - Mixpanel: links carry `utm_campaign=winback&utm_content=stepN`.
