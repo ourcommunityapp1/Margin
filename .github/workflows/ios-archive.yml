@@ -7,12 +7,14 @@ permissions:
 jobs:
   archive:
     runs-on: macos-26
-    timeout-minutes: 35
+    timeout-minutes: 45
+    env:
+      TZ: America/Chicago
     defaults:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install Flutter 3.50.3
@@ -40,7 +42,7 @@ jobs:
           flutter build ipa --release --no-codesign --no-pub --dart-define=APP_VERSION="$version"
           test -d build/ios/archive/Runner.xcarchive
           ditto -c -k --keepParent build/ios/archive/Runner.xcarchive "$RUNNER_TEMP/Katekize-unsigned.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Katekize-iOS-unsigned
           path: ${{ runner.temp }}/Katekize-unsigned.zip
