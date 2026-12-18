@@ -100,7 +100,6 @@ class _TodayGlassState extends State<TodayGlass> with SingleTickerProviderStateM
     }
     final still = MediaQuery.disableAnimationsOf(context);
     final size = MediaQuery.sizeOf(context);
-    final height = 410.0 + MediaQuery.paddingOf(context).top;
     final position = Scrollable.maybeOf(context)?.position;
     shader.setImageSampler(0, frame.image, filterQuality: ui.FilterQuality.low);
     return Listener(
@@ -121,7 +120,7 @@ class _TodayGlassState extends State<TodayGlass> with SingleTickerProviderStateM
         child: CustomPaint(
           painter: _Lens(
             shader,
-            Size(size.width, height.clamp(0.0, size.height)),
+            size,
             () => (context.findRenderObject() as RenderBox).localToGlobal(Offset.zero),
             widget.pull,
             _press,

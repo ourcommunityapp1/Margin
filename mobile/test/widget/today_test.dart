@@ -190,7 +190,7 @@ void main() {
     expect(tester.widget<TodayGlass>(find.byType(TodayGlass)).photo, isNull);
     expect(find.text('7 minutes'), findsOneWidget);
     expect(find.textContaining('Begin'), findsNothing);
-    // The finished lesson is a dim row under "Done", with a tick where the minutes were.
+    // The finished lesson gets its own checked card.
     expect(find.text('DONE'), findsOneWidget);
     expect(find.textContaining('First Verses'), findsWidgets);
     expect(find.bySemanticsLabel('Done'), findsOneWidget);
@@ -217,6 +217,8 @@ void main() {
     // The day's lesson waits as a row, and the evening recall is there all day.
     expect(find.text('UP NEXT'), findsOneWidget);
     expect(find.text('THIS EVENING'), findsOneWidget);
+    expect(find.bySemanticsLabel('Locked'), findsOneWidget);
+    expect(find.textContaining('Opens at 7 PM'), findsOneWidget);
     expect(find.text('When you lie down'), findsOneWidget);
   });
 
@@ -240,7 +242,9 @@ void main() {
     expect(find.text('WHEN YOU LIE DOWN'), findsOneWidget);
     expect(find.textContaining('Start · '), findsOneWidget);
     expect(find.text('THIS EVENING'), findsNothing, reason: 'it is the big card now, not a row');
-    expect(find.text('DONE'), findsOneWidget);
+    expect(find.bySemanticsLabel('Locked'), findsNothing);
+    expect(find.text('DONE'), findsNWidgets(2), reason: 'Each completed activity has its own card.');
+    expect(find.bySemanticsLabel('Done'), findsNWidgets(2));
     expect(find.textContaining('When you rise'), findsOneWidget, reason: 'this morning’s recall is done, under Done');
   });
 }
