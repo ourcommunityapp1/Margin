@@ -1,0 +1,72 @@
+name: Katekize iOS archive
+on:
+  push:
+    branches: [codex/katekize-ios-10]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      TZ: America/Chicago
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Flutter 3.50.3
+        run: |
+          set -euo pipefail
+          root=https://storage.googleapis.com/flutter_infra_release/releases
+          curl -fsSL --retry 3 "$root/releases_macos.json" -o "$RUNNER_TEMP/releases.json"
+          arch=$(uname -m)
+          if [ "$arch" = arm64 ]; then suffix=arm64_; else suffix=; fi
+          archive="stable/macos/flutter_macos_${suffix}3.50.3-stable.zip"
+          digest=$(jq -er --arg archive "$archive" '.releases[] | select(.archive == $archive) | .sha256' "$RUNNER_TEMP/releases.json")
+          curl -fsSL --retry 3 "$root/$archive" -o "$RUNNER_TEMP/flutter.zip"
+          echo "$digest  $RUNNER_TEMP/flutter.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/flutter.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Check project
+        run: |
+          xcodebuild -version
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          flutter test --no-pub
+      - name: Archive for Apple signing on the release Mac
+        run: |
+          version=$(awk '/^version: /{print $2}' pubspec.yaml)
+          flutter build ipa --release --no-codesign --no-pub --dart-define=APP_VERSION="$version"
+          test -d build/ios/archive/Runner.xcarchive
+          ditto -c -k --keepParent build/ios/archive/Runner.xcarchive "$RUNNER_TEMP/Katekize-unsigned.zip"
+      - name: Verify and package for the release Mac
+        working-directory: .
+        run: |
+          cp "$RUNNER_TEMP/Katekize-unsigned.zip" .
+          python3 .github/scripts/package-ios10.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Katekize-build-10-verified
+          path: Katekize-build-10.zip
+          if-no-files-found: error
+          retention-days: 7
+  stage:
+    needs: archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: Katekize-build-10-verified
+      - name: Stage the verified download for the release Mac in a draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create katekize-ios-1.2.0-10 --draft --target "$GITHUB_SHA" --title 'Katekize iOS 1.2.0 (10) · for Apple signing' --notes 'Unsigned iPhone archive with the graduated Today cards and animated landscape. Unzip on the release Mac and sign in Xcode for TestFlight. Mixpanel is disabled.' Katekize-build-10.zip
