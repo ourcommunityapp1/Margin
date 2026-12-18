@@ -12,24 +12,45 @@ import 'package:katekize/ui/widgets.dart' show KPage;
 import 'fakes.dart';
 
 MemoryStore _phone() => MemoryStore({
-      householdKey: householdToJson(setPlan(addMember(emptyHousehold(), 'Ann', Track.adult, 'ann', DateTime(2026, 11, 1)), const Plan(course: 'first-verses', minutes: 15))),
-    });
+  householdKey: householdToJson(
+    setPlan(addMember(emptyHousehold(), 'Ann', Track.adult, 'ann', DateTime(2026, 11, 1)), const Plan(course: 'first-verses', minutes: 15)),
+  ),
+});
 
 const _me = MyProfile(username: 'ann_s', firstName: 'Ann', lastName: 'Smith');
 
-BoardRow _r(int idx, String u, {int? prev, String relation = 'friend', bool me = false, int words = 100, String? via}) =>
-    BoardRow(place: idx, prevPlace: prev, idx: idx, username: u, relation: me ? 'me' : relation, words: words, name: u[0].toUpperCase() + u.substring(1), isMe: me, via: via);
+BoardRow _r(int idx, String u, {int? prev, String relation = 'friend', bool me = false, int words = 100, String? via}) => BoardRow(
+  place: idx,
+  prevPlace: prev,
+  idx: idx,
+  username: u,
+  relation: me ? 'me' : relation,
+  words: words,
+  name: u[0].toUpperCase() + u.substring(1),
+  isMe: me,
+  via: via,
+);
 
 FakeSocial _social() => FakeSocial(profile: _me)
-  ..board = Board(period: Period.all, total: 6, myPlace: 5, rows: [
-    _r(1, 'bea', words: 5000),
-    _r(2, 'cal', words: 4000, relation: 'fof', via: 'Bea'),
-    _r(3, 'dan', words: 3000),
-    _r(5, 'ann', words: 900, me: true, prev: 7),
-  ])
+  ..board = Board(
+    period: Period.all,
+    total: 6,
+    myPlace: 5,
+    rows: [
+      _r(1, 'bea', words: 5000),
+      _r(2, 'cal', words: 4000, relation: 'fof', via: 'Bea'),
+      _r(3, 'dan', words: 3000),
+      _r(5, 'ann', words: 900, me: true, prev: 7),
+    ],
+  )
   ..boardStatus = const BoardStatus(moved: 2, place: 5, total: 6);
 
-Future<void> _pump(WidgetTester tester, FakeSocial social) => pumpApp(tester, store: _phone(), auth: FakeAuth(email: 'ann@example.com'), social: social);
+Future<void> _pump(WidgetTester tester, FakeSocial social) => pumpApp(
+  tester,
+  store: _phone(),
+  auth: FakeAuth(email: 'ann@example.com'),
+  social: social,
+);
 
 Future<void> _openFriends(WidgetTester tester) async {
   await tester.tap(find.bySemanticsLabel(RegExp('^Community')));
@@ -44,6 +65,52 @@ Future<void> _tap(WidgetTester tester, String text) async {
 }
 
 void main() {
+  testWidgets('your place opens and replays without another seen write', (tester) async {
+    final s = _social();
+    await _pump(tester, s);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: false);
+    await tester.pump();
+    await _openFriends(tester);
+    await _tap(tester, 'You');
+    expect(find.text('Your place'), findsOneWidget);
+    expect(find.text('Up 2 places since your last visit'), findsOneWidget);
+    await _tap(tester, 'Replay movement');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(s.seenPeriods, ['all']);
+  });
+  testWidgets('drag switches periods and a nonfriend only sees the request action', (tester) async {
+    final s = _social()..people = [const Person(username: 'cal', name: 'Cal W.', streak: 81, wordsInMemory: 9999)];
+    await _pump(tester, s);
+    await _openFriends(tester);
+    await tester.drag(find.text('All time'), const Offset(-250, 0));
+    await tester.pumpAndSettle();
+    expect(s.lastBoardPeriod, Period.month);
+    expect(find.text('Words added this month'), findsOneWidget);
+    await _tap(tester, 'Cal');
+    expect(find.text('9,999'), findsNothing);
+    await _tap(tester, 'Add friend');
+    expect(s.sent, ['cal']);
+    expect(find.text('Request sent'), findsOneWidget);
+  });
+  testWidgets('friend preview shows completed courses and retains the full profile link', (tester) async {
+    final s = _social()
+      ..people = [
+        const Person(
+          username: 'bea',
+          name: 'Bea Jones',
+          relation: Relation.friend,
+          courses: [(course: 'psalm-23', total: 6, learned: 6), (course: 'easter', total: 5, learned: 2)],
+        ),
+      ];
+    await _pump(tester, s);
+    await _openFriends(tester);
+    await _tap(tester, 'Bea');
+    expect(find.text('Psalm 23'), findsOneWidget);
+    expect(find.text('Easter'), findsNothing);
+    expect(find.text('View full profile'), findsOneWidget);
+  });
+
   testWidgets('the Friends tab shows a dot when your place moved', (tester) async {
     await _pump(tester, _social());
     expect(find.bySemanticsLabel('Community. Your place on the leaderboard changed'), findsOneWidget);
@@ -66,14 +133,14 @@ void main() {
     expect(find.text('You'), findsOneWidget);
     expect(find.text('5,000'), findsOneWidget);
     expect(find.text('Bea’s friend'), findsOneWidget);
-    expect(find.text('Words in memory · 6 people · '), findsOneWidget);
+    expect(find.text('Words in memory'), findsOneWidget);
     expect(s.seenPeriods, ['all']);
     // Seen: the dot is gone.
     expect(find.bySemanticsLabel('Community. Your place on the leaderboard changed'), findsNothing);
     await _tap(tester, 'This month');
     expect(s.lastBoardPeriod, Period.month);
     expect(s.seenPeriods, ['all', 'month']);
-    await _tap(tester, 'How it’s counted');
+    await _tap(tester, 'How words are counted');
     expect(find.textContaining('A word counts once you’ve typed or said'), findsOneWidget);
     await _tap(tester, 'Got it');
     expect(find.textContaining('A word counts once you’ve typed or said'), findsNothing);

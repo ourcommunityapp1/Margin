@@ -57,7 +57,9 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
           _outgoing = r.outgoing;
         });
       }
-    } catch (_) {/* requests are a convenience here; their own page says if they fail */}
+    } catch (_) {
+      /* requests are a convenience here; their own page says if they fail */
+    }
   }
 
   /// After a change that may add someone to the board: friends, requests, and the board again.
@@ -105,8 +107,14 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
           KCard.column(
             gap: 14,
             children: [
-              Text('Find friends and keep your progress on every phone', style: serif(22, weight: FontWeight.w600, color: k.ink, height: 1.25)),
-              Text('Sign in to see friends’ streaks and words in memory, and to keep what you’ve learned if you change phones.', style: sans(15, color: k.muted, height: 1.5)),
+              Text(
+                'Find friends and keep your progress on every phone',
+                style: serif(22, weight: FontWeight.w600, color: k.ink, height: 1.25),
+              ),
+              Text(
+                'Sign in to see friends’ streaks and words in memory, and to keep what you’ve learned if you change phones.',
+                style: sans(15, color: k.muted, height: 1.5),
+              ),
               KButton('Sign in', onPressed: () => context.push('/signin?next=/friends&from=friends_tab')),
             ],
           ),
@@ -122,67 +130,100 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
     if (!has) _loadedFor = false;
     final requests = _incoming.length + _outgoing.length;
 
-    return KPage(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            children: [
-              const Expanded(child: KTitle('Community')),
-              if (has)
-                Semantics(
-                  button: true,
-                  label: 'Add a friend',
-                  excludeSemantics: true,
-                  child: Material(
-                    color: k.button,
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: _add,
-                      child: SizedBox(width: 44, height: 44, child: Center(child: KIcon('<path d="M12 5v14M5 12h14"/>', size: 22, color: k.buttonInk, strokeWidth: 2.4))),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xff233e48), Color(0xff17282e), Color(0xff0e1b1e)],
+        ),
+      ),
+      child: KPage(
+        top: 10,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              children: [
+                const Expanded(child: KTitle('Community')),
+                if (has)
+                  Semantics(
+                    button: true,
+                    label: 'Add a friend',
+                    excludeSemantics: true,
+                    child: Material(
+                      color: const Color(0xfff7d19b),
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: _add,
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Center(child: KIcon('<path d="M12 5v14M5 12h14"/>', size: 22, color: const Color(0xff192225), strokeWidth: 2.4)),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
-        ),
-        if (profile.isLoading && !profile.hasValue)
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text('Loading…', style: sans(16, color: k.muted)))
-        else if (profile.hasError)
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text('Couldn’t load. Check your connection.', style: sans(16, color: k.miss)))
-        else if (!has)
-          KCard.column(
-            gap: 14,
-            children: [
-              Text('Memorize with friends. Make a profile to find people and be found.', style: serif(24, color: k.ink, height: 1.2)),
-              Text('Friends see your streak, words in memory, stones and courses. Never your answers. Children are never shown.', style: sans(15, color: k.muted, height: 1.5)),
-              KButton('Make my profile', onPressed: () => context.push('/profile')),
-            ],
-          )
-        else ...[
-          if (_error.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(_error, style: sans(15, color: k.miss))),
-          if (_incoming.isNotEmpty) _RequestLine(r: _incoming.first, busy: _answering, onAnswer: (yes) => _answer(_incoming.first, yes)),
-          CommunityBoard(key: ValueKey(_boardKey), onAddFriend: _add),
-          KCard(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
-            child: Column(
-              children: [
-                _LinkRow(first: true, label: 'Your friends', value: _friends == null ? '' : '${_friends!.length}', semantics: 'Your friends${_friends == null ? '' : ', ${_friends!.length}'}', onTap: () => _open('/friends/list')),
-                if (requests > 0)
-                  _LinkRow(
-                    label: 'Requests',
-                    value: '$requests',
-                    dot: _incoming.isNotEmpty,
-                    semantics: 'Friend requests${_incoming.isNotEmpty ? ', ${_incoming.length} waiting' : ''}',
-                    onTap: () => _open('/friends/requests'),
-                  ),
-                _LinkRow(label: 'Invite someone to Katekize', onTap: _add),
               ],
             ),
           ),
+          if (profile.isLoading && !profile.hasValue)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text('Loading…', style: sans(16, color: k.muted)),
+            )
+          else if (profile.hasError)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text('Couldn’t load. Check your connection.', style: sans(16, color: k.miss)),
+            )
+          else if (!has)
+            KCard.column(
+              gap: 14,
+              children: [
+                Text('Memorize with friends. Make a profile to find people and be found.', style: serif(24, color: k.ink, height: 1.2)),
+                Text(
+                  'Friends see your streak, words in memory, stones and courses. Never your answers. Children are never shown.',
+                  style: sans(15, color: k.muted, height: 1.5),
+                ),
+                KButton('Make my profile', onPressed: () => context.push('/profile')),
+              ],
+            )
+          else ...[
+            if (_error.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(_error, style: sans(15, color: k.miss)),
+              ),
+            if (_incoming.isNotEmpty) _RequestLine(r: _incoming.first, busy: _answering, onAnswer: (yes) => _answer(_incoming.first, yes)),
+            CommunityBoard(refresh: _boardKey, onAddFriend: _add),
+            KCard(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
+              child: Column(
+                children: [
+                  _LinkRow(
+                    first: true,
+                    label: 'Your friends',
+                    value: _friends == null ? '' : '${_friends!.length}',
+                    semantics: 'Your friends${_friends == null ? '' : ', ${_friends!.length}'}',
+                    onTap: () => _open('/friends/list'),
+                  ),
+                  if (requests > 0)
+                    _LinkRow(
+                      label: 'Requests',
+                      value: '$requests',
+                      dot: _incoming.isNotEmpty,
+                      semantics: 'Friend requests${_incoming.isNotEmpty ? ', ${_incoming.length} waiting' : ''}',
+                      onTap: () => _open('/friends/requests'),
+                    ),
+                  _LinkRow(label: 'Invite someone to Katekize', onTap: _add),
+                ],
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -203,18 +244,36 @@ class _RequestLine extends StatelessWidget {
       explicitChildNodes: true,
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-        decoration: BoxDecoration(color: k.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: boardGold.withValues(alpha: 0.55))),
+        decoration: BoxDecoration(
+          color: k.card,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: boardGold.withValues(alpha: 0.55)),
+        ),
         child: Row(
           children: [
-            KAvatar(r.name, size: 36),
+            Monogram(r.name),
             const SizedBox(width: 12),
             Expanded(
               child: Text.rich(
-                TextSpan(children: [TextSpan(text: r.name, style: sans(15, weight: FontWeight.w700, color: k.ink)), const TextSpan(text: ' wants to be friends')]),
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: r.name,
+                      style: sans(15, weight: FontWeight.w700, color: k.ink),
+                    ),
+                    const TextSpan(text: ' wants to be friends'),
+                  ],
+                ),
                 style: sans(15, color: k.ink, height: 1.3),
               ),
             ),
-            TextButton(onPressed: busy ? null : () => onAnswer(false), child: Text('Not now', style: sans(14, weight: FontWeight.w600, color: k.muted))),
+            TextButton(
+              onPressed: busy ? null : () => onAnswer(false),
+              child: Text(
+                'Not now',
+                style: sans(14, weight: FontWeight.w600, color: k.muted),
+              ),
+            ),
             SmallButton('Accept', onPressed: busy ? null : () => onAnswer(true)),
           ],
         ),
@@ -244,13 +303,26 @@ class _LinkRow extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (dot) Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 8), decoration: const BoxDecoration(color: boardGold, shape: BoxShape.circle)),
-            if (value.isNotEmpty) Text(value, style: sans(16, weight: FontWeight.w600, color: k.muted)),
+            if (dot)
+              Container(
+                width: 8,
+                height: 8,
+                margin: const EdgeInsets.only(right: 8),
+                decoration: const BoxDecoration(color: boardGold, shape: BoxShape.circle),
+              ),
+            if (value.isNotEmpty)
+              Text(
+                value,
+                style: sans(16, weight: FontWeight.w600, color: k.muted),
+              ),
             const SizedBox(width: 6),
             KIcon('<path d="M9 6l6 6-6 6"/>', size: 16, color: k.muted, strokeWidth: 2.2),
           ],
         ),
-        child: Text(label, style: sans(16, weight: FontWeight.w600, color: k.ink)),
+        child: Text(
+          label,
+          style: sans(16, weight: FontWeight.w600, color: k.ink),
+        ),
       ),
     );
   }
