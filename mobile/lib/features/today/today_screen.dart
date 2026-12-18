@@ -32,6 +32,7 @@ import '../window/glass_window.dart';
 import '../window/light.dart';
 import 'photo_circle.dart';
 import 'today_pull.dart';
+import 'today_glass.dart';
 import '../../platform/haptics.dart';
 import '../onboarding/keep_card.dart';
 import 'today_banners.dart' show KeepWarning;
@@ -57,6 +58,13 @@ const _dark = Color(0xFF15181B);
 const _sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>';
 const _moon = '<path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>';
 
+Photo _skyPhoto(String period) => switch (period) {
+  'dawn' => dawnPhotos[4],
+  'day' => dawnPhotos[6],
+  'dusk' => dawnPhotos[3],
+  _ => duskPhotos[2],
+};
+
 /// The sky follows the clock independently of which activity is due.
 class _Sky extends StatelessWidget {
   const _Sky(this.period, this.scroll);
@@ -65,12 +73,7 @@ class _Sky extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final photo = switch (period) {
-      'dawn' => dawnPhotos[4],
-      'day' => dawnPhotos[6],
-      'dusk' => dawnPhotos[3],
-      _ => duskPhotos[2],
-    };
+    final photo = _skyPhoto(period);
     return ColoredBox(
       color: KColors.frame,
       child: Align(
@@ -571,7 +574,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
       }
     }
 
-    final Widget big = switch (hero) {
+    final _HeroBlock big = switch (hero) {
       _Hero.rise => _HeroBlock(
         art: FittedBox(child: PhotoCircle(photo: dawn, night: false)),
         eyebrow: 'WHEN YOU RISE',
@@ -773,7 +776,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
                                   offset: Offset(0, 8 * (1 - value)),
                                   child: Opacity(opacity: .7 + .3 * value, child: child),
                                 ),
-                                child: big,
+                                child: TodayGlass(
+                                  photo: big.onStart == null ? null : _skyPhoto(period).file,
+                                  pull: _motion.offset,
+                                  night: big.night,
+                                  child: big,
+                                ),
                               ),
                             ),
                     ),
@@ -1012,17 +1020,8 @@ class _HeroBlock extends StatelessWidget {
       ],
     );
     final picture = art == null ? null : SizedBox.square(dimension: 106, child: Center(child: art));
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: const Color(0x26FFFFFF)),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: night ? const [Color(0xFF2B344E), Color(0xFF192235)] : const [Color(0xFF29353E), Color(0xFF1A252E)],
-        ),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(21, 15, 21, 19),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

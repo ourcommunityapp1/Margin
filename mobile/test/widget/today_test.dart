@@ -12,6 +12,7 @@ import 'package:katekize/engine/models.dart' show iso;
 import 'package:katekize/engine/progress.dart';
 import 'package:katekize/engine/types.dart';
 import 'package:katekize/state/household.dart';
+import 'package:katekize/features/today/today_glass.dart';
 import 'package:katekize/features/today/today_screen.dart' show heroRefs, refList;
 
 import '../engine/content_loader.dart';
@@ -166,11 +167,27 @@ void main() {
     expect(sky, findsNothing);
   });
 
+  testWidgets('high contrast keeps the primary action in place on a solid surface', (tester) async {
+    await pumpApp(tester, store: _phone((day) => null));
+    final card = find.byType(TodayGlass);
+    final button = find.textContaining('Begin · ');
+    final original = tester.getRect(button);
+    expect(tester.widget<TodayGlass>(card).photo, isNotNull);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true, highContrast: true);
+    await tester.pumpAndSettle();
+    final surface = find.descendant(of: card, matching: find.byType(DecoratedBox)).first;
+    final decoration = tester.widget<DecoratedBox>(surface).decoration as BoxDecoration;
+    expect(decoration.gradient!.colors.every((color) => color.a == 1), isTrue);
+    expect(tester.getRect(button), original);
+    expect(button.hitTestable(), findsOneWidget);
+  });
+
   testWidgets('a finished day says so, with the minutes, and offers nothing more to start', (tester) async {
     final at = iso(DateTime(2026, 11, 24, 12));
     final store = _phone((day) => Today(day, cards: const [DayCard('c1', 'lesson', 'first-verses', 6)], sessions: [DaySession('s1', at, 400, 'first-verses', 'lesson', 'c1')]));
     await pumpApp(tester, store: store);
     expect(find.text('Done for today'), findsOneWidget);
+    expect(tester.widget<TodayGlass>(find.byType(TodayGlass)).photo, isNull);
     expect(find.text('7 minutes'), findsOneWidget);
     expect(find.textContaining('Begin'), findsNothing);
     // The finished lesson is a dim row under "Done", with a tick where the minutes were.

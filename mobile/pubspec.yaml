@@ -68,6 +68,8 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  shaders:
+    - shaders/today_glass.frag
   uses-material-design: true
 
   assets:
