@@ -52,7 +52,7 @@ void main() {
     expect(refList([psalm.first, psalm[2]]), 'Psalm 23:1, Psalm 23:3');
   });
 
-  testWidgets('a short Today follows drags in either direction and springs home without changing the plan', (tester) async {
+  testWidgets('a short Today responds to long swipes in either direction without changing the plan', (tester) async {
     final store = _phone((day) => null);
     await pumpApp(tester, store: store);
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures();
@@ -71,7 +71,7 @@ void main() {
       await tester.pump();
       await drag.moveBy(Offset(0, direction * 10));
       await tester.pump();
-      expect((tester.getCenter(button).dy - home.dy) * direction, greaterThan(10));
+      expect((tester.getCenter(button).dy - home.dy) * direction, inInclusiveRange(3, 12));
       await drag.up();
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
@@ -82,7 +82,7 @@ void main() {
     expect(store.read(progressKey), saved);
   });
 
-  testWidgets('the touched slice leads, the date stays pinned, and neighboring rows catch up on hold', (tester) async {
+  testWidgets('small drags stay still and a large swipe moves the rows together with no rebound', (tester) async {
     await pumpApp(tester, store: _phone((day) => null, learned: 2));
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures();
     await tester.pump();
@@ -97,21 +97,27 @@ void main() {
       final drag = await tester.startGesture(tester.getCenter(fields[index]));
       await drag.moveBy(const Offset(0, 30));
       await tester.pump();
-      await drag.moveBy(const Offset(0, 110));
-      await tester.pump(const Duration(milliseconds: 16));
+      await drag.moveBy(const Offset(0, 34));
+      await tester.pump();
+      expect(shift(0), closeTo(0, .1));
+      expect(shift(2), closeTo(0, .1));
+      await drag.moveBy(const Offset(0, 220));
+      await tester.pump();
       expect(tester.getCenter(title).dy, closeTo(date.dy, .1));
-      expect(shift(index), greaterThan(shift(1) + 2));
-      expect(shift(1), greaterThan(shift(2 - index) + 2));
-      expect(shift(2 - index), greaterThan(0));
-      final initialGap = shift(index) - shift(2 - index);
+      expect(shift(0), closeTo(12, .1));
+      expect(shift(1), closeTo(9.36, .1));
+      expect(shift(2), closeTo(shift(1), .1));
       await tester.pump(const Duration(milliseconds: 450));
-      expect(shift(index) - shift(2 - index), inExclusiveRange(1, initialGap));
+      expect(shift(0), closeTo(12, .1));
       await drag.up();
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 55));
-      expect(tester.getCenter(title).dy, closeTo(date.dy, .1));
-      await tester.pump(const Duration(seconds: 1));
-      expect(shift(index), closeTo(0, .5));
+      var previous = shift(0);
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(shift(0), inInclusiveRange(0, previous));
+        previous = shift(0);
+      }
+      expect(shift(0), closeTo(0, .1));
     }
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
     await tester.pumpAndSettle();

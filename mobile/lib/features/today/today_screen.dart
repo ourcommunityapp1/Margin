@@ -60,7 +60,7 @@ const _moon = '<path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>';
 /// The sky follows the clock independently of which activity is due.
 class _Sky extends StatelessWidget {
   const _Sky(this.period, this.scroll);
-  final ScrollController scroll;
+  final Animation<double> scroll;
   final String period;
 
   @override
@@ -108,7 +108,7 @@ class _Sky extends StatelessWidget {
 class _SkyMotion extends StatefulWidget {
   const _SkyMotion({required this.period, required this.scroll, required this.child});
   final String period;
-  final ScrollController scroll;
+  final Animation<double> scroll;
   final Widget child;
 
   @override
@@ -249,8 +249,8 @@ class _SkyMotionState extends State<_SkyMotion> with WidgetsBindingObserver {
                 ),
               ),
               builder: (context, child) {
-                final offset = widget.scroll.hasClients ? widget.scroll.offset : 0.0;
-                final pull = -offset / (100 + offset.abs());
+                final offset = widget.scroll.value;
+                final pull = offset / 36;
                 final phase =
                     (_phase.value * speed +
                         (near
@@ -276,7 +276,7 @@ class TodayScreen extends ConsumerStatefulWidget {
   ConsumerState<TodayScreen> createState() => _TodayScreenState();
 }
 
-class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingObserver, TickerProviderStateMixin {
+class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   late final _motion = TodayPull(this);
   static DateTime? _viewedAt;
   // The day changes at 4 am. Today redraws (and so plans the new day) when it does, with the app open, and when the app comes
@@ -696,61 +696,51 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
     final emptyPlan = h.plan != null && (h.plan!.verses.isEmpty) && started.isEmpty;
     const shadow = [Shadow(blurRadius: 9, offset: Offset(0, 2), color: Color(0xAA12161C))];
     final still = MediaQuery.disableAnimationsOf(context);
-    final last = upcoming.length + doneRows.length + (doneRows.isEmpty ? 0 : 1);
-    Widget slice(int index, Widget child) => still ? child : _motion.slice(index, child);
     return Stack(
       fit: StackFit.expand,
       children: [
-        Positioned.fill(child: _Sky(period, _motion.scroll)),
-        // A sliver viewport preserves the pull when the content relayouts mid-drag.
-        Listener(
-          onPointerDown: (e) => _motion.begin(e, last),
+        Positioned.fill(child: _Sky(period, _motion.offset)),
+        NotificationListener<ScrollNotification>(
+          onNotification: still ? null : _motion.onScroll,
           child: CustomScrollView(
-            controller: _motion.scroll,
-            physics: still ? const ClampingScrollPhysics() : const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+            scrollBehavior: ScrollConfiguration.of(context).copyWith(overscroll: false),
+            physics: still ? const ClampingScrollPhysics() : const ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
             slivers: [
               SliverToBoxAdapter(
                 child: KPage(
                   scroll: false,
                   top: 14,
                   children: [
-                    slice(
-                      -2,
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Row(
-                          children: [
-                            KIcon(period == 'night' ? _moon : _sun, color: _ink),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                '${_weekday(local)}, ${monthsLong[local.month - 1]} ${local.day}',
-                                style: sans(15, weight: FontWeight.w600, color: _ink).copyWith(shadows: shadow),
-                              ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Row(
+                        children: [
+                          KIcon(period == 'night' ? _moon : _sun, color: _ink),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              '${_weekday(local)}, ${monthsLong[local.month - 1]} ${local.day}',
+                              style: sans(15, weight: FontWeight.w600, color: _ink).copyWith(shadows: shadow),
                             ),
-                            KInitial(me.initial, label: 'You: ${me.name}, settings and family', onTap: () => context.push('/you')),
-                          ],
-                        ),
-                      ),
-                    ),
-                    slice(
-                      -1,
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            '$hello,\n${me.firstName}.',
-                            style: serif(38, weight: FontWeight.w500, color: _ink, height: 1.1).copyWith(letterSpacing: -1, shadows: shadow),
                           ),
+                          KInitial(me.initial, label: 'You: ${me.name}, settings and family', onTap: () => context.push('/you')),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          '$hello,\n${me.firstName}.',
+                          style: serif(38, weight: FontWeight.w500, color: _ink, height: 1.1).copyWith(letterSpacing: -1, shadows: shadow),
                         ),
                       ),
                     ),
-                    if (warning != null) slice(0, KeepWarning(warning)),
-                    if (keepCard != null) slice(0, keepCard),
+                    if (warning != null) KeepWarning(warning),
+                    if (keepCard != null) keepCard,
                     // Everything taken out of the plan: nothing for Today to fill (progress in removed courses is kept).
-                    slice(
-                      0,
+                    _motion.move(
                       emptyPlan
                           ? KCard.column(
                               gap: 12,
@@ -788,13 +778,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
                             ),
                     ),
                     if (!emptyPlan && (upcoming.isNotEmpty || doneRows.isNotEmpty))
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final (i, u) in upcoming.indexed) slice(i + 1, _RowView(row: u, line: i < upcoming.length - 1)),
-                          if (doneRows.isNotEmpty) slice(upcoming.length + 1, const _Divider('Done')),
-                          for (final (i, d) in doneRows.indexed) slice(upcoming.length + 2 + i, _RowView(row: d, line: i < doneRows.length - 1, done: true)),
-                        ],
+                      _motion.move(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (i, u) in upcoming.indexed) _RowView(row: u, line: i < upcoming.length - 1),
+                            if (doneRows.isNotEmpty) const _Divider('Done'),
+                            for (final (i, d) in doneRows.indexed) _RowView(row: d, line: i < doneRows.length - 1, done: true),
+                          ],
+                        ),
+                        amount: .78,
                       ),
                   ],
                 ),
