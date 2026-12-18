@@ -14,7 +14,7 @@ import 'package:katekize/state/household.dart';
 import 'fakes.dart';
 
 void main() {
-  testWidgets('progress after a finished lesson: the day is kept, the course is listed, stones are counted', (tester) async {
+  testWidgets('Progress separates course learning from memorization and hides medals', (tester) async {
     await pumpApp(tester); // loads the content
     final item = getItem('wsc-1')!;
     final unit = lesson.unitsFor(item, Track.adult).first;
@@ -29,32 +29,34 @@ void main() {
       keepRules: (tz: null),
     );
     final h = setPlan(addMember(emptyHousehold(), 'Ann', Track.adult, 'me', now), const Plan(course: 'westminster-shorter', minutes: 15));
-    final store = MemoryStore({householdKey: householdToJson(h), progressKey: jsonEncode({'me': p.toJson()})});
+    final store = MemoryStore({
+      householdKey: householdToJson(h),
+      progressKey: jsonEncode({'me': p.toJson()}),
+    });
     await tester.pumpWidget(const SizedBox());
     await pumpApp(tester, store: store);
 
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
-    expect(find.text('WORDS IN YOUR MEMORY'), findsOneWidget);
-    // The ring row: verses, catechism answers, minutes this week, the day streak.
-    for (final label in ['Verses', 'Catechism', 'Min this week', 'Day streak']) {
-      expect(find.text(label), findsOneWidget, reason: 'the $label ring');
+    for (final title in ['Verses memorized', 'Catechism answers memorized', 'Time in the Word', 'Verse paintings', 'Westminster Shorter Catechism']) {
+      expect(find.text(title, findRichText: true), findsOneWidget);
     }
-    // Hidden for now, as on the website: the hero's sentences, the folds, days kept, awards.
-    expect(find.text('Your first words are coming'), findsNothing);
-    expect(find.textContaining('How a word gets into your memory'), findsNothing);
-    expect(find.textContaining('day by day'), findsNothing);
-    expect(find.text('Awards'), findsNothing);
-    expect(find.text('Growing'), findsNothing, reason: 'no chart before any words count');
-    // The course she began is listed with how far she has got.
-    await tester.ensureVisible(find.text('Westminster Shorter Catechism'));
+    for (final title in ['Awards', 'Levels', 'Familiar', 'Silver', 'Gold', 'Expert']) {
+      expect(find.text(title), findsNothing);
+    }
+    await tester.tap(find.text('See more'));
     await tester.pumpAndSettle();
-    expect(find.text('Westminster Shorter Catechism'), findsOneWidget);
-    expect(find.textContaining('1 of 107 learned'), findsOneWidget);
-    // The levels card names every level.
-    for (final name in ['Familiar', 'Recalled', 'Memorized', 'Proficient', 'Expert']) {
-      await tester.ensureVisible(find.text(name).last);
-      expect(find.text(name), findsWidgets);
-    }
+    expect(find.text('Current streak'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    final course = find.text('Westminster Shorter Catechism');
+    await tester.ensureVisible(course);
+    await tester.pumpAndSettle();
+    await tester.tap(course);
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 107 learned'), findsOneWidget);
+    await tester.tap(find.text('Replay lighting'));
+    await tester.pumpAndSettle();
+    expect(find.text('In progress'), findsOneWidget);
   });
 }
