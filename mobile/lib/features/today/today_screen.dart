@@ -4,6 +4,7 @@
 // The plan is made once a day (engine/dayplan.dart). See docs/memory/ADR-002.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -57,7 +58,8 @@ const _moon = '<path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>';
 
 /// The sky follows the clock independently of which activity is due.
 class _Sky extends StatelessWidget {
-  const _Sky(this.period);
+  const _Sky(this.period, this.scroll);
+  final ScrollController scroll;
   final String period;
 
   @override
@@ -78,7 +80,10 @@ class _Sky extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(photo.file, fit: BoxFit.cover, excludeFromSemantics: true),
+              _SkyMotion(
+                scroll: scroll,
+                child: Image.asset(photo.file, fit: BoxFit.cover, excludeFromSemantics: true),
+              ),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -97,6 +102,82 @@ class _Sky extends StatelessWidget {
   }
 }
 
+/// Keep the light moving behind the fixed contrast gradient. Only the photo
+/// transforms, so the daily plan stays still until the reader drags it.
+class _SkyMotion extends StatefulWidget {
+  const _SkyMotion({required this.scroll, required this.child});
+  final ScrollController scroll;
+  final Widget child;
+
+  @override
+  State<_SkyMotion> createState() => _SkyMotionState();
+}
+
+class _SkyMotionState extends State<_SkyMotion> with WidgetsBindingObserver {
+  final _elapsed = Stopwatch();
+  final _phase = ValueNotifier<double>(0);
+  Timer? _timer;
+  bool _enabled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _enabled = TickerMode.valuesOf(context).enabled && !MediaQuery.disableAnimationsOf(context);
+    _sync(WidgetsBinding.instance.lifecycleState);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _sync(state);
+
+  void _sync(AppLifecycleState? state) {
+    if (!_enabled || (state != null && state != AppLifecycleState.resumed)) {
+      _timer?.cancel();
+      _timer = null;
+      _elapsed.stop();
+    } else if (_timer == null) {
+      _elapsed.start();
+      // Subpixel steps at idle. Drag feedback still updates every scroll frame.
+      _timer = Timer.periodic(const Duration(milliseconds: 83), (_) {
+        _phase.value = _elapsed.elapsedMilliseconds * 2 * math.pi / 36000;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _timer?.cancel();
+    _phase.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
+    return ClipRect(
+      child: AnimatedBuilder(
+        animation: Listenable.merge([widget.scroll, _phase]),
+        child: RepaintBoundary(child: widget.child),
+        builder: (context, child) {
+          final offset = widget.scroll.hasClients ? widget.scroll.offset : 0.0;
+          final pull = -offset / (100 + offset.abs());
+          final phase = _phase.value;
+          return FractionalTranslation(
+            translation: Offset(.03 * math.sin(phase), .03 * pull + .007 * math.cos(phase)),
+            child: Transform.scale(scale: 1.10 + .035 * math.max(0, pull), child: child),
+          );
+        },
+      ),
+    );
+  }
+}
+
 class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
@@ -105,6 +186,7 @@ class TodayScreen extends ConsumerStatefulWidget {
 }
 
 class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingObserver {
+  final _scroll = ScrollController();
   static DateTime? _viewedAt;
   // The day changes at 4 am. Today redraws (and so plans the new day) when it does, with the app open, and when the app comes
   // back after the day has changed.
@@ -131,6 +213,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
 
   @override
   void dispose() {
+    _scroll.dispose();
     _tick?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -522,85 +605,96 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with WidgetsBindingOb
     final emptyPlan = h.plan != null && (h.plan!.verses.isEmpty) && started.isEmpty;
     const shadow = [Shadow(blurRadius: 9, offset: Offset(0, 2), color: Color(0xAA12161C))];
     return Stack(
+      fit: StackFit.expand,
       children: [
-        Positioned.fill(child: _Sky(period)),
-        KPage(
-          top: 14,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Row(
+        Positioned.fill(child: _Sky(period, _scroll)),
+        // A sliver viewport preserves the pull when the content relayouts mid-drag.
+        CustomScrollView(
+          controller: _scroll,
+          physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+          slivers: [
+            SliverToBoxAdapter(
+              child: KPage(
+                scroll: false,
+                top: 14,
                 children: [
-                  KIcon(period == 'night' ? _moon : _sun, color: _ink),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '${_weekday(local)}, ${monthsLong[local.month - 1]} ${local.day}',
-                      style: sans(15, weight: FontWeight.w600, color: _ink).copyWith(shadows: shadow),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Row(
+                      children: [
+                        KIcon(period == 'night' ? _moon : _sun, color: _ink),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${_weekday(local)}, ${monthsLong[local.month - 1]} ${local.day}',
+                            style: sans(15, weight: FontWeight.w600, color: _ink).copyWith(shadows: shadow),
+                          ),
+                        ),
+                        KInitial(me.initial, label: 'You: ${me.name}, settings and family', onTap: () => context.push('/you')),
+                      ],
                     ),
                   ),
-                  KInitial(me.initial, label: 'You: ${me.name}, settings and family', onTap: () => context.push('/you')),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        '$hello,\n${me.firstName}.',
+                        style: serif(38, weight: FontWeight.w500, color: _ink, height: 1.1).copyWith(letterSpacing: -1, shadows: shadow),
+                      ),
+                    ),
+                  ),
+                  if (warning != null) KeepWarning(warning),
+                  ?keepCard,
+                  // Everything taken out of the plan: nothing for Today to fill (progress in removed courses is kept).
+                  if (emptyPlan)
+                    KCard.column(
+                      gap: 12,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            'Your plan is empty',
+                            textAlign: TextAlign.center,
+                            style: serif(24, weight: FontWeight.w500, color: k.ink),
+                          ),
+                        ),
+                        Text(
+                          'Add a course and Today will fill with its lessons and reviews. Your progress in the courses you removed is kept.',
+                          textAlign: TextAlign.center,
+                          style: sans(15, color: k.muted, height: 1.5),
+                        ),
+                        KButton('Add a course', onPressed: () => context.go('/courses')),
+                      ],
+                    )
+                  else
+                    Semantics(
+                      container: true,
+                      label: 'Now',
+                      child: TweenAnimationBuilder<double>(
+                        key: ValueKey((hero, first?.state.card.id)),
+                        tween: Tween(begin: 0, end: 1),
+                        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 280),
+                        curve: Curves.easeOutCubic,
+                        builder: (_, value, child) => Transform.translate(
+                          offset: Offset(0, 8 * (1 - value)),
+                          child: Opacity(opacity: .7 + .3 * value, child: child),
+                        ),
+                        child: big,
+                      ),
+                    ),
+                  if (!emptyPlan && (upcoming.isNotEmpty || doneRows.isNotEmpty))
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, u) in upcoming.indexed) _RowView(row: u, line: i < upcoming.length - 1),
+                        if (doneRows.isNotEmpty) const _Divider('Done'),
+                        for (final (i, d) in doneRows.indexed) _RowView(row: d, line: i < doneRows.length - 1, done: true),
+                      ],
+                    ),
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
-              child: Semantics(
-                header: true,
-                child: Text(
-                  '$hello,\n${me.firstName}.',
-                  style: serif(38, weight: FontWeight.w500, color: _ink, height: 1.1).copyWith(letterSpacing: -1, shadows: shadow),
-                ),
-              ),
-            ),
-            if (warning != null) KeepWarning(warning),
-            ?keepCard,
-            // Everything taken out of the plan: nothing for Today to fill (progress in removed courses is kept).
-            if (emptyPlan)
-              KCard.column(
-                gap: 12,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      'Your plan is empty',
-                      textAlign: TextAlign.center,
-                      style: serif(24, weight: FontWeight.w500, color: k.ink),
-                    ),
-                  ),
-                  Text(
-                    'Add a course and Today will fill with its lessons and reviews. Your progress in the courses you removed is kept.',
-                    textAlign: TextAlign.center,
-                    style: sans(15, color: k.muted, height: 1.5),
-                  ),
-                  KButton('Add a course', onPressed: () => context.go('/courses')),
-                ],
-              )
-            else
-              Semantics(
-                container: true,
-                label: 'Now',
-                child: TweenAnimationBuilder<double>(
-                  key: ValueKey((hero, first?.state.card.id)),
-                  tween: Tween(begin: 0, end: 1),
-                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 280),
-                  curve: Curves.easeOutCubic,
-                  builder: (_, value, child) => Transform.translate(
-                    offset: Offset(0, 8 * (1 - value)),
-                    child: Opacity(opacity: .7 + .3 * value, child: child),
-                  ),
-                  child: big,
-                ),
-              ),
-            if (!emptyPlan && (upcoming.isNotEmpty || doneRows.isNotEmpty))
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, u) in upcoming.indexed) _RowView(row: u, line: i < upcoming.length - 1),
-                  if (doneRows.isNotEmpty) const _Divider('Done'),
-                  for (final (i, d) in doneRows.indexed) _RowView(row: d, line: i < doneRows.length - 1, done: true),
-                ],
-              ),
           ],
         ),
       ],

@@ -52,6 +52,50 @@ void main() {
     expect(refList([psalm.first, psalm[2]]), 'Psalm 23:1, Psalm 23:3');
   });
 
+  testWidgets('a short Today follows drags in either direction and springs home without changing the plan', (tester) async {
+    final store = _phone((day) => null);
+    await pumpApp(tester, store: store);
+    final saved = store.read(progressKey);
+    final button = find.textContaining('Begin · ');
+    final home = tester.getCenter(button);
+    final scroll = tester.state<ScrollableState>(find.ancestor(of: button, matching: find.byType(Scrollable)).first);
+    expect(scroll.position.maxScrollExtent, 0);
+    for (final direction in [1, -1]) {
+      final drag = await tester.startGesture(const Offset(200, 610));
+      await drag.moveBy(Offset(0, direction * 30));
+      await tester.pump();
+      await drag.moveBy(Offset(0, direction * 100));
+      await tester.pump();
+      await drag.moveBy(Offset(0, direction * 10));
+      await tester.pump();
+      expect((tester.getCenter(button).dy - home.dy) * direction, greaterThan(10));
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(button).dy, closeTo(home.dy, .5));
+    }
+    expect(store.read(progressKey), saved);
+  });
+
+  testWidgets('Today sky moves separately on drag and respects changes to Reduce Motion', (tester) async {
+    await pumpApp(tester, store: _phone((day) => null));
+    final sky = find.byWidgetPredicate((w) => w is FractionalTranslation && w.child is Transform);
+    expect(sky, findsNothing);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures();
+    await tester.pump();
+    Offset translation() => tester.widget<FractionalTranslation>(sky).translation;
+    final initial = translation();
+    final drag = await tester.startGesture(const Offset(200, 560));
+    await drag.moveBy(const Offset(0, 40));
+    await tester.pump();
+    await drag.moveBy(const Offset(0, 110));
+    await tester.pump();
+    expect(translation().dy, greaterThan(initial.dy));
+    await drag.up();
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pumpAndSettle();
+    expect(sky, findsNothing);
+  });
+
   testWidgets('a finished day says so, with the minutes, and offers nothing more to start', (tester) async {
     final at = iso(DateTime(2026, 11, 24, 12));
     final store = _phone((day) => Today(day, cards: const [DayCard('c1', 'lesson', 'first-verses', 6)], sessions: [DaySession('s1', at, 400, 'first-verses', 'lesson', 'c1')]));
