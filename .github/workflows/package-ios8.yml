@@ -1,0 +1,56 @@
+name: Verify and package Katekize 1.2.0 (8)
+on:
+  push:
+    branches: [codex/katekize-package-ios-8]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 8e3dfd0dbe76583f069c6cb9212f2ba574d785b9
+          persist-credentials: false
+          path: source
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+          path: packaging
+      - name: Retrieve the unsigned archive from this repository
+        uses: actions/download-artifact@v6
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50189775099
+          artifact-ids: 17180370586
+          merge-multiple: true
+          path: source
+      - name: Check bundle identity, executable, paintings, Scripture and upload settings
+        working-directory: source
+        run: python3 ../packaging/.github/scripts/package-ios8.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Katekize-build-8-verified
+          path: source/Katekize-build-8.zip
+          if-no-files-found: error
+          retention-days: 7
+  stage:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: Katekize-build-8-verified
+      - name: Stage the verified download for the release Mac in a draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create katekize-ios-1.2.0-8 --draft --target 8e3dfd0dbe76583f069c6cb9212f2ba574d785b9 --title 'Katekize iOS 1.2.0 (8) · for Apple signing' --notes 'Unsigned iPhone archive with the Progress redesign. Unzip on the release Mac and sign in Xcode for TestFlight. Build from Actions run 50189775099. Mixpanel is disabled.' Katekize-build-8.zip
