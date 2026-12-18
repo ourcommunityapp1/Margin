@@ -71,6 +71,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/paintings/
     - assets/content/content.json
     - assets/content/notes.json
     - assets/images/

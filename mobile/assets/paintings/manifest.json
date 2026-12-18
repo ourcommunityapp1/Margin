@@ -1,0 +1,718 @@
+{
+  "version": 1,
+  "translation": "NASB 2020",
+  "collections": [
+    "First Verses",
+    "Psalm 23",
+    "The Lord’s Prayer",
+    "The Shema and the Blessing",
+    "Fear, Worry and Peace",
+    "Christmas"
+  ],
+  "courses": {
+    "fv-1": "First Verses",
+    "fv-3": "First Verses",
+    "fv-4": "First Verses",
+    "fv-5": "First Verses",
+    "fv-6": "First Verses",
+    "lp-3": "The Lord’s Prayer",
+    "fw-1": "Fear, Worry and Peace",
+    "fw-2": "Fear, Worry and Peace",
+    "fw-3": "Fear, Worry and Peace",
+    "fw-4": "Fear, Worry and Peace",
+    "fw-5": "Fear, Worry and Peace",
+    "fw-6": "Fear, Worry and Peace",
+    "lp-1": "The Lord’s Prayer",
+    "lp-2": "The Lord’s Prayer",
+    "lp-4": "The Lord’s Prayer",
+    "lp-5": "The Lord’s Prayer",
+    "ps23-1": "Psalm 23",
+    "fv-2": "First Verses",
+    "ps23-2": "Psalm 23",
+    "ps23-3": "Psalm 23",
+    "ps23-4": "Psalm 23",
+    "ps23-5": "Psalm 23",
+    "ps23-6": "Psalm 23",
+    "shm-1": "The Shema and the Blessing",
+    "shm-2": "The Shema and the Blessing",
+    "shm-3": "The Shema and the Blessing",
+    "shm-4": "The Shema and the Blessing",
+    "shm-5": "The Shema and the Blessing",
+    "xm-3": "Christmas",
+    "xm-1": "Christmas",
+    "xm-2": "Christmas",
+    "xm-4": "Christmas",
+    "xm-5": "Christmas",
+    "xm-6": "Christmas"
+  },
+  "paintings": [
+    {
+      "id": "ps23-2",
+      "reference": "Psalm 23:2",
+      "lessonReference": "Psalm 23:2",
+      "excerpt": "He leads me beside quiet waters.",
+      "itemIds": [
+        "ps23-2"
+      ],
+      "courses": [
+        "Psalm 23"
+      ],
+      "medium": "Cobalt glaze · Ceramic scrollwork",
+      "asset": "assets/paintings/ps23-2.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "fw-1",
+      "reference": "Psalm 56:3",
+      "lessonReference": "Psalm 56:3",
+      "excerpt": "When I am afraid, I will put my trust in You.",
+      "itemIds": [
+        "fw-1"
+      ],
+      "courses": [
+        "Fear, Worry and Peace"
+      ],
+      "medium": "Dutch seascape · Ebonized wood",
+      "asset": "assets/paintings/fw-1.webp",
+      "width": 1122,
+      "height": 700
+    },
+    {
+      "id": "shm-2",
+      "reference": "Deuteronomy 6:5",
+      "lessonReference": "Deuteronomy 6:5",
+      "excerpt": "with all your heart and with all your soul and with all your strength",
+      "itemIds": [
+        "shm-2"
+      ],
+      "courses": [
+        "The Shema and the Blessing"
+      ],
+      "medium": "Folk embroidery · Milk paint",
+      "asset": "assets/paintings/shm-2.webp",
+      "width": 1122,
+      "height": 700
+    },
+    {
+      "id": "fv-1",
+      "reference": "Genesis 1:1",
+      "lessonReference": "Genesis 1:1",
+      "excerpt": "In the beginning God created the heavens and the earth.",
+      "itemIds": [
+        "fv-1"
+      ],
+      "courses": [
+        "First Verses"
+      ],
+      "medium": "Celestial engraving · Midnight lacquer",
+      "asset": "assets/paintings/fv-1.webp",
+      "width": 1122,
+      "height": 646
+    },
+    {
+      "id": "ps23-3",
+      "reference": "Psalm 23:3",
+      "lessonReference": "Psalm 23:3",
+      "excerpt": "He restores my soul",
+      "itemIds": [
+        "ps23-3"
+      ],
+      "courses": [
+        "Psalm 23"
+      ],
+      "medium": "Art Nouveau · Patinated copper",
+      "asset": "assets/paintings/ps23-3.webp",
+      "width": 1122,
+      "height": 695
+    },
+    {
+      "id": "lp-3",
+      "reference": "Matthew 6:11",
+      "lessonReference": "Matthew 6:11",
+      "excerpt": "Give us this day our daily bread.",
+      "itemIds": [
+        "lp-3"
+      ],
+      "courses": [
+        "The Lord’s Prayer"
+      ],
+      "medium": "Harvest linocut · Carved wheat",
+      "asset": "assets/paintings/lp-3.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "fv-6",
+      "reference": "Psalm 119:11",
+      "lessonReference": "Psalm 119:11",
+      "excerpt": "I have treasured Your word in my heart",
+      "itemIds": [
+        "fv-6"
+      ],
+      "courses": [
+        "First Verses"
+      ],
+      "medium": "Candlelit still life · Tooled leather",
+      "asset": "assets/paintings/fv-6.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "fw-3",
+      "reference": "Psalm 4:8",
+      "lessonReference": "Psalm 4:8",
+      "excerpt": "In peace I will both lie down and sleep",
+      "itemIds": [
+        "fw-3"
+      ],
+      "courses": [
+        "Fear, Worry and Peace"
+      ],
+      "medium": "Snow woodblock · Black lacquer",
+      "asset": "assets/paintings/fw-3.webp",
+      "width": 1122,
+      "height": 700
+    },
+    {
+      "id": "lp-2",
+      "reference": "Matthew 6:10",
+      "lessonReference": "Matthew 6:10",
+      "excerpt": "Your kingdom come.",
+      "itemIds": [
+        "lp-2"
+      ],
+      "courses": [
+        "The Lord’s Prayer"
+      ],
+      "medium": "Pre-Raphaelite landscape · Rose tracery",
+      "asset": "assets/paintings/lp-2.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "ps23-5",
+      "reference": "Psalm 23:5",
+      "lessonReference": "Psalm 23:5",
+      "excerpt": "My cup overflows.",
+      "itemIds": [
+        "ps23-5"
+      ],
+      "courses": [
+        "Psalm 23"
+      ],
+      "medium": "Dutch still life · Ripple molding",
+      "asset": "assets/paintings/ps23-5.webp",
+      "width": 1122,
+      "height": 705
+    },
+    {
+      "id": "fv-5",
+      "reference": "Proverbs 3:5",
+      "lessonReference": "Proverbs 3:5–6",
+      "excerpt": "Trust in the LORD with all your heart",
+      "itemIds": [
+        "fv-5"
+      ],
+      "courses": [
+        "First Verses"
+      ],
+      "medium": "Woodblock print · Lacquer and bamboo",
+      "asset": "assets/paintings/fv-5.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "fw-5",
+      "reference": "Isaiah 41:10",
+      "lessonReference": "Isaiah 41:10",
+      "excerpt": "Do not fear, for I am with you",
+      "itemIds": [
+        "fw-5"
+      ],
+      "courses": [
+        "Fear, Worry and Peace"
+      ],
+      "medium": "Coastal watercolor · Whitewashed shells",
+      "asset": "assets/paintings/fw-5.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "shm-3",
+      "reference": "Deuteronomy 6:7",
+      "lessonReference": "Deuteronomy 6:6–7",
+      "excerpt": "And you shall repeat them diligently to your sons",
+      "itemIds": [
+        "shm-3"
+      ],
+      "courses": [
+        "The Shema and the Blessing"
+      ],
+      "medium": "Watercolor · Olivewood inlay",
+      "asset": "assets/paintings/shm-3.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "lp-4",
+      "reference": "Matthew 6:12",
+      "lessonReference": "Matthew 6:12",
+      "excerpt": "And forgive us our debts",
+      "itemIds": [
+        "lp-4"
+      ],
+      "courses": [
+        "The Lord’s Prayer"
+      ],
+      "medium": "Dutch chiaroscuro · Ebony ripple",
+      "asset": "assets/paintings/lp-4.webp",
+      "width": 1122,
+      "height": 700
+    },
+    {
+      "id": "fw-4",
+      "reference": "John 14:27",
+      "lessonReference": "John 14:27",
+      "excerpt": "Peace I leave you, My peace I give you",
+      "itemIds": [
+        "fw-4"
+      ],
+      "courses": [
+        "Fear, Worry and Peace"
+      ],
+      "medium": "Stained glass · Quarter-sawn oak",
+      "asset": "assets/paintings/fw-4.webp",
+      "width": 1122,
+      "height": 700
+    },
+    {
+      "id": "ps23-1",
+      "reference": "Psalm 23:1",
+      "lessonReference": "Psalm 23:1",
+      "excerpt": "The LORD is my shepherd",
+      "itemIds": [
+        "ps23-1",
+        "fv-2"
+      ],
+      "courses": [
+        "Psalm 23",
+        "First Verses"
+      ],
+      "medium": "English pastoral · Carved oak",
+      "asset": "assets/paintings/ps23-1.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "shm-4",
+      "reference": "Deuteronomy 6:9",
+      "lessonReference": "Deuteronomy 6:8–9",
+      "excerpt": "on the doorposts of your house and on your gates",
+      "itemIds": [
+        "shm-4"
+      ],
+      "courses": [
+        "The Shema and the Blessing"
+      ],
+      "medium": "Glazed tile · Geometric border",
+      "asset": "assets/paintings/shm-4.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "fw-2",
+      "reference": "1 Peter 5:7",
+      "lessonReference": "1 Peter 5:7",
+      "excerpt": "because He cares about you.",
+      "itemIds": [
+        "fw-2"
+      ],
+      "courses": [
+        "Fear, Worry and Peace"
+      ],
+      "medium": "Natural history study · Carved maple",
+      "asset": "assets/paintings/fw-2.webp",
+      "width": 1122,
+      "height": 700
+    },
+    {
+      "id": "fv-3",
+      "reference": "John 3:16",
+      "lessonReference": "John 3:16",
+      "excerpt": "For God so loved the world",
+      "itemIds": [
+        "fv-3"
+      ],
+      "courses": [
+        "First Verses"
+      ],
+      "medium": "Baroque landscape · Painted acanthus",
+      "asset": "assets/paintings/fv-3.webp",
+      "width": 1122,
+      "height": 755
+    },
+    {
+      "id": "ps23-4",
+      "reference": "Psalm 23:4",
+      "lessonReference": "Psalm 23:4",
+      "excerpt": "I fear no evil, for You are with me",
+      "itemIds": [
+        "ps23-4"
+      ],
+      "courses": [
+        "Psalm 23"
+      ],
+      "medium": "Romantic landscape · Ebonized wood",
+      "asset": "assets/paintings/ps23-4.webp",
+      "width": 1122,
+      "height": 705
+    },
+    {
+      "id": "fw-6",
+      "reference": "Philippians 4:6",
+      "lessonReference": "Philippians 4:6–7",
+      "excerpt": "Do not be anxious about anything",
+      "itemIds": [
+        "fw-6"
+      ],
+      "courses": [
+        "Fear, Worry and Peace"
+      ],
+      "medium": "Garden miniature · Floral marquetry",
+      "asset": "assets/paintings/fw-6.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "lp-1",
+      "reference": "Matthew 6:9",
+      "lessonReference": "Matthew 6:9",
+      "excerpt": "Hallowed be Your name.",
+      "itemIds": [
+        "lp-1"
+      ],
+      "courses": [
+        "The Lord’s Prayer"
+      ],
+      "medium": "Tempera · Carved stars",
+      "asset": "assets/paintings/lp-1.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "lp-5",
+      "reference": "Matthew 6:13",
+      "lessonReference": "Matthew 6:13",
+      "excerpt": "deliver us from evil",
+      "itemIds": [
+        "lp-5"
+      ],
+      "courses": [
+        "The Lord’s Prayer"
+      ],
+      "medium": "Marine painting · Silver ropework",
+      "asset": "assets/paintings/lp-5.webp",
+      "width": 1122,
+      "height": 700
+    },
+    {
+      "id": "ps23-6",
+      "reference": "Psalm 23:6",
+      "lessonReference": "Psalm 23:6",
+      "excerpt": "the house of the LORD forever",
+      "itemIds": [
+        "ps23-6"
+      ],
+      "courses": [
+        "Psalm 23"
+      ],
+      "medium": "Stone mosaic · Lapis and ivory",
+      "asset": "assets/paintings/ps23-6.webp",
+      "width": 1122,
+      "height": 696
+    },
+    {
+      "id": "shm-5",
+      "reference": "Numbers 6:24",
+      "lessonReference": "Numbers 6:24–26",
+      "excerpt": "The LORD bless you, and keep you",
+      "itemIds": [
+        "shm-5"
+      ],
+      "courses": [
+        "The Shema and the Blessing"
+      ],
+      "medium": "Pastoral oil · Fluted walnut",
+      "asset": "assets/paintings/shm-5.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "fv-4",
+      "reference": "Romans 6:23",
+      "lessonReference": "Romans 6:23",
+      "excerpt": "the gracious gift of God is eternal life",
+      "itemIds": [
+        "fv-4"
+      ],
+      "courses": [
+        "First Verses"
+      ],
+      "medium": "Flemish illumination · Floral border",
+      "asset": "assets/paintings/fv-4.webp",
+      "width": 1122,
+      "height": 700
+    },
+    {
+      "id": "shm-1",
+      "reference": "Deuteronomy 6:4",
+      "lessonReference": "Deuteronomy 6:4",
+      "excerpt": "The LORD is our God, the LORD is one!",
+      "itemIds": [
+        "shm-1"
+      ],
+      "courses": [
+        "The Shema and the Blessing"
+      ],
+      "medium": "Judean landscape · Pomegranate border",
+      "asset": "assets/paintings/shm-1.webp",
+      "width": 1122,
+      "height": 700
+    },
+    {
+      "id": "xm-1",
+      "reference": "Isaiah 9:2",
+      "lessonReference": "Isaiah 9:2",
+      "excerpt": "The people who walk in darkness Will see a great light",
+      "itemIds": [
+        "xm-1"
+      ],
+      "courses": [
+        "Christmas"
+      ],
+      "medium": "Nocturne · Carved midnight blue",
+      "asset": "assets/paintings/xm-1.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "xm-2",
+      "reference": "Isaiah 9:6",
+      "lessonReference": "Isaiah 9:6",
+      "excerpt": "Wonderful Counselor, Mighty God, Eternal Father, Prince of Peace.",
+      "itemIds": [
+        "xm-2"
+      ],
+      "courses": [
+        "Christmas"
+      ],
+      "medium": "Nativity · Gilded tracery",
+      "asset": "assets/paintings/xm-2.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "xm-3a",
+      "reference": "Luke 1:46",
+      "lessonReference": "Luke 1:46–47",
+      "excerpt": "My soul exalts the Lord",
+      "itemIds": [
+        "xm-3"
+      ],
+      "courses": [
+        "Christmas"
+      ],
+      "medium": "Tempera · Gilded arches",
+      "asset": "assets/paintings/xm-3a.webp",
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "id": "xm-3b",
+      "reference": "Luke 1:47",
+      "lessonReference": "Luke 1:46–47",
+      "excerpt": "my spirit has rejoiced in God my Savior.",
+      "itemIds": [
+        "xm-3"
+      ],
+      "courses": [
+        "Christmas"
+      ],
+      "medium": "Visitation · Vermilion and ivory",
+      "asset": "assets/paintings/xm-3b.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "xm-4",
+      "reference": "Matthew 1:21",
+      "lessonReference": "Matthew 1:21",
+      "excerpt": "you shall name Him Jesus",
+      "itemIds": [
+        "xm-4"
+      ],
+      "courses": [
+        "Christmas"
+      ],
+      "medium": "Candlelight study · Silver and ebony",
+      "asset": "assets/paintings/xm-4.webp",
+      "width": 1122,
+      "height": 704
+    },
+    {
+      "id": "xm-5",
+      "reference": "Matthew 1:23",
+      "lessonReference": "Matthew 1:23",
+      "excerpt": "God with us.",
+      "itemIds": [
+        "xm-5"
+      ],
+      "courses": [
+        "Christmas"
+      ],
+      "medium": "Enamelwork · Ruby and cobalt",
+      "asset": "assets/paintings/xm-5.webp",
+      "width": 1122,
+      "height": 696
+    },
+    {
+      "id": "xm-6a",
+      "reference": "Luke 2:10",
+      "lessonReference": "Luke 2:10–11",
+      "excerpt": "I bring you good news of great joy",
+      "itemIds": [
+        "xm-6"
+      ],
+      "courses": [
+        "Christmas"
+      ],
+      "medium": "Stained glass · Carved claret",
+      "asset": "assets/paintings/xm-6a.webp",
+      "width": 1122,
+      "height": 701
+    },
+    {
+      "id": "xm-6b",
+      "reference": "Luke 2:11",
+      "lessonReference": "Luke 2:10–11",
+      "excerpt": "a Savior, who is Christ the Lord.",
+      "itemIds": [
+        "xm-6"
+      ],
+      "courses": [
+        "Christmas"
+      ],
+      "medium": "Night etching · Carved oak",
+      "asset": "assets/paintings/xm-6b.webp",
+      "width": 1122,
+      "height": 701
+    }
+  ],
+  "byItemId": {
+    "fv-1": [
+      "fv-1"
+    ],
+    "fv-2": [
+      "ps23-1"
+    ],
+    "fv-3": [
+      "fv-3"
+    ],
+    "fv-4": [
+      "fv-4"
+    ],
+    "fv-5": [
+      "fv-5"
+    ],
+    "fv-6": [
+      "fv-6"
+    ],
+    "fw-1": [
+      "fw-1"
+    ],
+    "fw-2": [
+      "fw-2"
+    ],
+    "fw-3": [
+      "fw-3"
+    ],
+    "fw-4": [
+      "fw-4"
+    ],
+    "fw-5": [
+      "fw-5"
+    ],
+    "fw-6": [
+      "fw-6"
+    ],
+    "lp-1": [
+      "lp-1"
+    ],
+    "lp-2": [
+      "lp-2"
+    ],
+    "lp-3": [
+      "lp-3"
+    ],
+    "lp-4": [
+      "lp-4"
+    ],
+    "lp-5": [
+      "lp-5"
+    ],
+    "ps23-1": [
+      "ps23-1"
+    ],
+    "ps23-2": [
+      "ps23-2"
+    ],
+    "ps23-3": [
+      "ps23-3"
+    ],
+    "ps23-4": [
+      "ps23-4"
+    ],
+    "ps23-5": [
+      "ps23-5"
+    ],
+    "ps23-6": [
+      "ps23-6"
+    ],
+    "shm-1": [
+      "shm-1"
+    ],
+    "shm-2": [
+      "shm-2"
+    ],
+    "shm-3": [
+      "shm-3"
+    ],
+    "shm-4": [
+      "shm-4"
+    ],
+    "shm-5": [
+      "shm-5"
+    ],
+    "xm-1": [
+      "xm-1"
+    ],
+    "xm-2": [
+      "xm-2"
+    ],
+    "xm-3": [
+      "xm-3a",
+      "xm-3b"
+    ],
+    "xm-4": [
+      "xm-4"
+    ],
+    "xm-5": [
+      "xm-5"
+    ],
+    "xm-6": [
+      "xm-6a",
+      "xm-6b"
+    ]
+  }
+}

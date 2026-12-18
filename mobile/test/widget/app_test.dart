@@ -91,8 +91,8 @@ void main() {
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
     expect(find.text('Progress'), findsWidgets);
-    expect(find.text('WORDS IN YOUR MEMORY'), findsOneWidget);
-    expect(find.text('Day streak'), findsOneWidget);
+    expect(find.text('Verses memorized'), findsOneWidget);
+    expect(find.text('Time in the Word'), findsOneWidget);
   });
 
   testWidgets('sign in by emailed code, then the Friends tab appears', (tester) async {
