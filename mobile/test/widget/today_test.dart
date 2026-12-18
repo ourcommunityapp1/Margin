@@ -55,6 +55,9 @@ void main() {
   testWidgets('a short Today follows drags in either direction and springs home without changing the plan', (tester) async {
     final store = _phone((day) => null);
     await pumpApp(tester, store: store);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     final saved = store.read(progressKey);
     final button = find.textContaining('Begin · ');
     final home = tester.getCenter(button);
@@ -70,18 +73,79 @@ void main() {
       await tester.pump();
       expect((tester.getCenter(button).dy - home.dy) * direction, greaterThan(10));
       await drag.up();
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       expect(tester.getCenter(button).dy, closeTo(home.dy, .5));
     }
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pumpAndSettle();
     expect(store.read(progressKey), saved);
+  });
+
+  testWidgets('the touched slice leads, the date stays pinned, and neighboring rows catch up on hold', (tester) async {
+    await pumpApp(tester, store: _phone((day) => null, learned: 2));
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    final title = find.textContaining('November 24');
+    final fields = [find.text('WHEN YOU RISE'), find.text('UP NEXT'), find.text('When you lie down')];
+    final date = tester.getCenter(title);
+    final home = fields.map((f) => tester.getCenter(f).dy).toList();
+    double shift(int i) => tester.getCenter(fields[i]).dy - home[i];
+
+    for (final index in [0, 2]) {
+      final drag = await tester.startGesture(tester.getCenter(fields[index]));
+      await drag.moveBy(const Offset(0, 30));
+      await tester.pump();
+      await drag.moveBy(const Offset(0, 110));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.getCenter(title).dy, closeTo(date.dy, .1));
+      expect(shift(index), greaterThan(shift(1) + 2));
+      expect(shift(1), greaterThan(shift(2 - index) + 2));
+      expect(shift(2 - index), greaterThan(0));
+      final initialGap = shift(index) - shift(2 - index);
+      await tester.pump(const Duration(milliseconds: 450));
+      expect(shift(index) - shift(2 - index), inExclusiveRange(1, initialGap));
+      await drag.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 55));
+      expect(tester.getCenter(title).dy, closeTo(date.dy, .1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(shift(index), closeTo(0, .5));
+    }
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('when the plan is taller than the screen, the header scrolls normally inside the list', (tester) async {
+    await pumpApp(tester, store: _phone((day) => null, learned: 2));
+    tester.view.physicalSize = const Size(1050, 1400);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    final title = find.textContaining('November 24');
+    final card = find.text('WHEN YOU RISE');
+    final home = tester.getCenter(title);
+    final gap = tester.getCenter(card).dy - home.dy;
+    final drag = await tester.startGesture(tester.getCenter(card));
+    await drag.moveBy(const Offset(0, -25));
+    await tester.pump();
+    await drag.moveBy(const Offset(0, -48));
+    await tester.pump();
+    expect(tester.getCenter(title).dy, lessThan(home.dy - 30));
+    expect(tester.getCenter(card).dy - tester.getCenter(title).dy, closeTo(gap, .1));
+    await drag.up();
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Today sky moves separately on drag and respects changes to Reduce Motion', (tester) async {
     await pumpApp(tester, store: _phone((day) => null));
-    final sky = find.byWidgetPredicate((w) => w is FractionalTranslation && w.child is Transform);
+    final sky = find.byKey(const ValueKey('haze'));
     expect(sky, findsNothing);
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures();
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     Offset translation() => tester.widget<FractionalTranslation>(sky).translation;
     final initial = translation();
     final drag = await tester.startGesture(const Offset(200, 560));
